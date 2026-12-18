@@ -32,6 +32,9 @@ values once for every choice of the remaining coordinates (`Fintype.prod_piFinse
 `Fintype.sum_piFinset_apply_apply`). Counting arguments use this to reduce a sum over labelled
 copies of a pattern to a sum over one pair of its vertices.
 
+When the coordinate type has a unique element, membership in such a box reduces to membership in
+the single cell (`Fintype.mem_piFinset_iff_of_unique`).
+
 More generally, any product or sum over such a box splits at one, two, or three distinct
 coordinates (`Fintype.prod_piFinset_eq_prod_filter_prod_update`,
 `Fintype.prod_piFinset_eq_prod_filter_prod_prod_update`,
@@ -133,6 +136,15 @@ theorem prod_ite_eq_pow_card {ι M : Type*} [Fintype ι] [CommMonoid M] {p : ι 
   exact prod_eq_pow_card fun i hi ↦ hf i (mem_filter.1 hi).2
 
 /-! ### Products and sums over `Fintype.piFinset` boxes -/
+
+/-- Membership in a finite box over a unique coordinate type is membership in its single cell. -/
+-- Use `grind` rather than `simp`: `Fintype.mem_piFinset` is already the simp normal form.
+@[grind =]
+theorem mem_piFinset_iff_of_unique {ι : Type*} [DecidableEq ι] [Fintype ι] [Unique ι]
+    {α : ι → Type*}
+    {s : ∀ i, Finset (α i)} {x : ∀ i, α i} :
+    x ∈ piFinset s ↔ x default ∈ s default := by
+  rw [mem_piFinset, Unique.forall_iff]
 
 /-- Prescribing the values `a m ∈ s m` of the maps in a finite box at the coordinates `m` of a
 finset `I` leaves as many maps as the volume of the cells outside `I`. -/
