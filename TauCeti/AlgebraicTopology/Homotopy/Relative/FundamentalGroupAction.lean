@@ -22,7 +22,7 @@ The action requires no connectivity assumptions.
 ## Main declarations
 
 * `TauCeti.RelHomotopyGroup.fundamentalGroupMulAut`: the fundamental-group representation.
-* `TauCeti.RelHomotopyGroup.fundamentalGroupMulAut_apply`: evaluation at any loop class.
+* `FundamentalGroup.fundamentalGroupMulAut_apply`: evaluation at any loop class.
 -/
 
 public section
@@ -50,15 +50,24 @@ def fundamentalGroupMulAut :
     ext a
     rw [MulEquiv.trans_apply, MulAut.mul_apply]
 
-/-- Evaluate the representation at any fundamental-group element by its path class. -/
+end TauCeti.RelHomotopyGroup
+
+namespace FundamentalGroup
+
+open TauCeti
+
+variable {N : Type v} [Fintype N] [DecidableEq N] [Nonempty N]
+  {X : BasedTopPair.{u}}
+
+/-- Evaluate the relative-homotopy representation at a fundamental-group element. -/
 @[simp]
 theorem fundamentalGroupMulAut_apply (γ : FundamentalGroup X.pair.snd X.basepoint) :
-    fundamentalGroupMulAut (N := N) γ = γ.asHom.mulEquivOfPathClass := by
+    RelHomotopyGroup.fundamentalGroupMulAut (N := N) γ = γ.asHom.mulEquivOfPathClass := by
   -- Expose only the underlying homomorphism function before reducing the definition.
-  change (fundamentalGroupMulAut (N := N)).toFun γ = γ.asHom.mulEquivOfPathClass
-  dsimp only [fundamentalGroupMulAut]
+  change (RelHomotopyGroup.fundamentalGroupMulAut (N := N)).toFun γ = γ.asHom.mulEquivOfPathClass
+  dsimp only [RelHomotopyGroup.fundamentalGroupMulAut]
 
-end TauCeti.RelHomotopyGroup
+end FundamentalGroup
 
 namespace Path
 
@@ -73,7 +82,7 @@ theorem fundamentalGroupMulAut_mk_apply (γ : Path X.basepoint X.basepoint)
     RelHomotopyGroup.fundamentalGroupMulAut
       (FundamentalGroup.fromPath (Homotopic.Quotient.mk γ)) a =
         RelHomotopyGroup.transport γ a := by
-  rw [RelHomotopyGroup.fundamentalGroupMulAut_apply]
+  rw [FundamentalGroup.fundamentalGroupMulAut_apply]
   -- Forgetting the fromPath wrapper leaves exactly the given path homotopy class.
   change (Homotopic.Quotient.mk γ).mulEquivOfPathClass a = RelHomotopyGroup.transport γ a
   rw [mulEquivOfPathClass_mk, RelHomotopyGroup.mulEquivOfPath_apply]
