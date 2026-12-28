@@ -1,0 +1,110 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+public import TauCeti.Algebra.Coalgebra.Comodule.Finite.Monoidal
+import TauCeti.Algebra.Coalgebra.Comodule.TensorProduct.Functor
+
+/-!
+# The symmetric monoidal category of finite comodules
+
+This file equips finitely generated right comodules over a commutative bialgebra with their
+standard symmetric monoidal structure. The braiding is the ordinary tensor-product swap
+
+`m ⊗ n ↦ n ⊗ m`.
+
+The swap respects the diagonal coaction because commutativity identifies the coefficient
+products `m₁n₁` and `n₁m₁`. Its compatibility with the coaction is isolated in
+`Comodule.tensorCombine_comm`. The remaining naturality, hexagon, and symmetry laws are
+inherited from `SemimoduleCat` along the faithful monoidal forgetful functor.
+
+## Main declarations
+
+* `TauCeti.FGComoduleCat.tensorBraiding`: the tensor-product swap as a comodule isomorphism.
+* `BraidedCategory (TauCeti.FGComoduleCat R C)`: the induced braided structure.
+* `SymmetricCategory (TauCeti.FGComoduleCat R C)`: the standard symmetric structure.
+* `TauCeti.FGComoduleCat.braiding_hom_apply` and `braiding_inv_apply`: the two concrete
+  formulas for the braiding.
+
+## References
+
+The construction is standard; see Sweedler, *Hopf Algebras*, Chapter 2. The categorical
+packaging follows Mathlib's symmetric structure on `SemimoduleCat` and uses
+`BraidedCategory.ofFaithful` and `SymmetricCategory.ofFaithful`.
+-/
+
+public section
+
+open CategoryTheory MonoidalCategory
+open scoped TensorProduct
+open TensorProduct
+
+namespace TauCeti
+
+universe u v
+
+namespace FGComoduleCat
+
+variable (R : Type u) [CommSemiring R]
+variable (C : Type v) [CommSemiring C] [Bialgebra R C]
+
+attribute [local instance] Comodule.tensor
+
+/-- The braiding on finite comodules: the ordinary tensor-product swap, which intertwines
+the diagonal coactions because the coefficient bialgebra is commutative. -/
+noncomputable def tensorBraiding (M N : FGComoduleCat.{u, v, u} R C) :
+    tensor R C M N ≅ tensor R C N M :=
+  (ComoduleCat.isFG (R := R) (C := C)).isoMk (ComoduleCat.tensorLeftFunctorObjComm M.obj N.obj)
+
+/-- The tensor-product swap makes finite comodules over a commutative bialgebra braided. -/
+noncomputable instance instBraidedCategory :
+    BraidedCategory (FGComoduleCat.{u, v, u} R C) :=
+  BraidedCategory.ofFaithful
+    (forget₂ (FGComoduleCat.{u, v, u} R C) (SemimoduleCat.{u} R))
+    (tensorBraiding R C) <| by
+      intro M N
+      ext : 1
+      apply TensorProduct.ext'
+      intro m n
+      exact ComoduleCat.tensorLeftFunctorObjComm_hom_apply M.obj N.obj m n
+
+/-- The forgetful functor from finite comodules to semimodules preserves the braiding. -/
+noncomputable instance instForgetBraided :
+    (forget₂ (FGComoduleCat.{u, v, u} R C) (SemimoduleCat.{u} R)).Braided where
+  braided M N := by
+    ext : 1
+    apply TensorProduct.ext'
+    intro m n
+    exact ComoduleCat.tensorLeftFunctorObjComm_hom_apply M.obj N.obj m n
+
+/-- Finite comodules over a commutative bialgebra form a symmetric monoidal category. -/
+noncomputable instance instSymmetricCategory :
+    SymmetricCategory (FGComoduleCat.{u, v, u} R C) :=
+  SymmetricCategory.ofFaithful
+    (forget₂ (FGComoduleCat.{u, v, u} R C) (SemimoduleCat.{u} R))
+
+variable {R C}
+variable {M N : FGComoduleCat.{u, v, u} R C}
+
+/-- The monoidal braiding is the named tensor-product swap. -/
+@[simp]
+theorem tensorBraiding_eq : tensorBraiding R C M N = β_ M N :=
+  rfl
+
+/-- The braiding sends `m ⊗ n` to `n ⊗ m`. -/
+@[simp]
+theorem braiding_hom_apply (m : M) (n : N) : (β_ M N).hom (m ⊗ₜ[R] n) = n ⊗ₜ[R] m :=
+  ComoduleCat.tensorLeftFunctorObjComm_hom_apply M.obj N.obj m n
+
+/-- The inverse braiding sends `n ⊗ m` back to `m ⊗ n`. -/
+@[simp]
+theorem braiding_inv_apply (n : N) (m : M) : (β_ M N).inv (n ⊗ₜ[R] m) = m ⊗ₜ[R] n :=
+  ComoduleCat.tensorLeftFunctorObjComm_inv_apply M.obj N.obj n m
+
+end FGComoduleCat
+
+end TauCeti

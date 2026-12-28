@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Codex
+-/
+module
+
+public import TauCeti.Algebra.AlgebraicGroup.Dynamic.Levi.Representability
+public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Centralizer.Basic
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Order
+import TauCeti.Algebra.Polynomial.Laurent.Detection
+
+/-!
+# Dynamic Levi subgroups are cocharacter centralizers
+
+The dynamic Levi of a cocharacter is the scheme-theoretic centralizer of that cocharacter.
+Its defining Hopf ideal, obtained by intersecting the two opposite dynamic parabolics,
+agrees with the coefficient ideal defining the centralizer of the multiplicative group.
+The equality retains the full closed subgroup scheme structure, including infinitesimals.
+
+The comparison uses all commutative value algebras, including nonreduced ones, and requires
+neither an injective cocharacter nor smoothness or finite type. Centralizer calculations can
+therefore be used for the represented dynamic Levi without comparing their defining equations
+again. For points with values in a domain it is enough to commute with the values of the cocharacter
+at infinitely many units (`BialgHom.mem_levi_of_infinite_commute_pointsHom`).
+
+The Laurent and group-algebra presentations of the multiplicative group are identified by
+Mathlib's `AddMonoidAlgebra.toMultiplicativeBialgEquiv`. The two central inputs are the
+universal-point criterion for the centralizer and the generic-conjugation definition of
+the dynamic Levi.
+
+## References
+
+* B. Conrad, O. Gabber, G. Prasad, *Pseudo-reductive Groups*, §2.1.
+* J. S. Milne, *Algebraic Groups* (2017), Chapter 13.
+-/
+
+public section
+
+open WithConv
+
+namespace BialgHom
+
+open TauCeti TauCeti.Cocharacter
+
+universe u v w
+
+variable {R : Type u} {H : Type v} {A : Type w} [CommRing R] [CommRing H] [HopfAlgebra R H]
+  [CommRing A] [Algebra R A]
+
+/-- Killing the scheme-theoretic centralizer ideal of a cocharacter is equivalent to
+membership in its dynamic Levi, including over nonreduced value algebras. -/
+theorem centralizerHopfIdeal_toMultiplicative_comp_le_ker_iff
+    (l : H →ₐc[R] LaurentPolynomial R) (g : WithConv (H →ₐ[R] A)) :
+    (centralizerHopfIdeal
+        ((AddMonoidAlgebra.toMultiplicativeBialgEquiv R R ℤ).toBialgHom.comp l)).toIdeal ≤
+        RingHom.ker (g.ofConv : H →+* A) ↔ g ∈ levi A l := by
+  let e := AddMonoidAlgebra.toMultiplicativeBialgEquiv R R ℤ
+  constructor
+  · intro hg
+    let t : WithConv (MonoidAlgebra R (Multiplicative ℤ) →ₐ[R] LaurentPolynomial A) :=
+      toConv ((laurentEval (R := R) (LaurentPolynomial.genericUnit A)).comp
+        e.symm.toAlgEquiv.toAlgHom)
+    have ht : mapDomain (e.toBialgHom.comp l) t = genericPoint A l := by
+      rw [genericPoint_eq_pointsHom, pointsHom_apply]
+      ext h
+      simp [t, mapDomain_apply]
+    have hc := commute_mapValue_mapDomain_of_centralizerHopfIdeal_le_ker
+      (e.toBialgHom.comp l) hg
+      (IsScalarTower.toAlgHom R A (LaurentPolynomial A)) t
+    have hconst : AlgHom.mapValue (IsScalarTower.toAlgHom R A (LaurentPolynomial A)) g =
+        Cocharacter.constPoint A g := by
+      rw [constPoint_apply, AlgHom.mapValue_apply]
+    rw [ht, hconst] at hc
+    rw [mem_levi_iff, conjugate_apply]
+    exact (mul_inv_eq_iff_eq_mul).mpr hc.symm.eq
+  · intro hg
+    rw [centralizerHopfIdeal_le_ker_iff]
+    intro B _ _ φ t
+    have hvalue : mapDomain (e.toBialgHom.comp l) t =
+        pointsHom B l (laurentEvalEquiv.symm (t.ofConv.comp e.toAlgEquiv.toAlgHom)) := by
+      rw [pointsHom_apply, laurentEval_laurentEvalEquiv_symm]
+      ext h
+      simp [mapDomain_apply]
+    rw [hvalue]
+    exact commute_pointsHom_of_mem_levi l (levi_le_comap φ hg) _
+
+/-- A point with values in a domain `A` lies in the dynamic Levi of a cocharacter as soon as it
+commutes with the values of the cocharacter at infinitely many units of `A`. -/
+theorem mem_levi_of_infinite_commute_pointsHom [IsDomain A]
+    (l : H →ₐc[R] LaurentPolynomial R) {g : WithConv (H →ₐ[R] A)}
+    (h : {t : Aˣ | Commute g (pointsHom A l t)}.Infinite) : g ∈ levi A l := by
+  refine mem_levi_iff.mpr (WithConv.ext (AlgHom.ext fun a ↦ ?_))
+  -- Both sides are Laurent polynomials over `A`; compare their values at the given units.
+  refine RingHom.laurent_eval₂_family_injective (RingHom.id A) Function.injective_id
+    (Subtype.val : {t : Aˣ | Commute g (pointsHom A l t)} → Aˣ) (by rwa [Subtype.range_coe])
+    (funext fun ⟨t, ht⟩ ↦ ?_)
+  let ψ : LaurentPolynomial A →ₐ[R] A := (laurentEval (R := A) t).restrictScalars R
+  have hc : AlgHom.mapValue (H := H) ψ (conjugate A l g) = g := by
+    rw [l.mapValue_laurentEval_conjugate t g, ht.symm.eq, mul_inv_cancel_right]
+  have ha : laurentEval (R := A) t ((conjugate A l g).ofConv a) = g.ofConv a := by
+    simpa [AlgHom.mapValue_apply, ψ] using DFunLike.congr_fun (congrArg WithConv.ofConv hc) a
+  rw [laurentEval_eq_eval₂] at ha
+  simpa [constPoint_apply] using ha
+
+/-- **Dynamic Levi subgroups are scheme-theoretic centralizers.** The intersection of the
+opposite dynamic parabolics is cut out by the centralizer ideal of the cocharacter.
+No injectivity, finite-type or smoothness hypothesis on the cocharacter or group is needed. -/
+theorem leviDefiningHopfIdeal_eq_centralizerHopfIdeal
+    (l : H →ₐc[R] LaurentPolynomial R) :
+    leviDefiningHopfIdeal l = centralizerHopfIdeal
+      ((AddMonoidAlgebra.toMultiplicativeBialgEquiv R R ℤ).toBialgHom.comp l) := by
+  apply HopfIdeal.eq_of_forall_quotientPointsSubgroup_eq
+    (H := _root_.CommHopfAlgCat.of R H)
+  intro A
+  ext g
+  rw [quotientPointsSubgroup_leviDefiningHopfIdeal,
+    CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
+  rw [← centralizerHopfIdeal_toMultiplicative_comp_le_ker_iff]
+  exact ⟨fun h x hx ↦ h (HopfIdeal.mem_toIdeal.mp hx),
+    fun h x hx ↦ h x (HopfIdeal.mem_toIdeal.mpr hx)⟩
+
+end BialgHom

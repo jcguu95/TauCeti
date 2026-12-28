@@ -1,0 +1,209 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Interval.Set.Basic
+public import Mathlib.Order.Interval.Set.UnorderedInterval
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.Interval.Set.Disjoint
+import Mathlib.Order.Lattice.Nat
+import TauCeti.Data.Fin.Basic
+
+/-!
+# Intervals inside the cells of a finite subdivision
+
+A family `s : Fin (N + 1) → α` of points in a linear order cuts out the cells
+`[s i.castSucc, s i.succ]`, `i : Fin N`. If a nondegenerate interval `[c, d]` starts at or after
+`s 0`, ends at or before `s (Fin.last N)`, and no point of the family lies strictly between `c`
+and `d`, then `[c, d]` lies in a single cell. No monotonicity of `s` is needed. For a monotone
+family from `a` to `b`, every point of the family lies in `[a, b]`.
+
+Points in `(τ 0, τ n]` likewise lie in one of the cells `(τ j, τ (j + 1)]`, `j < n`,
+even when the sequence `τ` is not monotone; when `τ` is monotone up to `n` this cell is unique, so
+finite sums over such points split along the cells. For a monotone sequence, the wider intervals
+`[τ j, τ (j + k + 1))` overlap at most `k + 1` at a time.
+
+## Main results
+
+* `Monotone.lt_of_lt_succ_of_castSucc_lt`: a point below the right endpoint of an earlier cell
+  lies below any point above the left endpoint of a later cell.
+* `Monotone.pairwise_disjoint_on_Ioc_castSucc_succ`: the half-open cells of a monotone family are
+  pairwise disjoint.
+* `TauCeti.exists_lt_mem_Ioc_of_mem_Ioc`: a point between the first and last entries of a
+  finite sequence lies in a successive half-open cell.
+* `MonotoneOn.notMem_Ioc_of_mem_Ioc_of_ne`, `MonotoneOn.injOn_prodMk_succ`: distinct cells of a
+  monotone sequence are disjoint, and a nonempty cell determines its index;
+* `MonotoneOn.card_filter_range_mem_Ioc_eq_one`: for a sequence monotone up to `n`, that cell is
+  unique;
+* `Monotone.encard_setOf_mem_Ico_le`: for a monotone sequence, each point lies in at most
+  `k + 1` of the overlapping intervals `[τ j, τ (j + k + 1))`;
+* `MonotoneOn.sum_eq_sum_range_sum_filter_mem_Ioc`: for a sequence monotone up to `n`, finite sums
+  over points of `(τ 0, τ n]` split along the cells;
+* `TauCeti.exists_Icc_subset_Icc_castSucc_succ`: an interval meeting no point of the family in
+  its interior lies in a single cell;
+* `TauCeti.ne_zero_of_map_zero_of_map_last`: a family from `a` to `b ≠ a` has at least one cell;
+* `TauCeti.exists_mem_Icc_castSucc_succ_of_map_zero_of_map_last`: every point of `[a, b]` lies in
+  a cell of a family from `a` to `b ≠ a`;
+* `Monotone.mem_Icc_of_map_zero_of_map_last`: every point of a monotone subdivision from `a` to
+  `b` lies in `Icc a b`;
+* `Monotone.mem_uIcc_of_map_zero_of_map_last`: every point of a monotone subdivision from `a` to
+  `b` lies in `uIcc a b`.
+-/
+
+public section
+
+open Set
+
+namespace TauCeti
+
+/-- A point in `(τ 0, τ n]` lies in a successive cell `(τ j, τ (j + 1)]` with `j < n`.
+The sequence need not be monotone. -/
+theorem exists_lt_mem_Ioc_of_mem_Ioc {α : Type*} [LinearOrder α] {τ : ℕ → α}
+    {n : ℕ} {t : α} (ht : t ∈ Ioc (τ 0) (τ n)) :
+    ∃ j < n, t ∈ Ioc (τ j) (τ (j + 1)) := by
+  induction n with
+  | zero => exact (ht.1.not_ge ht.2).elim
+  | succ n ih =>
+    by_cases htn : t ≤ τ n
+    · obtain ⟨j, hj, htj⟩ := ih ⟨ht.1, htn⟩
+      exact ⟨j, hj.trans (Nat.lt_succ_self n), htj⟩
+    · exact ⟨n, Nat.lt_succ_self n, lt_of_not_ge htn, ht.2⟩
+
+/-- In a monotone subdivision, a point below the right endpoint of cell `i` lies below
+any point above the left endpoint of cell `k` when `i < k`. -/
+theorem _root_.Monotone.lt_of_lt_succ_of_castSucc_lt {β : Type*} [Preorder β] {n : ℕ}
+    {a : Fin (n + 1) → β} (ha : Monotone a) {i k : Fin n} (hik : i < k) {u v : β}
+    (hu : u < a i.succ) (hv : a k.castSucc < v) : u < v :=
+  (hu.trans_le (ha (Fin.succ_le_castSucc_iff.mpr hik))).trans hv
+
+/-- Distinct successive cells of a sequence monotone up to `n` cannot contain the same point.
+Repeated entries of the sequence are allowed. -/
+theorem _root_.MonotoneOn.notMem_Ioc_of_mem_Ioc_of_ne {α : Type*} [Preorder α] {τ : ℕ → α}
+    {n i j : ℕ} {t : α} (hτ : MonotoneOn τ (Iic n)) (hi : i < n) (hj : j < n)
+    (hij : i ≠ j) (ht : t ∈ Ioc (τ j) (τ (j + 1))) : t ∉ Ioc (τ i) (τ (i + 1)) := by
+  intro hit
+  rcases lt_or_gt_of_ne hij with hij | hij
+  · exact (hit.2.trans (hτ (hij.trans hj) hj.le hij)).not_gt ht.1
+  · exact (ht.2.trans (hτ (hij.trans hi) hi.le hij)).not_gt hit.1
+
+/-- The cells `(τ k, τ (k + 1)]` of a finite monotone subdivision are pairwise disjoint. -/
+theorem _root_.Monotone.pairwise_disjoint_on_Ioc_castSucc_succ {β : Type*} [Preorder β] {N : ℕ}
+    {τ : Fin (N + 1) → β} (hτ : Monotone τ) :
+    Pairwise (Function.onFun Disjoint fun k : Fin N ↦ Ioc (τ k.castSucc) (τ k.succ)) :=
+  (pairwise_disjoint_on _).2 fun _ _ hij ↦
+    Ioc_disjoint_Ioc_of_le (hτ (Fin.succ_le_castSucc_iff.2 hij))
+
+/-- For a sequence monotone up to `n`, a nonempty cell `(τ k, τ (k + 1)]` with `k < n` determines
+its index `k`. -/
+theorem _root_.MonotoneOn.injOn_prodMk_succ {α : Type*} [Preorder α] {τ : ℕ → α} {n : ℕ}
+    (hτ : MonotoneOn τ (Iic n)) :
+    InjOn (fun k ↦ (τ k, τ (k + 1))) {k | k < n ∧ τ k < τ (k + 1)} := by
+  rintro i ⟨hi, hi'⟩ j ⟨hj, -⟩ hij
+  obtain ⟨h₁, h₂⟩ := Prod.mk.inj hij
+  by_contra hne
+  -- the right endpoint of the common cell would lie in two distinct cells
+  exact hτ.notMem_Ioc_of_mem_Ioc_of_ne hj hi (Ne.symm hne) ⟨hi', le_rfl⟩ ⟨h₁ ▸ hi', h₂.le⟩
+
+/-- A point of `(τ 0, τ n]` lies in exactly one successive cell `(τ i, τ (i + 1)]`, `i < n`, of a
+sequence monotone up to `n`. -/
+theorem _root_.MonotoneOn.card_filter_range_mem_Ioc_eq_one {α : Type*} [LinearOrder α]
+    {τ : ℕ → α} {n : ℕ} {t : α} (hτ : MonotoneOn τ (Iic n)) (ht : t ∈ Ioc (τ 0) (τ n)) :
+    ((Finset.range n).filter fun i ↦ t ∈ Ioc (τ i) (τ (i + 1))).card = 1 := by
+  obtain ⟨j, hj, htj⟩ := exists_lt_mem_Ioc_of_mem_Ioc ht
+  refine Finset.card_eq_one.2 ⟨j, Finset.eq_singleton_iff_unique_mem.2
+    ⟨Finset.mem_filter.2 ⟨Finset.mem_range.2 hj, htj⟩, fun i hi ↦ ?_⟩⟩
+  obtain ⟨hi, hti⟩ := Finset.mem_filter.1 hi
+  by_contra hij
+  exact hτ.notMem_Ioc_of_mem_Ioc_of_ne (Finset.mem_range.1 hi) hj hij htj hti
+
+/-- A finite product over points of `(τ 0, τ n]` splits along the successive cells
+`(τ i, τ (i + 1)]`, `i < n`, of a sequence monotone up to `n`. -/
+@[to_additive /-- A finite sum over points of `(τ 0, τ n]` splits along the successive cells
+`(τ i, τ (i + 1)]`, `i < n`, of a sequence monotone up to `n`. -/]
+theorem _root_.MonotoneOn.prod_eq_prod_range_prod_filter_mem_Ioc {α M : Type*} [LinearOrder α]
+    [CommMonoid M] {τ : ℕ → α} {n : ℕ} (hτ : MonotoneOn τ (Iic n)) {s : Finset α}
+    (hs : ∀ x ∈ s, x ∈ Ioc (τ 0) (τ n)) (f : α → M) :
+    ∏ x ∈ s, f x = ∏ i ∈ Finset.range n, ∏ x ∈ s.filter (· ∈ Ioc (τ i) (τ (i + 1))), f x := by
+  simp_rw [Finset.prod_filter]
+  rw [Finset.prod_comm]
+  refine Finset.prod_congr rfl fun x hx ↦ ?_
+  rw [← Finset.prod_filter, Finset.prod_const, hτ.card_filter_range_mem_Ioc_eq_one (hs x hx),
+    pow_one]
+
+/-- For a monotone sequence `τ`, each point lies in at most `k + 1` of the intervals
+`[τ j, τ (j + k + 1))`: two such intervals containing a point have indices at most `k` apart. -/
+theorem _root_.Monotone.encard_setOf_mem_Ico_le {α : Type*} [Preorder α] {τ : ℕ → α}
+    (hτ : Monotone τ) (k : ℕ) (x : α) : {j | x ∈ Ico (τ j) (τ (j + k + 1))}.encard ≤ k + 1 := by
+  set S := {j | x ∈ Ico (τ j) (τ (j + k + 1))}
+  rcases S.eq_empty_or_nonempty with h | h
+  · simp [h]
+  have hsub : S ⊆ Icc (sInf S) (sInf S + k) := fun j hj ↦ by
+    refine ⟨Nat.sInf_le hj, not_lt.1 fun hlt ↦ ?_⟩
+    exact lt_irrefl _ (((hτ (by omega : sInf S + k + 1 ≤ j)).trans hj.1).trans_lt
+      (Nat.sInf_mem h).2)
+  refine (encard_le_encard hsub).trans_eq ?_
+  rw [← Finset.coe_Icc, encard_coe_eq_coe_finsetCard, Nat.card_Icc,
+    show sInf S + k + 1 - sInf S = k + 1 by omega, Nat.cast_add_one]
+
+/-- If `s 0 ≤ c < d ≤ s (Fin.last N)` and no point of the family `s` lies strictly between `c` and
+`d`, then `[c, d]` lies in a single cell `[s i.castSucc, s i.succ]`. -/
+theorem exists_Icc_subset_Icc_castSucc_succ {α : Type*} [LinearOrder α] {N : ℕ}
+    {s : Fin (N + 1) → α} {c d : α} (h0 : s 0 ≤ c) (hcd : c < d) (hlast : d ≤ s (Fin.last N))
+    (hdisj : ∀ i, s i ∉ Ioo c d) :
+    ∃ i : Fin N, Icc c d ⊆ Icc (s i.castSucc) (s i.succ) := by
+  -- The cell starts at the last point of the family at or below `c`.
+  let S := Finset.univ.filter fun j : Fin (N + 1) ↦ s j ≤ c
+  have hS : S.Nonempty := ⟨0, by simp [S, h0]⟩
+  set j := S.max' hS
+  have hj : s j ≤ c := (Finset.mem_filter.1 (S.max'_mem hS)).2
+  have hjmax : ∀ k, s k ≤ c → k ≤ j := fun k hk ↦ S.le_max' k (by simp [S, hk])
+  have hjlast : j ≠ Fin.last N := by
+    intro h
+    rw [h] at hj
+    exact lt_irrefl d (hlast.trans_lt (hj.trans_lt hcd))
+  have hci : c < s (j.castPred hjlast).succ := by
+    by_contra! h
+    have hlt : (j.castPred hjlast).castSucc < (j.castPred hjlast).succ := Fin.castSucc_lt_succ
+    rw [Fin.castSucc_castPred] at hlt
+    exact (hjmax _ h).not_gt hlt
+  have hhi : d ≤ s (j.castPred hjlast).succ := by
+    by_contra! h
+    exact hdisj _ ⟨hci, h⟩
+  refine ⟨j.castPred hjlast, fun t ht ↦ ⟨?_, ht.2.trans hhi⟩⟩
+  rw [Fin.castSucc_castPred]
+  exact hj.trans ht.1
+
+/-- A family `s : Fin (N + 1) → α` from `a` to `b ≠ a` has at least one cell, that is `N ≠ 0`. -/
+theorem ne_zero_of_map_zero_of_map_last {α : Type*} {a b : α} {N : ℕ} {s : Fin (N + 1) → α}
+    (hab : a ≠ b) (ha : s 0 = a) (hb : s (Fin.last N) = b) : N ≠ 0 := by
+  rintro rfl
+  exact hab (ha.symm.trans hb)
+
+/-- Every point of `[a, b]` lies in a cell `[s i.castSucc, s i.succ]` of a family `s` from `a` to
+`b ≠ a`. No monotonicity of `s` is needed. -/
+theorem exists_mem_Icc_castSucc_succ_of_map_zero_of_map_last {α : Type*} [LinearOrder α]
+    {a b x : α} {N : ℕ} {s : Fin (N + 1) → α} (hab : a ≠ b) (ha : s 0 = a)
+    (hb : s (Fin.last N) = b) (hx : x ∈ Icc a b) :
+    ∃ i : Fin N, x ∈ Icc (s i.castSucc) (s i.succ) :=
+  exists_mem_Icc_castSucc_succ s (ne_zero_of_map_zero_of_map_last hab ha hb) (ha ▸ hb ▸ hx)
+
+/-- Every point of a monotone subdivision `s` from `a` to `b` lies in `[a, b]`. -/
+theorem _root_.Monotone.mem_Icc_of_map_zero_of_map_last {α : Type*} [Preorder α]
+    {a b : α} {N : ℕ} {s : Fin (N + 1) → α} (hs : Monotone s) (ha : s 0 = a)
+    (hb : s (Fin.last N) = b) (i : Fin (N + 1)) : s i ∈ Icc a b :=
+  ha ▸ hb ▸ ⟨hs (Fin.zero_le _), hs (Fin.le_last _)⟩
+
+/-- Every point of a monotone subdivision `s` from `a` to `b` lies in `uIcc a b`. -/
+theorem _root_.Monotone.mem_uIcc_of_map_zero_of_map_last {α : Type*} [Lattice α]
+    {a b : α} {N : ℕ} {s : Fin (N + 1) → α} (hs : Monotone s) (ha : s 0 = a)
+    (hb : s (Fin.last N) = b) (i : Fin (N + 1)) : s i ∈ uIcc a b :=
+  Icc_subset_uIcc (hs.mem_Icc_of_map_zero_of_map_last ha hb i)
+
+end TauCeti
