@@ -71,11 +71,13 @@ theorem nativeEdgeTransitionCell_cover_of_inverse_branches {ι : Type*}
   intro v hv
   have hq : I.symm v ∈ e.target := hv.1.1
   have hother : e.symm (I.symm v) ∈ e'.source := hv.1.2
-  have hval : (I.symm v).val = v := I.right_inv hv.2
+  have hval : (I.symm v).val = v := by
+    simpa only [I, modelWithCornersHalfSpace_apply] using (I.right_inv hv.2)
   obtain ⟨i, hi⟩ := mem_iUnion.mp (hcover ⟨I.symm v, hq, hval⟩)
   obtain ⟨x, hb, hw, hx⟩ := hbranch i (I.symm v) hq (by rw [hval]; exact hi)
   rw [hval] at hw
-  have hs : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ e'.source := by rw [hx];
+  have hs : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ e'.source := by
+    rw [hx]
     exact hother
   obtain ⟨z, hz⟩ := nativeEdgeChart_source_original c δ l r hl hr p x hs
   have htag : (edgeCycleState c z.1).1 = B i := by rw [← hb, hz]; rfl
@@ -113,7 +115,8 @@ theorem nativeEdgeTransition_affine_of_inverse_branch {ι : Type*}
     (W i))
   have hq : I.symm v ∈ e.target := hv.1.1.1
   have hother : e.symm (I.symm v) ∈ e'.source := hv.1.1.2
-  have hval : (I.symm v).val = v := I.right_inv hv.1.2
+  have hval : (I.symm v).val = v := by
+    simpa only [I, modelWithCornersHalfSpace_apply] using (I.right_inv hv.1.2)
   have htag : (edgeCycleState c n).1 = B i := by
     by_contra h
     have hempty := hv.2.2
@@ -125,10 +128,12 @@ theorem nativeEdgeTransition_affine_of_inverse_branch {ι : Type*}
   rw [ite_eq_left htag] at hweights
   obtain ⟨x, hb, hw, hx⟩ := hbranch i (I.symm v) hq (by rw [hval]; exact hv.2.1)
   rw [hval] at hw
-  have hs : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ e'.source := by rw [hx];
+  have hs : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ e'.source := by
+    rw [hx]
     exact hother
-  have hc : (x.2.val.weights : Fin 4 → ℝ) ∈ nativeEdgeForwardCell c n δ := by rw [hw]; exact
-    hweights
+  have hc : (x.2.val.weights : Fin 4 → ℝ) ∈ nativeEdgeForwardCell c n δ := by
+    rw [hw]
+    exact hweights
   change I (e' (e.symm (I.symm v))) = A v
   dsimp only [I]
   rw [TauCeti.modelWithCornersHalfSpace_apply, ← hx,

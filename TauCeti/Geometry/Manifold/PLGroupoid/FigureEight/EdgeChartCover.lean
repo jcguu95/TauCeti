@@ -32,7 +32,7 @@ theorem originalEdgePoint_chart_cover (b : Bool) (i j : Fin 4)
   have hij : i ≠ j := by
     intro h
     subst j
-    simp only [Finset.pair_self, Finset.sum_singleton] at hs
+    simp at hs
     have hb := hcut i
     linarith
   have hsum : x.weights i + x.weights j = 1 := by simpa [hij] using hs

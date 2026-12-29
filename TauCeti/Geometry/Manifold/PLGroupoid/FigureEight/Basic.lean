@@ -52,7 +52,8 @@ theorem simplex_eq_single_of_weight_one {Î¹ : Type*} (x : Convexity.StdSimplex â
             Finset.sum_le_sum_of_subset_of_nonneg hsubset
               (fun k _ _ => x.weights_nonneg k)
           _ = 1 := x.total
-      linarith [x.weights_nonneg j]
+      have hp : 0 < x.weights j := lt_of_le_of_ne (x.weights_nonneg j) (Ne.symm hj)
+      linarith
     simpa [hji] using hjzero
 
 /-- The vertex permutation for each face indexed by its missing vertex.

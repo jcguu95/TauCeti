@@ -27,7 +27,7 @@ theorem radialExpandSimplex_other_le_half (x : openCoreTetrahedron) (i j : Fin 4
   · rw [radialExpandSimplex_of_le_half x hx]
     exact (weight_le_maxWeight x.val j).trans hx
   · have hx := lt_of_not_ge hx
-    have hip : 1 / 2 < x.val.weights i := by linarith
+    have hip : 1 / 2 < x.val.weights i := by linarith [hx]
     have hj := other_weight_lt_half x.val i j (Ne.symm hji) hip
     rw [radialExpandSimplex_weights, radialExpandCoord_other _ _ hj.le]
     have hr0 := radialExpandScale_pos _ (maxWeight_openCore_lt x)
@@ -48,7 +48,7 @@ theorem radialContract_radialExpand (x : openCoreTetrahedron) :
     exact radialExpandSimplex_of_le_half x hx
   · have hm := lt_of_not_ge hx
     obtain ⟨i, hi⟩ := maxWeight_eq_weight x.val
-    have hip : 1 / 2 < x.val.weights i := by linarith
+    have hip : 1 / 2 < x.val.weights i := by linarith [hx]
     have hm1 : 2 * maxWeight x.val - 1 / 2 < 1 := by linarith [maxWeight_openCore_lt x]
     apply Convexity.StdSimplex.ext
     ext j
@@ -80,7 +80,7 @@ theorem radialExpand_radialContract (x : deletedTetrahedron) :
     exact radialContractSimplex_of_le_half x hx
   · have hm := lt_of_not_ge hx
     obtain ⟨i, hi⟩ := maxWeight_eq_weight x.val
-    have hip : 1 / 2 < x.val.weights i := by linarith
+    have hip : 1 / 2 < x.val.weights i := by linarith [hx]
     have hm1 : maxWeight x.val / 2 + 1 / 4 < 3 / 4 := by linarith [maxWeight_deleted_lt x]
     apply Convexity.StdSimplex.ext
     ext j

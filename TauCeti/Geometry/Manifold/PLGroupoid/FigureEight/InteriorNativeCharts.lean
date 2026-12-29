@@ -96,23 +96,27 @@ theorem nativeInteriorTarget_nonempty (i : NativeInteriorIndex) : Nonempty (nati
 /-- The genuine native interior open partial chart on its original compact-core source. -/
 def nativeInteriorChart (i : NativeInteriorIndex) : OpenPartialHomeomorph CompactCore
     NativeHalfSpace := by
+  letI : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph (isOpen_nativeInteriorSource i) (isOpen_nativeInteriorTarget i)
     (nativeInteriorHomeomorph i)
 
 /-- The actual extended native interior chart has exactly its original source. -/
 theorem nativeInteriorChart_source (i : NativeInteriorIndex) :
     (nativeInteriorChart i).source = nativeInteriorSource i := by
+  let : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph_source _ _ _
 
 /-- The actual extended native interior chart has exactly its genuine coordinate image. -/
 theorem nativeInteriorChart_target (i : NativeInteriorIndex) :
     (nativeInteriorChart i).target = nativeInteriorTarget i := by
+  let : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph_target _ _ _
 
 /-- On its true source the native interior chart retains the actual original homeomorphism values.
 -/
 theorem nativeInteriorChart_apply (i : NativeInteriorIndex) (q : nativeInteriorSource i) :
     nativeInteriorChart i q.val = (nativeInteriorHomeomorph i q).val := by
+  let : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph_apply _ _ _ q
 
 /-- Native interior chart values stay strictly above the model frontier on the actual source. -/

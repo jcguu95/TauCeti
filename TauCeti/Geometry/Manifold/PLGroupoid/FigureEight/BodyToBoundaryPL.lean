@@ -48,7 +48,8 @@ theorem isPLOn_nativeBodyToBoundary (b : Bool) (p : CoreBody b) (a d : Bool) :
         (torusHorizontalCut a) (torusVerticalCut d) (W r) := by
     have hq : I.symm r ∈ e.target := hr.1.1.1
     have hother : e.symm (I.symm r) ∈ e'.source := hr.1.1.2
-    have hval : (I.symm r).val = r := I.right_inv hr.1.2
+    have hval : (I.symm r).val = r := by
+      simpa only [I, modelWithCornersHalfSpace_apply] using (I.right_inv hr.1.2)
     have hc : (I.symm r).val ∈ nativeBodyMaxCell i := by rw [hval]; exact hr.2
     obtain ⟨x, hx, hw, hi⟩ := nativeBodyMaxCell_inverse_high a d b p (I.symm r) hq hother i hc
     rw [hval] at hw

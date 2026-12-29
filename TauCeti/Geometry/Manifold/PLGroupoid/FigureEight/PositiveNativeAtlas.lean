@@ -47,8 +47,8 @@ theorem isPositivePLOn_nativeOrientedTransition (i j : NativeChartIndex) :
     cases j with
     | body b p => exact isPositivePLOn_nativeOrientedTransition_to_simple i (.body b p)
     | face f δ p => exact isPositivePLOn_nativeOrientedTransition_to_simple i (.face f δ p)
-    | edge c δ l r hl hr p => exact isPositivePLOn_nativeOrientedTransition_to_edge i c δ l r hl hr
-      p
+    | edge c δ l r hl hr p =>
+      exact isPositivePLOn_nativeOrientedTransition_to_edge i c δ l r hl hr p
   | inr ad =>
     obtain ⟨a, d⟩ := ad
     dsimp only [nativeOrientedTransition]
