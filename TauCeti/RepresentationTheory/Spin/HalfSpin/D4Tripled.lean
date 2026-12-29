@@ -1,0 +1,593 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.Algebra.Lie.D4.Tripled.Basic
+public import TauCeti.Algebra.Lie.Presentation.MinusculeWeightTable.Rational
+public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.D4SpinIndex
+public import TauCeti.RepresentationTheory.Spin.HalfSpin.Weight
+public import TauCeti.RepresentationTheory.Spin.Polarization.TypeD.RootBasis
+
+/-!
+# The exterior half-spin basis in the tripled type-D4 representation
+
+The exterior basis of the split spin representation is indexed by subsets of four polarization
+coordinates. The last sixteen coordinates of the tripled type-`D₄` minuscule table carry the
+same weights. This file compares the two bases with all signs fixed.
+
+At a chain node, a root operator contracts one coordinate and creates the adjacent one. At the
+fork node it creates or contracts the adjacent final pair. In both cases the two exterior shuffle
+signs are equal, hence their product is `1`. Thus the standard exterior basis already agrees with
+the unsigned Chevalley basis of the tripled table; no diagonal sign correction is required.
+
+## Main declarations
+
+* `SpinPolarizationData.d4SpinPlusBlockEquiv` and `d4SpinMinusBlockEquiv`: the even and odd
+  half-spin modules, identified with their separate eight-dimensional table blocks.
+* The associated `serreE`, `serreF`, and `serreH` theorems intertwine all three Chevalley
+  generators with the corresponding restricted tripled matrices.
+
+## References
+
+* N. Bourbaki, *Lie Groups and Lie Algebras, Chapters 4--6*, Plate IV.
+* W. Fulton and J. Harris, *Representation Theory: A First Course*, Lecture 20.
+-/
+
+public section
+
+open scoped Matrix
+
+namespace TauCeti.SpinPolarizationData
+
+open CliffordAlgebra
+open TauCeti.DynkinType
+
+universe u
+
+variable {V : Type u} [AddCommGroup V] [Module ℚ V] {Q : QuadraticForm ℚ V}
+  (P : SpinPolarizationData Q) (b : Module.Basis (Fin 4) ℚ P.W)
+
+private theorem odd_card_typeDSpinReflection_iff (i : Fin 4) (s : Finset (Fin 4)) :
+    Odd (typeDSpinReflection i s).card ↔ Odd s.card := by
+  rw [← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd]
+  exact not_congr (even_card_typeDSpinReflection_iff (n := 4) (by omega) i s)
+
+/-- Even exterior subsets are exactly the indices of the `V(ϖ₄)` block in the tripled table. -/
+noncomputable def d4SpinPlusIndexEquiv :
+    {s : Finset (Fin 4) // Even s.card} ≃ {a : Fin 24 // d4TripledSummand a = 2} :=
+  (d4SpinIndexEquiv.subtypeEquiv fun s => by
+      simp [d4TripledSummand_d4SpinIndex]).trans
+    (Equiv.subtypeSubtypeEquivSubtype fun h => by omega)
+
+/-- Odd exterior subsets are exactly the indices of the `V(ϖ₃)` block in the tripled table. -/
+noncomputable def d4SpinMinusIndexEquiv :
+    {s : Finset (Fin 4) // Odd s.card} ≃ {a : Fin 24 // d4TripledSummand a = 1} :=
+  (d4SpinIndexEquiv.subtypeEquiv fun s => by
+      simp [d4TripledSummand_d4SpinIndex, Nat.not_even_iff_odd]).trans
+    (Equiv.subtypeSubtypeEquivSubtype fun h => by omega)
+
+/-- The underlying tripled-table index of an even exterior subset is `d4SpinIndex`. -/
+@[simp]
+theorem coe_d4SpinPlusIndexEquiv (s : {s : Finset (Fin 4) // Even s.card}) :
+    (d4SpinPlusIndexEquiv s : Fin 24) = d4SpinIndex s := by
+  simp [d4SpinPlusIndexEquiv]
+
+/-- The underlying tripled-table index of an odd exterior subset is `d4SpinIndex`. -/
+@[simp]
+theorem coe_d4SpinMinusIndexEquiv (s : {s : Finset (Fin 4) // Odd s.card}) :
+    (d4SpinMinusIndexEquiv s : Fin 24) = d4SpinIndex s := by
+  simp [d4SpinMinusIndexEquiv]
+
+/-- The even half-spin module in four polarization coordinates, written in the coordinates of
+the `V(ϖ₄)` block of the tripled type-`D₄` weight table. -/
+noncomputable def d4SpinPlusBlockEquiv :
+    spinPlus Q P ≃ₗ[ℚ] ({a : Fin 24 // d4TripledSummand a = 2} → ℚ) :=
+  (spinPlusBasis P b).equivFun.trans
+    (LinearEquiv.piCongrLeft' ℚ (fun _ ↦ ℚ) d4SpinPlusIndexEquiv)
+
+/-- The odd half-spin module in four polarization coordinates, written in the coordinates of
+the `V(ϖ₃)` block of the tripled type-`D₄` weight table. -/
+noncomputable def d4SpinMinusBlockEquiv :
+    spinMinus Q P ≃ₗ[ℚ] ({a : Fin 24 // d4TripledSummand a = 1} → ℚ) :=
+  (spinMinusBasis P b).equivFun.trans
+    (LinearEquiv.piCongrLeft' ℚ (fun _ ↦ ℚ) d4SpinMinusIndexEquiv)
+
+/-- The even half-spin coordinate equivalence sends an exterior-basis vector to the standard
+coordinate carrying the same spin weight. -/
+@[simp]
+theorem d4SpinPlusBlockEquiv_exteriorBasis
+    (s : {s : Finset (Fin 4) // Even s.card}) :
+    P.d4SpinPlusBlockEquiv b (spinPlusBasis P b s) =
+      Pi.single (d4SpinPlusIndexEquiv s) 1 := by
+  classical
+  ext a
+  simp only [d4SpinPlusBlockEquiv, LinearEquiv.trans_apply,
+    LinearEquiv.piCongrLeft'_apply, Module.Basis.equivFun_self, Pi.single_apply]
+  by_cases h : a = d4SpinPlusIndexEquiv s
+  · subst a
+    simp
+  · have h' : s ≠ d4SpinPlusIndexEquiv.symm a := by
+      intro hs
+      apply h
+      calc
+        a = d4SpinPlusIndexEquiv (d4SpinPlusIndexEquiv.symm a) :=
+          (d4SpinPlusIndexEquiv.apply_symm_apply a).symm
+        _ = d4SpinPlusIndexEquiv s := congrArg d4SpinPlusIndexEquiv hs.symm
+    simp [h, h']
+
+/-- The inverse even half-spin coordinate equivalence sends a standard coordinate to the
+exterior-basis vector carrying the same spin weight. -/
+@[simp]
+theorem d4SpinPlusBlockEquiv_symm_single
+    (a : {a : Fin 24 // d4TripledSummand a = 2}) :
+    (P.d4SpinPlusBlockEquiv b).symm (Pi.single a 1) =
+      spinPlusBasis P b (d4SpinPlusIndexEquiv.symm a) := by
+  apply (P.d4SpinPlusBlockEquiv b).injective
+  simp
+
+/-- The odd half-spin coordinate equivalence sends an exterior-basis vector to the standard
+coordinate carrying the same spin weight. -/
+@[simp]
+theorem d4SpinMinusBlockEquiv_exteriorBasis
+    (s : {s : Finset (Fin 4) // Odd s.card}) :
+    P.d4SpinMinusBlockEquiv b (spinMinusBasis P b s) =
+      Pi.single (d4SpinMinusIndexEquiv s) 1 := by
+  classical
+  ext a
+  simp only [d4SpinMinusBlockEquiv, LinearEquiv.trans_apply,
+    LinearEquiv.piCongrLeft'_apply, Module.Basis.equivFun_self, Pi.single_apply]
+  by_cases h : a = d4SpinMinusIndexEquiv s
+  · subst a
+    simp
+  · have h' : s ≠ d4SpinMinusIndexEquiv.symm a := by
+      intro hs
+      apply h
+      calc
+        a = d4SpinMinusIndexEquiv (d4SpinMinusIndexEquiv.symm a) :=
+          (d4SpinMinusIndexEquiv.apply_symm_apply a).symm
+        _ = d4SpinMinusIndexEquiv s := congrArg d4SpinMinusIndexEquiv hs.symm
+    simp [h, h']
+
+/-- The inverse odd half-spin coordinate equivalence sends a standard coordinate to the
+exterior-basis vector carrying the same spin weight. -/
+@[simp]
+theorem d4SpinMinusBlockEquiv_symm_single
+    (a : {a : Fin 24 // d4TripledSummand a = 1}) :
+    (P.d4SpinMinusBlockEquiv b).symm (Pi.single a 1) =
+      spinMinusBasis P b (d4SpinMinusIndexEquiv.symm a) := by
+  apply (P.d4SpinMinusBlockEquiv b).injective
+  simp
+
+private theorem d4Block_raisingMatrixQ_mulVec_single
+    {p : Finset (Fin 4) → Prop} {block : ℤ}
+    (e : {s : Finset (Fin 4) // p s} ≃ {a : Fin 24 // d4TripledSummand a = block})
+    (hcoe : ∀ s, (e s : Fin 24) = d4SpinIndex s)
+    (hreflect : ∀ i s, p s → p (typeDSpinReflection i s))
+    (i : Fin 4) (s : {s : Finset (Fin 4) // p s}) :
+    (if typeDSpinWeight s i = -1 then
+        Pi.single (e ⟨typeDSpinReflection i s, hreflect i s s.property⟩) 1 else 0) =
+      (D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        Pi.single (e s) 1 := by
+  classical
+  by_cases hs : typeDSpinWeight s i = -1
+  · simp only [hs, ↓reduceIte]
+    rw [Matrix.mulVec_single_one]
+    ext a
+    rw [Matrix.col_apply, Matrix.submatrix_apply,
+      TauCeti.MinusculeWeightTable.raisingMatrixQ_apply]
+    simp only [D4Tripled.weightTable_weight, hcoe, d4TripledWeight_d4SpinIndex, hs,
+      true_and, Pi.single_apply]
+    have hindex : (a : Fin 24) = d4TripledReflection i (d4SpinIndex s) ↔
+        a = e ⟨typeDSpinReflection i s, hreflect i s s.property⟩ := by
+      constructor
+      · intro h
+        apply Subtype.ext
+        simpa [hcoe, d4SpinIndex_typeDSpinReflection] using h
+      · intro h
+        simp [h, hcoe, d4SpinIndex_typeDSpinReflection]
+    rw [D4Tripled.weightTable_reflection]
+    exact if_congr hindex.symm rfl rfl
+  · simp only [hs, ↓reduceIte]
+    rw [Matrix.mulVec_single_one]
+    ext a
+    rw [Matrix.col_apply, Matrix.submatrix_apply,
+      TauCeti.MinusculeWeightTable.raisingMatrixQ_apply]
+    rw [D4Tripled.weightTable_weight, hcoe, d4TripledWeight_d4SpinIndex]
+    simp only [hs, false_and, ↓reduceIte]
+    rfl
+
+private theorem d4Block_loweringMatrixQ_mulVec_single
+    {p : Finset (Fin 4) → Prop} {block : ℤ}
+    (e : {s : Finset (Fin 4) // p s} ≃ {a : Fin 24 // d4TripledSummand a = block})
+    (hcoe : ∀ s, (e s : Fin 24) = d4SpinIndex s)
+    (hreflect : ∀ i s, p s → p (typeDSpinReflection i s))
+    (i : Fin 4) (s : {s : Finset (Fin 4) // p s}) :
+    (if typeDSpinWeight s i = 1 then
+        Pi.single (e ⟨typeDSpinReflection i s, hreflect i s s.property⟩) 1 else 0) =
+      (D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        Pi.single (e s) 1 := by
+  classical
+  by_cases hs : typeDSpinWeight s i = 1
+  · simp only [hs, ↓reduceIte]
+    rw [Matrix.mulVec_single_one]
+    ext a
+    rw [Matrix.col_apply, Matrix.submatrix_apply,
+      TauCeti.MinusculeWeightTable.loweringMatrixQ_apply]
+    simp only [D4Tripled.weightTable_weight, hcoe, d4TripledWeight_d4SpinIndex, hs,
+      true_and, Pi.single_apply]
+    have hindex : (a : Fin 24) = d4TripledReflection i (d4SpinIndex s) ↔
+        a = e ⟨typeDSpinReflection i s, hreflect i s s.property⟩ := by
+      constructor
+      · intro h
+        apply Subtype.ext
+        simpa [hcoe, d4SpinIndex_typeDSpinReflection] using h
+      · intro h
+        simp [h, hcoe, d4SpinIndex_typeDSpinReflection]
+    rw [D4Tripled.weightTable_reflection]
+    exact if_congr hindex.symm rfl rfl
+  · simp only [hs, ↓reduceIte]
+    rw [Matrix.mulVec_single_one]
+    ext a
+    rw [Matrix.col_apply, Matrix.submatrix_apply,
+      TauCeti.MinusculeWeightTable.loweringMatrixQ_apply]
+    rw [D4Tripled.weightTable_weight, hcoe, d4TripledWeight_d4SpinIndex]
+    simp only [hs, false_and, ↓reduceIte]
+    rfl
+
+private theorem d4Block_cartanGeneratorMatrixQ_mulVec_single
+    {p : Finset (Fin 4) → Prop} {block : ℤ}
+    (e : {s : Finset (Fin 4) // p s} ≃ {a : Fin 24 // d4TripledSummand a = block})
+    (hcoe : ∀ s, (e s : Fin 24) = d4SpinIndex s)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // p s}) :
+    (typeDSpinWeight s i : ℚ) • Pi.single (e s) 1 =
+      (D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        Pi.single (e s) 1 := by
+  classical
+  rw [Matrix.mulVec_single_one]
+  ext a
+  rw [Matrix.col_apply, Matrix.submatrix_apply,
+    TauCeti.MinusculeWeightTable.cartanGeneratorMatrixQ_apply]
+  simp only [D4Tripled.weightTable_weight, hcoe, d4TripledWeight_d4SpinIndex]
+  by_cases h : a = e s
+  · subst a
+    rw [hcoe]
+    simp
+  · have hval : (a : Fin 24) ≠ d4SpinIndex s := by
+      simpa only [← hcoe] using fun h' ↦ h (Subtype.ext h')
+    simp [h, hval]
+
+private theorem d4SpinPlusBlockEquiv_serreE_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Even s.card}) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+          (spinPlusBasis P b s)) =
+      (D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b (spinPlusBasis P b s) := by
+  classical
+  by_cases hs : typeDSpinWeight s i = -1
+  · have hact :
+        P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+            (spinPlusBasis P b s) =
+          spinPlusBasis P b
+            ⟨typeDSpinReflection i s,
+              (even_card_typeDSpinReflection_iff (by omega) i s).2 s.property⟩ := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinPlusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inl i)]
+      rw [← P.typeDSpinRep_serreE_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreE_exteriorBasis b (by omega) i s hs
+    rw [hact, P.d4SpinPlusBlockEquiv_exteriorBasis,
+      P.d4SpinPlusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_raisingMatrixQ_mulVec_single d4SpinPlusIndexEquiv
+      coe_d4SpinPlusIndexEquiv
+      (fun i s hs ↦ (even_card_typeDSpinReflection_iff (n := 4) (by omega) i s).2 hs) i s
+  · have hact :
+        P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+            (spinPlusBasis P b s) = 0 := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinPlusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inl i), ZeroMemClass.coe_zero]
+      rw [← P.typeDSpinRep_serreE_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreE_exteriorBasis_eq_zero b (by omega) i s hs
+    rw [hact, map_zero, P.d4SpinPlusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_raisingMatrixQ_mulVec_single d4SpinPlusIndexEquiv
+      coe_d4SpinPlusIndexEquiv
+      (fun i s hs ↦ (even_card_typeDSpinReflection_iff (n := 4) (by omega) i s).2 hs) i s
+
+private theorem d4SpinPlusBlockEquiv_serreF_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Even s.card}) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+          (spinPlusBasis P b s)) =
+      (D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b (spinPlusBasis P b s) := by
+  classical
+  by_cases hs : typeDSpinWeight s i = 1
+  · have hact :
+        P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+            (spinPlusBasis P b s) =
+          spinPlusBasis P b
+            ⟨typeDSpinReflection i s,
+              (even_card_typeDSpinReflection_iff (by omega) i s).2 s.property⟩ := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinPlusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inr i)]
+      rw [← P.typeDSpinRep_serreF_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreF_exteriorBasis b (by omega) i s hs
+    rw [hact, P.d4SpinPlusBlockEquiv_exteriorBasis,
+      P.d4SpinPlusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_loweringMatrixQ_mulVec_single d4SpinPlusIndexEquiv
+      coe_d4SpinPlusIndexEquiv
+      (fun i s hs ↦ (even_card_typeDSpinReflection_iff (n := 4) (by omega) i s).2 hs) i s
+  · have hact :
+        P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+            (spinPlusBasis P b s) = 0 := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinPlusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inr i), ZeroMemClass.coe_zero]
+      rw [← P.typeDSpinRep_serreF_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreF_exteriorBasis_eq_zero b (by omega) i s hs
+    rw [hact, map_zero, P.d4SpinPlusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_loweringMatrixQ_mulVec_single d4SpinPlusIndexEquiv
+      coe_d4SpinPlusIndexEquiv
+      (fun i s hs ↦ (even_card_typeDSpinReflection_iff (n := 4) (by omega) i s).2 hs) i s
+
+
+/-- The even half-spin coordinate equivalence intertwines each positive simple-root operator with
+the raising matrix on the `V(ϖ₄)` block of the tripled table. -/
+@[simp]
+theorem d4SpinPlusBlockEquiv_serreE (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinPlus Q P) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i)) x) =
+      (D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b x := by
+  apply (spinPlusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinPlusBlockEquiv b)
+    (P.typeDSpinPlusLieRep b hline
+      (TypeDStd.rootGenerator 4 (by omega) (.inl i)))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinPlusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinPlusBlockEquiv_serreE_exteriorBasis b hline i s
+
+/-- The even half-spin coordinate equivalence intertwines each negative simple-root operator with
+the lowering matrix on the `V(ϖ₄)` block of the tripled table. -/
+@[simp]
+theorem d4SpinPlusBlockEquiv_serreF (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinPlus Q P) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i)) x) =
+      (D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b x := by
+  apply (spinPlusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinPlusBlockEquiv b)
+    (P.typeDSpinPlusLieRep b hline
+      (TypeDStd.rootGenerator 4 (by omega) (.inr i)))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinPlusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinPlusBlockEquiv_serreF_exteriorBasis b hline i s
+
+private theorem d4SpinPlusBlockEquiv_serreH_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Even s.card}) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i)
+          (spinPlusBasis P b s)) =
+      (D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b (spinPlusBasis P b s) := by
+  classical
+  have hact :
+      P.typeDSpinPlusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i)
+          (spinPlusBasis P b s) =
+        (typeDSpinWeight s i : ℚ) • spinPlusBasis P b s := by
+    apply Subtype.ext
+    simp only [coe_typeDSpinPlusLieRep_apply, typeDSpinLieRep_apply,
+      P.typeDQuadraticEquiv_cartanGenerator b (by omega) hline i, SetLike.val_smul]
+    simpa using
+      P.spinAction_typeDSimpleCorootBivector_basis b (by omega) i s
+  rw [hact, map_smul, P.d4SpinPlusBlockEquiv_exteriorBasis]
+  exact
+    d4Block_cartanGeneratorMatrixQ_mulVec_single d4SpinPlusIndexEquiv
+      coe_d4SpinPlusIndexEquiv i s
+
+/-- The even half-spin coordinate equivalence intertwines each Cartan generator with the diagonal
+weight matrix on the `V(ϖ₄)` block of the tripled table. -/
+@[simp]
+theorem d4SpinPlusBlockEquiv_serreH (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinPlus Q P) :
+    P.d4SpinPlusBlockEquiv b
+        (P.typeDSpinPlusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i) x) =
+      (D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinPlusBlockEquiv b x := by
+  apply (spinPlusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinPlusBlockEquiv b)
+    (P.typeDSpinPlusLieRep b hline
+      (TypeDStd.cartanGenerator 4 (by omega) i))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinPlusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinPlusBlockEquiv_serreH_exteriorBasis b hline i s
+
+private theorem d4SpinMinusBlockEquiv_serreE_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Odd s.card}) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+          (spinMinusBasis P b s)) =
+      (D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b (spinMinusBasis P b s) := by
+  classical
+  by_cases hs : typeDSpinWeight s i = -1
+  · have hact :
+        P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+            (spinMinusBasis P b s) =
+          spinMinusBasis P b
+            ⟨typeDSpinReflection i s, (odd_card_typeDSpinReflection_iff i s).2 s.property⟩ := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinMinusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inl i)]
+      rw [← P.typeDSpinRep_serreE_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreE_exteriorBasis b (by omega) i s hs
+    rw [hact, P.d4SpinMinusBlockEquiv_exteriorBasis,
+      P.d4SpinMinusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_raisingMatrixQ_mulVec_single d4SpinMinusIndexEquiv
+      coe_d4SpinMinusIndexEquiv
+      (fun i s hs ↦ (odd_card_typeDSpinReflection_iff i s).2 hs) i s
+  · have hact :
+        P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i))
+            (spinMinusBasis P b s) = 0 := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinMinusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inl i), ZeroMemClass.coe_zero]
+      rw [← P.typeDSpinRep_serreE_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreE_exteriorBasis_eq_zero b (by omega) i s hs
+    rw [hact, map_zero, P.d4SpinMinusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_raisingMatrixQ_mulVec_single d4SpinMinusIndexEquiv
+      coe_d4SpinMinusIndexEquiv
+      (fun i s hs ↦ (odd_card_typeDSpinReflection_iff i s).2 hs) i s
+
+private theorem d4SpinMinusBlockEquiv_serreF_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Odd s.card}) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+          (spinMinusBasis P b s)) =
+      (D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b (spinMinusBasis P b s) := by
+  classical
+  by_cases hs : typeDSpinWeight s i = 1
+  · have hact :
+        P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+            (spinMinusBasis P b s) =
+          spinMinusBasis P b
+            ⟨typeDSpinReflection i s, (odd_card_typeDSpinReflection_iff i s).2 s.property⟩ := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinMinusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inr i)]
+      rw [← P.typeDSpinRep_serreF_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreF_exteriorBasis b (by omega) i s hs
+    rw [hact, P.d4SpinMinusBlockEquiv_exteriorBasis,
+      P.d4SpinMinusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_loweringMatrixQ_mulVec_single d4SpinMinusIndexEquiv
+      coe_d4SpinMinusIndexEquiv
+      (fun i s hs ↦ (odd_card_typeDSpinReflection_iff i s).2 hs) i s
+  · have hact :
+        P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i))
+            (spinMinusBasis P b s) = 0 := by
+      apply Subtype.ext
+      simp only [coe_typeDSpinMinusLieRep_apply, typeDSpinLieRep_apply,
+        P.typeDQuadraticEquiv_rootGenerator b (by omega) hline (.inr i), ZeroMemClass.coe_zero]
+      rw [← P.typeDSpinRep_serreF_eq_spinAction b (by omega) i]
+      simpa using
+        P.typeDSpinRep_serreF_exteriorBasis_eq_zero b (by omega) i s hs
+    rw [hact, map_zero, P.d4SpinMinusBlockEquiv_exteriorBasis]
+    simpa only [hs, ↓reduceIte] using
+      d4Block_loweringMatrixQ_mulVec_single d4SpinMinusIndexEquiv
+      coe_d4SpinMinusIndexEquiv
+      (fun i s hs ↦ (odd_card_typeDSpinReflection_iff i s).2 hs) i s
+
+/-- The odd half-spin coordinate equivalence intertwines each positive simple-root operator with
+the raising matrix on the `V(ϖ₃)` block of the tripled table. -/
+@[simp]
+theorem d4SpinMinusBlockEquiv_serreE (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinMinus Q P) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inl i)) x) =
+      (D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b x := by
+  apply (spinMinusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinMinusBlockEquiv b)
+    (P.typeDSpinMinusLieRep b hline
+      (TypeDStd.rootGenerator 4 (by omega) (.inl i)))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.raisingMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinMinusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinMinusBlockEquiv_serreE_exteriorBasis b hline i s
+
+/-- The odd half-spin coordinate equivalence intertwines each negative simple-root operator with
+the lowering matrix on the `V(ϖ₃)` block of the tripled table. -/
+@[simp]
+theorem d4SpinMinusBlockEquiv_serreF (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinMinus Q P) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.rootGenerator 4 (by omega) (.inr i)) x) =
+      (D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b x := by
+  apply (spinMinusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinMinusBlockEquiv b)
+    (P.typeDSpinMinusLieRep b hline
+      (TypeDStd.rootGenerator 4 (by omega) (.inr i)))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.loweringMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinMinusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinMinusBlockEquiv_serreF_exteriorBasis b hline i s
+
+private theorem d4SpinMinusBlockEquiv_serreH_exteriorBasis (hline : P.line = ⊥)
+    (i : Fin 4) (s : {s : Finset (Fin 4) // Odd s.card}) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i)
+          (spinMinusBasis P b s)) =
+      (D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b (spinMinusBasis P b s) := by
+  classical
+  have hact :
+      P.typeDSpinMinusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i)
+          (spinMinusBasis P b s) =
+        (typeDSpinWeight s i : ℚ) • spinMinusBasis P b s := by
+    apply Subtype.ext
+    simp only [coe_typeDSpinMinusLieRep_apply, typeDSpinLieRep_apply,
+      P.typeDQuadraticEquiv_cartanGenerator b (by omega) hline i, SetLike.val_smul]
+    simpa using
+      P.spinAction_typeDSimpleCorootBivector_basis b (by omega) i s
+  rw [hact, map_smul, P.d4SpinMinusBlockEquiv_exteriorBasis]
+  exact
+    d4Block_cartanGeneratorMatrixQ_mulVec_single d4SpinMinusIndexEquiv
+      coe_d4SpinMinusIndexEquiv i s
+
+/-- The odd half-spin coordinate equivalence intertwines each Cartan generator with the diagonal
+weight matrix on the `V(ϖ₃)` block of the tripled table. -/
+@[simp]
+theorem d4SpinMinusBlockEquiv_serreH (hline : P.line = ⊥) (i : Fin 4)
+    (x : spinMinus Q P) :
+    P.d4SpinMinusBlockEquiv b
+        (P.typeDSpinMinusLieRep b hline (TypeDStd.cartanGenerator 4 (by omega) i) x) =
+      (D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val *ᵥ
+        P.d4SpinMinusBlockEquiv b x := by
+  apply (spinMinusBasis P b).comp_apply_eq_of_apply
+    (P.d4SpinMinusBlockEquiv b)
+    (P.typeDSpinMinusLieRep b hline
+      (TypeDStd.cartanGenerator 4 (by omega) i))
+    (Matrix.mulVecLin
+      ((D4Tripled.weightTable.cartanGeneratorMatrixQ i).submatrix Subtype.val Subtype.val))
+    (P.d4SpinMinusBlockEquiv b)
+  intro s
+  simpa only [Matrix.mulVecLin_apply] using
+    P.d4SpinMinusBlockEquiv_serreH_exteriorBasis b hline i s
+
+end TauCeti.SpinPolarizationData
