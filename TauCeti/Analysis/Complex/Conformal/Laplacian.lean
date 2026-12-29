@@ -1,0 +1,67 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
+import Mathlib.Analysis.Complex.Isometry
+import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
+import TauCeti.Analysis.InnerProductSpace.Laplacian.Comp
+
+/-!
+# The planar Laplacian under holomorphic maps
+
+The Laplacian `Δ = ∂ₓ² + ∂ᵧ²` of the plane is conformally covariant: if `m` is holomorphic at `z`
+and `f` is a real `C²` function near `m z`, then
+
+`Δ (f ∘ m) z = ‖m' z‖² • Δ f (m z)`.
+
+The real derivative of `m` is multiplication by `m' z`, a rotation followed by a dilation by
+`‖m' z‖`, so this is a case of the conformal change of variables
+`ContDiffAt.laplacian_fun_comp_of_fderiv_eq_smul`. The second derivative of `m` contributes the
+term `Df (m z) (Δ m z)`, which vanishes because holomorphic functions are harmonic.
+
+This is the rule by which Möbius transformations of the upper half-plane pass through the
+hyperbolic Laplacian; the automorphy factors of a slash action pass through it by the product rule
+with a holomorphic factor
+(`TauCeti.laplacian_fun_mul_eq_mul_laplacian_add_deriv_mul_conjWirtingerDeriv`).
+
+## Main results
+
+* `TauCeti.laplacian_comp_eq_norm_deriv_sq_smul`: `Δ (f ∘ m) z = ‖m' z‖² • Δ f (m z)` for `m`
+  holomorphic at `z`.
+
+## References
+
+* L. V. Ahlfors, *Complex Analysis*, third edition, Chapter 4, Section 6.1 (the Laplacian of a
+  composition with an analytic function).
+-/
+
+public section
+
+open Complex InnerProductSpace Laplacian
+
+namespace TauCeti
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- **Conformal covariance of the planar Laplacian.** If `m` is holomorphic (complex `C²`) at `z`
+and `f` is real `C²` at `m z`, then `Δ (f ∘ m) z = ‖m' z‖² • Δ f (m z)`. -/
+theorem laplacian_comp_eq_norm_deriv_sq_smul {f : ℂ → F} {m : ℂ → ℂ} {z : ℂ}
+    (hf : ContDiffAt ℝ 2 f (m z)) (hm : ContDiffAt ℂ 2 m z) :
+    Δ (f ∘ m) z = ‖deriv m z‖ ^ 2 • Δ f (m z) := by
+  -- The derivative of `m` is a rotation followed by the dilation by `‖m' z‖`.
+  have hd : fderiv ℝ m z = ‖deriv m z‖ •
+      (rotation (Circle.exp (arg (deriv m z))) : ℂ →L[ℝ] ℂ) := by
+    ext1 v
+    rw [(hm.differentiableAt (by norm_num)).fderiv_restrictScalars_eq_smul_deriv ℝ v]
+    conv_lhs => rw [← norm_mul_exp_arg_mul_I (deriv m z)]
+    simp [mul_comm, mul_assoc]
+  -- The second derivative of `m` enters only through `Δ m z`, which is zero.
+  have hΔm : Δ m z = 0 := hm.harmonicAt.2.self_of_nhds
+  simpa [hΔm] using! hf.laplacian_fun_comp_of_fderiv_eq_smul (hm.restrict_scalars ℝ) hd
+
+end TauCeti
