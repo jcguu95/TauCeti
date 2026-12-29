@@ -1,0 +1,206 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.SpectralSequence
+
+/-!
+# The spectral sequence of a composite of right derived functors
+
+Let `F : C ⥤ D` and `G : D ⥤ E` be additive functors between abelian categories with
+K-injective replacements. For an object `X` of `C`, apply the cohomological functor
+`H⁰ ∘ RG` to the truncations of `RF(X[0])` for the canonical t-structure: this is the spectral
+object `CategoryTheory.Functor.rightDerivedSpectralObject` for `H = H⁰ ∘ RG`. It is first
+quadrant, since `RF(X[0])` lies in `D^{≥0}` and `RG` is left t-exact
+(`CategoryTheory.Functor.isGE_rightDerivedFunctor_obj`). Its spectral sequence has page
+
+`E₂^{p,q} = RᵖG(RᵠF(X)) ⇒ H^{p+q}(RG(RF(X[0])))`
+
+(`CategoryTheory.Functor.rightDerivedCompSpectralSequenceSecondPageXIso`), naturally in `X`,
+and it strongly converges to the filtration of the abutment defined by the truncations of
+`RF(X[0])`.
+
+For direct images `f_*`, `g_*` of sheaves along morphisms of sites this is the relative form
+`Rᵖg_* Rᵠf_* F ⇒ H^{p+q}(Rg_*(Rf_* F))` of the Leray spectral sequence. The abutment is
+identified with `R^{p+q}(g ∘ f)_* F` in
+`CategoryTheory.Functor.rightDerivedCompSpectralObjectAbutmentIso`, through the composite
+isomorphism `CategoryTheory.Functor.rightDerivedCompHomologyIso`.
+
+More generally, for a complex `K` in `D(C)` in place of `X[0]`, the hypercohomology spectral
+sequence `RᵖG(Hᵠ(L)) ⇒ H^{p+q}(RG(L))` of `G` on `L = RF(K)`
+(`CategoryTheory.Functor.rightHyperderivedSpectralSequence`) is the spectral sequence
+
+`E₂^{p,q} = RᵖG(Hᵠ(RF(K))) ⇒ H^{p+q}(RG(RF(K)))`
+
+(`CategoryTheory.Functor.rightDerivedFunctorCompSpectralSequence`), natural in `K`. For `K ≥ a`
+it strongly converges (`rightDerivedFunctorCompSpectralSequenceStrongConvergence`), and it is
+first quadrant when `K ≥ 0`. Its abutment is identified with `H^{p+q}(R(F ⋙ G)(K))` in
+`CategoryTheory.Functor.rightDerivedFunctorCompSpectralObjectAbutmentIso`.
+
+## Main definitions and results
+
+* `CategoryTheory.Functor.rightDerivedCompSpectralObject`: the spectral object, functorial in
+  `X` through `CategoryTheory.Functor.rightDerivedCompSpectralObjectFunctor`.
+* `CategoryTheory.Functor.rightDerivedCompSpectralSequence`: its spectral sequence, first
+  quadrant, with `rightDerivedCompSpectralSequenceStrongConvergence`.
+* `CategoryTheory.Functor.rightDerivedCompSpectralSequenceSecondPageXIso`: the page-two terms
+  `RᵖG(RᵠF(X))`, with their naturality in `X`.
+* `CategoryTheory.Functor.rightDerivedFunctorCompSpectralSequence`: the spectral sequence of a
+  complex `K`, with `rightDerivedFunctorCompSpectralSequenceStrongConvergence` for `K ≥ a`; its
+  page-two terms `RᵖG(Hᵠ(RF(K)))` are those of the hypercohomology spectral sequence of `G` on
+  `RF(K)` (`CategoryTheory.Functor.rightHyperderivedSpectralSequenceSecondPageXIso`).
+
+## References
+
+* C. A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994,
+  Sections 5.7 (hyperhomology) and 5.8 (Grothendieck spectral sequences), for the
+  hypercohomology and Grothendieck spectral sequences of a bounded below complex.
+* [Stacks Project, Lemma 21.14.7 (Tag 0734)](https://stacks.math.columbia.edu/tag/0734), the
+  relative Leray spectral sequence.
+-/
+
+public section
+
+open CategoryTheory DerivedCategory Triangulated Abelian.SpectralObject Limits
+
+universe w w' w'' v v' v'' u u' u''
+
+namespace CategoryTheory.Functor
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
+  [HasDerivedCategory.{w} C] [TauCeti.HasKInjectiveResolutions C]
+  {D : Type u'} [Category.{v'} D] [Abelian D] [HasInjectiveResolutions D] [EnoughInjectives D]
+  [HasDerivedCategory.{w'} D] [TauCeti.HasKInjectiveResolutions D]
+  {E : Type u''} [Category.{v''} E] [Abelian E] [HasDerivedCategory.{w''} E]
+  (F : C ⥤ D) [F.Additive] (G : D ⥤ E) [G.Additive]
+
+/-- The spectral object of the truncations of `RF(X[0])` under `H⁰ ∘ RG`, as a functor of
+`X`. -/
+noncomputable abbrev rightDerivedCompSpectralObjectFunctor :
+    C ⥤ Abelian.SpectralObject E EInt :=
+  F.rightDerivedSpectralObjectFunctor (G.rightDerivedFunctor ⋙ homologyFunctor E 0)
+
+/-- The spectral object of the truncations of `RF(X[0])` under `H⁰ ∘ RG`. -/
+noncomputable abbrev rightDerivedCompSpectralObject (X : C) :
+    Abelian.SpectralObject E EInt :=
+  (rightDerivedCompSpectralObjectFunctor F G).obj X
+
+/-- The spectral object of a composite of right derived functors is first quadrant: `RF(X[0])`
+lies in `D^{≥0}` and `H⁰ ∘ RG` vanishes on `D^{≥1}`. -/
+instance (X : C) : (rightDerivedCompSpectralObject F G X).IsFirstQuadrant :=
+  F.isFirstQuadrant_rightDerivedSpectralObject _
+    G.isZero_homologyFunctor_zero_rightDerivedFunctor_obj_of_isGE X
+
+/-- The cohomological spectral sequence of a composite of right derived functors, supported in
+the first quadrant. -/
+noncomputable abbrev rightDerivedCompSpectralSequence (X : C) :=
+  (rightDerivedCompSpectralObject F G X).spectralSequence coreE₂Cohomological
+
+/-- The spectral sequence of a composite of right derived functors strongly converges in every
+total degree to the finite filtration of `H^n(RG(RF(X[0])))` defined by the truncations of
+`RF(X[0])`. -/
+noncomputable def rightDerivedCompSpectralSequenceStrongConvergence (X : C) :
+    (rightDerivedCompSpectralSequence F G X).StrongConvergence
+      (TauCeti.BidegreeAssignment.cohomological 2) Set.univ
+      (rightDerivedCompSpectralObject F G X).filteredAbutment :=
+  F.rightDerivedSpectralSequenceStrongConvergence _ X
+
+/-- The degree `p, q` term on page `2` of the spectral sequence of a composite of right derived
+functors is `RᵖG(RᵠF(X))`. The `p`th shift of `H⁰ ∘ RG` (for the composite shift sequence) is
+`RG ⋙ homologyFunctor E p`, so `rightDerivedFunctorHomologyIso` identifies it with `RᵖG` on
+objects in degree `0`. -/
+noncomputable def rightDerivedCompSpectralSequenceSecondPageXIso (X : C) (p q : ℕ) :
+    ((rightDerivedCompSpectralSequence F G X).page 2).X (p, q) ≅
+      (G.rightDerived p).obj ((F.rightDerived q).obj X) :=
+  F.rightDerivedSpectralSequenceSecondPageXIso (H := G.rightDerivedFunctor ⋙ homologyFunctor E 0)
+    X p q (G.rightDerivedFunctorHomologyIso p)
+
+omit [EnoughInjectives D] in
+/-- The page-two identification commutes with morphisms in `C`. -/
+@[reassoc]
+lemma rightDerivedCompSpectralSequenceSecondPageXIso_hom_naturality {X Y : C} (f : X ⟶ Y)
+    (p q : ℕ) :
+    spectralSequencePageXMap coreE₂Cohomological
+        ((rightDerivedCompSpectralObjectFunctor F G).map f) 2 le_rfl (p, q) ≫
+        (rightDerivedCompSpectralSequenceSecondPageXIso F G Y p q).hom =
+      (rightDerivedCompSpectralSequenceSecondPageXIso F G X p q).hom ≫
+        (G.rightDerived p).map ((F.rightDerived q).map f) :=
+  F.rightDerivedSpectralSequenceSecondPageXIso_hom_naturality
+    (H := G.rightDerivedFunctor ⋙ homologyFunctor E 0) f p q (G.rightDerivedFunctorHomologyIso p)
+
+/-! ### Complexes bounded below -/
+
+section Complex
+
+/-- The spectral object of the truncations of `RF(K)` under `H⁰ ∘ RG`, as a functor of the
+complex `K` in `D(C)`. Precomposed with `X ↦ X[0]` it is `rightDerivedCompSpectralObjectFunctor`
+(`singleFunctor_comp_rightDerivedFunctorCompSpectralObjectFunctor`). -/
+noncomputable abbrev rightDerivedFunctorCompSpectralObjectFunctor :
+    DerivedCategory C ⥤ Abelian.SpectralObject E EInt :=
+  F.rightDerivedFunctor ⋙ G.rightHyperderivedSpectralObjectFunctor
+
+/-- The spectral object of the truncations of `RF(K)` under `H⁰ ∘ RG`, for a complex `K` in
+`D(C)`. -/
+noncomputable abbrev rightDerivedFunctorCompSpectralObject (K : DerivedCategory C) :
+    Abelian.SpectralObject E EInt :=
+  (rightDerivedFunctorCompSpectralObjectFunctor F G).obj K
+
+omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] [EnoughInjectives D] in
+/-- On an object `X` of `C` placed in degree `0`, the spectral object of a composite for
+complexes is the spectral object `rightDerivedCompSpectralObject F G X` of a composite for
+objects. -/
+lemma singleFunctor_comp_rightDerivedFunctorCompSpectralObjectFunctor :
+    singleFunctor C 0 ⋙ rightDerivedFunctorCompSpectralObjectFunctor F G =
+      rightDerivedCompSpectralObjectFunctor F G :=
+  (rfl)
+
+/-- The cohomological spectral sequence `E₂^{p,q} = RᵖG(Hᵠ(RF(K))) ⇒ H^{p+q}(RG(RF(K)))` of a
+composite of right derived functors on a complex `K` in `D(C)`: the hypercohomology spectral
+sequence of `G` on `RF(K)`. -/
+noncomputable abbrev rightDerivedFunctorCompSpectralSequence (K : DerivedCategory C) :=
+  (rightDerivedFunctorCompSpectralObject F G K).spectralSequence coreE₂Cohomological
+
+variable [EnoughInjectives C]
+
+omit [HasInjectiveResolutions D] [EnoughInjectives D] in
+/-- For `K ≥ 0` the spectral object of a composite is first quadrant: `RF(K)` lies in `D^{≥0}`
+and `H⁰ ∘ RG` vanishes on `D^{≥1}`. -/
+instance (K : DerivedCategory C) [K.IsGE 0] :
+    (rightDerivedFunctorCompSpectralObject F G K).IsFirstQuadrant :=
+  have : (F.rightDerivedFunctor.obj K).IsGE 0 := F.isGE_rightDerivedFunctor_obj K 0
+  inferInstanceAs (G.rightHyperderivedSpectralObject (F.rightDerivedFunctor.obj K)).IsFirstQuadrant
+
+omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] [EnoughInjectives D] in
+/-- **Strong convergence for a complex bounded below.** For `K ≥ a`, the spectral sequence of a
+composite of right derived functors strongly converges in every total degree `n` to the finite
+filtration of `H^n(RG(RF(K)))` defined by the truncations of `RF(K)`. -/
+noncomputable def rightDerivedFunctorCompSpectralSequenceStrongConvergence (K : DerivedCategory C)
+    (a : ℤ) [K.IsGE a] :
+    (rightDerivedFunctorCompSpectralSequence F G K).StrongConvergence
+      (TauCeti.BidegreeAssignment.cohomological 2) Set.univ
+      (rightDerivedFunctorCompSpectralObject F G K).filteredAbutment :=
+  have : (F.rightDerivedFunctor.obj K).IsGE a := F.isGE_rightDerivedFunctor_obj K a
+  G.rightHyperderivedSpectralSequenceStrongConvergence (F.rightDerivedFunctor.obj K) a
+
+omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
+/-- The comparison `E_∞^{p,q} ≅ gr^p H^{p+q}(RG(RF(K)))` of
+`rightDerivedFunctorCompSpectralSequenceStrongConvergence` is the limit-page identification of
+any convergence bounds in total degree `p + q`; in particular it does not depend on the lower
+bound `a` of `K`. -/
+theorem rightDerivedFunctorCompSpectralSequenceStrongConvergence_comparison
+    (K : DerivedCategory C) (a : ℤ) [K.IsGE a] (pq : ℤ × ℤ) {a' b' : ℤ}
+    (hab : (rightDerivedFunctorCompSpectralObject F G K).HasConvergenceBounds (pq.1 + pq.2)
+      a' b') :
+    (rightDerivedFunctorCompSpectralSequenceStrongConvergence F G K a).comparison pq
+        (Set.mem_univ _) =
+      hab.limitPageIsoGr pq rfl :=
+  have : (F.rightDerivedFunctor.obj K).IsGE a := F.isGE_rightDerivedFunctor_obj K a
+  G.rightHyperderivedSpectralSequenceStrongConvergence_comparison (F.rightDerivedFunctor.obj K) a
+    pq hab
+
+end Complex
+
+end CategoryTheory.Functor

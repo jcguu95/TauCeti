@@ -1,0 +1,213 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.GroupTheory.NoncommPiCoprod
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.CompactOpen
+
+/-!
+# Continuous maps on a topological magma, and the coordinate embeddings of a product
+
+Continuous-map constructions that use the multiplication of a topological magma, next to
+Mathlib's `ContinuousMap.mulLeft` and `ContinuousMap.mulRight`, and the convergence of the
+coordinate embeddings `Pi.mulSingle` of a product of pointed topological spaces, next to Mathlib's
+`continuous_mulSingle`. The continuous family of right multiplications, viewed as a map into the
+compact-open topology, also shows that the right translations carrying a compact set into an open
+set form an open set. In a topological monoid, the pointwise powers of a compact set are compact,
+next to Mathlib's `IsCompact.mul`, and in a commutative one so are finite pointwise products of
+compact sets. The partial products `Fin.partialProd` of a tuple of continuous
+functions into a topological monoid are continuous, next to Mathlib's `continuous_list_prod`, and so
+is the homomorphism `MonoidHom.noncommPiCoprod` out of a finite product built from continuous
+homomorphisms with commuting images, in particular `Subgroup.noncommPiCoprod` for commuting
+subgroups. In a Hausdorff monoid with separately continuous
+multiplication, the powers of an element tend to `1` only when the element is `1`. A jointly
+continuous family `(t, x) ↦ g t x` indexed by a topological magma stays jointly continuous when its
+parameter `t` is translated.
+
+## Main definitions
+
+* `ContinuousMap.compSwapShearMulRight`: the family `x ↦ (y ↦ Ψ y (y * x))` attached to a
+  two-variable continuous map `Ψ`, that is, `Ψ` precomposed with the coordinate swap followed by
+  the shear `(a, b) ↦ (a, a * b)` of `Homeomorph.shearMulRight`, with
+  `ContinuousMap.compSwapShearMulRight_apply_apply` its pointwise formula.
+
+## Main results
+
+* `Continuous.uncurry_comp_mul_left`: if `(t, x) ↦ g t x` is continuous, then so is
+  `(t, x) ↦ g (a * t) x`, with additive version `Continuous.uncurry_comp_add_left`.
+* `Continuous.finPartialProd`: the partial products of a tuple of continuous functions into a
+  topological monoid are continuous, with additive version `Continuous.finPartialSum`.
+* `IsCompact.isOpen_setOf_mapsTo_mul`: the right translations carrying a compact set into an open
+  set form an open set, with additive version `IsCompact.isOpen_setOf_mapsTo_add`.
+* `IsCompact.pow`: the powers of a compact subset of a topological monoid are compact, with
+  additive version `IsCompact.nsmul`.
+* `Finset.isCompact_prod`: a finite pointwise product of compact subsets of a topological
+  commutative monoid is compact, with additive version `Finset.isCompact_sum`.
+* `TauCeti.tendsto_mulSingle_cofinite`: in a product `∀ i, M i` of pointed topological spaces, the
+  elements `Pi.mulSingle i (x i)` supported at a single coordinate tend to `1` along the cofinite
+  filter on the index type.
+* `TauCeti.tendsto_pow_atTop_nhds_one_iff`: in a Hausdorff monoid with separately continuous
+  multiplication, `c ^ n → 1` exactly when `c = 1`, with additive version
+  `TauCeti.tendsto_nsmul_atTop_nhds_zero_iff`.
+-/
+
+public section
+
+namespace ContinuousMap
+
+variable {X : Type*} [TopologicalSpace X] [Mul X] [ContinuousMul X]
+  {Z : Type*} [TopologicalSpace Z] [LocallyCompactPair X Z]
+
+/-- The family `x ↦ (y ↦ Ψ y (y * x))` attached to a two-variable continuous map `Ψ`: the
+uncurried `Ψ` precomposed with the coordinate swap `(x, y) ↦ (y, x)` followed by the shear
+`(a, b) ↦ (a, a * b)` of `Homeomorph.shearMulRight`, curried again. Local compactness of the pair
+`(X, Z)`, for instance local compactness of `X`, makes evaluation `C(X, Z) × X → Z` continuous,
+which is what makes the family jointly continuous. -/
+noncomputable def compSwapShearMulRight (Ψ : C(X, C(X, Z))) : C(X, C(X, Z)) :=
+  curry ⟨fun p : X × X => Ψ p.2 (p.2 * p.1),
+    continuous_eval.comp ((Ψ.continuous.comp continuous_snd).prodMk
+      (continuous_snd.mul continuous_fst))⟩
+
+@[simp]
+theorem compSwapShearMulRight_apply_apply (Ψ : C(X, C(X, Z))) (x y : X) :
+    compSwapShearMulRight Ψ x y = Ψ y (y * x) := (rfl)
+
+end ContinuousMap
+
+/-- **Translating the parameter of a jointly continuous family**: if `(t, x) ↦ g t x` is
+continuous, then so is `(t, x) ↦ g (a * t) x`. -/
+@[to_additive /-- **Translating the parameter of a jointly continuous family**: if
+`(t, x) ↦ g t x` is continuous, then so is `(t, x) ↦ g (a + t) x`. For instance, a jointly
+continuous time-dependent vector field stays so when its time is shifted by a phase `a`. -/]
+theorem Continuous.uncurry_comp_mul_left {T X Y : Type*} [TopologicalSpace T] [Mul T]
+    [SeparatelyContinuousMul T] [TopologicalSpace X] [TopologicalSpace Y] {g : T → X → Y}
+    (hg : Continuous (Function.uncurry g)) (a : T) :
+    Continuous (Function.uncurry fun t ↦ g (a * t)) :=
+  hg.comp ((continuous_const_mul a).prodMap continuous_id)
+
+/-- **The partial products of continuous functions are continuous.** -/
+@[to_additive /-- **The partial sums of continuous functions are continuous.** -/]
+theorem Continuous.finPartialProd {X M : Type*} [TopologicalSpace X] [Monoid M]
+    [TopologicalSpace M] [ContinuousMul M] {n : ℕ} {f : Fin n → X → M}
+    (hf : ∀ i, Continuous (f i)) (i : Fin (n + 1)) :
+    Continuous fun x ↦ Fin.partialProd (fun j ↦ f j x) i := by
+  induction i using Fin.induction with
+  | zero => simpa only [Fin.partialProd_zero] using continuous_const
+  | succ i ih =>
+    simp only [Fin.partialProd_succ]
+    exact ih.mul (hf i)
+
+/-- **A finite coproduct of continuous homomorphisms is continuous.** The homomorphism
+`∏ᵢ Nᵢ → M` built from continuous homomorphisms `Nᵢ → M` with pairwise commuting images is
+continuous. -/
+@[to_additive /-- **A finite coproduct of continuous additive homomorphisms is continuous.** The
+additive homomorphism `∏ᵢ Nᵢ → M` built from continuous additive homomorphisms `Nᵢ → M` with
+pairwise commuting images is continuous. -/]
+theorem MonoidHom.continuous_noncommPiCoprod {ι M : Type*} [Fintype ι] [Monoid M]
+    [TopologicalSpace M] [ContinuousMul M] {N : ι → Type*} [∀ i, Monoid (N i)]
+    [∀ i, TopologicalSpace (N i)] {ϕ : ∀ i, N i →* M}
+    (hcomm : Pairwise fun i j ↦ ∀ x y, Commute (ϕ i x) (ϕ j y)) (hϕ : ∀ i, Continuous (ϕ i)) :
+    Continuous (MonoidHom.noncommPiCoprod ϕ hcomm) := by
+  classical
+  have h (f : ∀ i, N i) : MonoidHom.noncommPiCoprod ϕ hcomm f =
+      ((Finset.univ : Finset ι).toList.map fun i ↦ ϕ i (f i)).prod := by
+    rw [MonoidHom.noncommPiCoprod_apply,
+      Finset.noncommProd_congr Finset.univ.toList_toFinset.symm fun _ _ ↦ rfl]
+    exact Finset.noncommProd_toFinset _ _ _ (Finset.nodup_toList _)
+  rw [funext h]
+  exact continuous_list_prod _ fun i _ ↦ (hϕ i).comp (continuous_apply i)
+
+/-- The homomorphism `Subgroup.noncommPiCoprod` out of the product of finitely many pairwise
+commuting subgroups of a group with continuous multiplication is continuous. -/
+@[to_additive /-- The homomorphism `AddSubgroup.noncommPiCoprod` out of the product of finitely many
+pairwise commuting additive subgroups of an additive group with continuous addition is
+continuous. -/]
+theorem Subgroup.continuous_noncommPiCoprod {ι G : Type*} [Fintype ι] [Group G]
+    [TopologicalSpace G] [ContinuousMul G] {H : ι → Subgroup G}
+    (hcomm : Pairwise fun i j ↦ ∀ x y : G, x ∈ H i → y ∈ H j → Commute x y) :
+    Continuous (Subgroup.noncommPiCoprod hcomm) :=
+  MonoidHom.continuous_noncommPiCoprod (Subgroup.commute_subtype_of_commute hcomm)
+    fun _ ↦ continuous_subtypeVal
+
+namespace IsCompact
+
+open Set
+
+variable {X : Type*} [TopologicalSpace X] [Mul X] [ContinuousMul X] {K U : Set X}
+
+/-- **Right translations carrying a compact set into an open set form an open set.** This is the
+preimage of a subbasic open set of the compact-open topology under the continuous family of right
+multiplications. -/
+@[to_additive /-- **Right translations carrying a compact set into an open set form an open
+set.** This is the preimage of a subbasic open set of the compact-open topology under the
+continuous family of right additions. -/]
+theorem isOpen_setOf_mapsTo_mul (hK : IsCompact K) (hU : IsOpen U) :
+    IsOpen {x : X | MapsTo (· * x) K U} :=
+  (ContinuousMap.isOpen_setOfPred_mapsTo hK hU).preimage
+    (ContinuousMap.curry ⟨fun p : X × X => p.2 * p.1, continuous_snd.mul continuous_fst⟩).continuous
+
+open scoped Pointwise in
+/-- Every power of a compact subset of a topological monoid is compact. -/
+@[to_additive /-- Every multiple of a compact subset of a topological additive monoid is
+compact. -/]
+theorem pow {M : Type*} [Monoid M] [TopologicalSpace M] [ContinuousMul M] {s : Set M}
+    (hs : IsCompact s) : ∀ n : ℕ, IsCompact (s ^ n)
+  | 0 => by simpa only [pow_zero, ← singleton_one] using isCompact_singleton
+  | n + 1 => by simpa only [pow_succ] using (hs.pow n).mul hs
+
+end IsCompact
+
+namespace Finset
+
+open scoped Pointwise in
+/-- A finite pointwise product of compact subsets of a topological commutative monoid is
+compact. -/
+@[to_additive /-- A finite Minkowski sum of compact subsets of a topological additive commutative
+monoid is compact. -/]
+theorem isCompact_prod {ι M : Type*} [CommMonoid M] [TopologicalSpace M] [ContinuousMul M]
+    (s : Finset ι) {K : ι → Set M} (hK : ∀ i ∈ s, IsCompact (K i)) :
+    IsCompact (∏ i ∈ s, K i) :=
+  Finset.prod_induction _ IsCompact (fun _ _ ha hb ↦ ha.mul hb)
+    (by simpa only [← Set.singleton_one] using isCompact_singleton) hK
+
+end Finset
+
+namespace TauCeti
+
+open Filter Topology
+
+variable {ι : Type*} [DecidableEq ι] {M : ι → Type*} [∀ i, One (M i)]
+  [∀ i, TopologicalSpace (M i)]
+
+/-- **The coordinate embeddings of a product tend to `1` along the cofinite filter.** For any
+family `x`, the element `Pi.mulSingle i (x i)` of the product, supported at the single coordinate
+`i`, tends to `1` as `i` leaves every finite set. -/
+@[to_additive /-- **The coordinate embeddings of a product tend to `0` along the cofinite
+filter.** For any family `x`, the element `Pi.single i (x i)` of the product, supported at the
+single coordinate `i`, tends to `0` as `i` leaves every finite set. -/]
+theorem tendsto_mulSingle_cofinite (x : ∀ i, M i) :
+    Tendsto (fun i ↦ Pi.mulSingle i (x i)) cofinite (𝓝 1) := by
+  -- coordinatewise: the `j`-th coordinate of `Pi.mulSingle i (x i)` is `1` as soon as `i ≠ j`
+  rw [tendsto_pi_nhds]
+  intro j
+  refine tendsto_const_nhds.congr' ((eventually_cofinite_ne j).mono fun i hij ↦ ?_)
+  exact (Pi.mulSingle_eq_of_ne hij.symm (x i)).symm
+
+/-- In a Hausdorff monoid with separately continuous multiplication, the powers of `c` tend to `1`
+exactly when `c = 1`. -/
+@[to_additive (attr := simp) /-- In a Hausdorff additive monoid with separately continuous addition,
+the multiples of `c` tend to `0` exactly when `c = 0`. -/]
+theorem tendsto_pow_atTop_nhds_one_iff {M : Type*} [Monoid M] [TopologicalSpace M] [T2Space M]
+    [SeparatelyContinuousMul M] {c : M} :
+    Tendsto (fun n : ℕ ↦ c ^ n) atTop (𝓝 1) ↔ c = 1 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
+  -- Both `c ^ (n + 1) = c ^ n * c → c` and `c ^ (n + 1) → 1`.
+  refine tendsto_nhds_unique ?_ (h.comp (tendsto_add_atTop_nat 1))
+  simpa [Function.comp_def, pow_succ] using h.mul_const c
+
+end TauCeti
