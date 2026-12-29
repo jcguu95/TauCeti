@@ -117,11 +117,11 @@ theorem originalEqvGen_lift_states (z : Convexity.StdSimplex ℝ (Fin 4))
     (∀ b : FaceState, faceStatePoint b z = y → ∃ a : FaceState,
       faceStatePoint a z = x ∧ Relation.EqvGen (FaceStateIdentification (zeroVertices z)) b a) := by
   induction h with
-  | rel x y h => exact originalFaceIdentification_lift_states z h
-  | refl x =>
+  | rel _ _ h => exact originalFaceIdentification_lift_states z h
+  | refl _ =>
     constructor <;> intro a ha <;> exact ⟨a, ha, Relation.EqvGen.refl _⟩
-  | symm x y h ih => exact ⟨ih.2, ih.1⟩
-  | trans x y w hxy hyw ihxy ihyw =>
+  | symm _ _ _ ih => exact ⟨ih.2, ih.1⟩
+  | trans _ _ _ _ _ ihxy ihyw =>
     constructor
     · intro a ha
       obtain ⟨b, hb, hab⟩ := ihxy.1 a ha

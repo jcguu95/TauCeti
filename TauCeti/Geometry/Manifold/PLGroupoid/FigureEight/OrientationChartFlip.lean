@@ -76,11 +76,11 @@ theorem nativeOrientationHomeomorph_height (i : NativeChartIndex) (q : NativeHal
   cases i with
   | inl i =>
     cases i with
-    | body b p => rfl
-    | edge c δ l r hl hr p => rfl
-    | face f δ p =>
+    | body _ _ => rfl
+    | edge _ _ _ _ _ _ _ => rfl
+    | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationHomeomorph, hf, nativeTangentialSwapHomeomorph]
-  | inr ij => rfl
+  | inr _ => rfl
 
 /-- The adjusted actual native chart on the same original compact-core quotient. -/
 def nativeOrientedChart (i : NativeChartIndex) : OpenPartialHomeomorph CompactCore NativeHalfSpace :=

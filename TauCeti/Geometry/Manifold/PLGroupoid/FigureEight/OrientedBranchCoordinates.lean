@@ -33,10 +33,10 @@ theorem nativeOriginalWeights_total (j : NativeChartIndex) (k : NativeOriginalBr
   cases j with
   | inl j =>
     cases j with
-    | body b p => exact nativeSectorWeightsAffine_total 0 0 q
-    | face f δ p => exact nativeFaceWeightsAffine_total f k q
-    | edge c δ l r hl hr p => exact nativeSectorWeightsAffine_total c k q
-  | inr ad => exact boundarySectorWeightsAffine_total _ _ _ _ q
+    | body _ _ => exact nativeSectorWeightsAffine_total 0 0 q
+    | face f _ _ => exact nativeFaceWeightsAffine_total f k q
+    | edge c _ _ _ _ _ _ => exact nativeSectorWeightsAffine_total c k q
+  | inr _ => exact boundarySectorWeightsAffine_total _ _ _ _ q
 
 /-- All actual adjusted affine inverse weights retain total one globally. -/
 theorem nativeOrientedWeights_total (j : NativeChartIndex) (k : NativeOriginalBranch j) (q : (ℝ × ℝ) × ℝ) :
@@ -52,10 +52,10 @@ theorem nativeOrientationInverse_originalCoordinates (j : NativeChartIndex) (k :
   cases j with
   | inl j =>
     cases j with
-    | body b p => rfl
-    | face f δ p => rfl
-    | edge c δ l r hl hr p => rfl
-  | inr ad => rfl
+    | body _ _ => rfl
+    | face _ _ _ => rfl
+    | edge _ _ _ _ _ _ _ => rfl
+  | inr _ => rfl
 
 /-- The certified original affine inverse recovers exactly the actual adjusted original weights, including the fourth vertex. -/
 theorem originalWeightsAffine_nativeOrientationInverse (j : NativeChartIndex) (k : NativeOriginalBranch j)

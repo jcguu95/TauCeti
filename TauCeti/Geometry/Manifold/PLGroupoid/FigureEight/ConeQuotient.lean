@@ -74,20 +74,20 @@ theorem conePiecesHomeomorph_eqvGen_iff (x y : ConePieces) :
   constructor
   · intro h
     induction h with
-    | rel x y h => exact Relation.EqvGen.rel _ _ (coneFaceIdentification_coordinates h)
+    | rel _ _ h => exact Relation.EqvGen.rel _ _ (coneFaceIdentification_coordinates h)
     | refl => exact Relation.EqvGen.refl _
-    | symm x y h ih => exact ih.symm
-    | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
   · intro h
     have hl : ∀ (a b : CollarPieces), Relation.EqvGen CollarFaceIdentification a b →
         Relation.EqvGen ConeFaceIdentification (conePiecesHomeomorph.symm a)
           (conePiecesHomeomorph.symm b) := by
       intro a b hab
       induction hab with
-      | rel a b hab => exact Relation.EqvGen.rel _ _ (collarFaceIdentification_native_inverse hab)
+      | rel _ _ hab => exact Relation.EqvGen.rel _ _ (collarFaceIdentification_native_inverse hab)
       | refl => exact Relation.EqvGen.refl _
-      | symm a b h ih => exact ih.symm
-      | trans a b c hab hbc ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
+      | symm _ _ _ ih => exact ih.symm
+      | trans _ _ _ _ _ ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
     simpa only [Homeomorph.symm_apply_apply] using hl _ _ h
 
 /-- The actual original vertex-cone quotient has the native radial boundary-side quotient topology. -/

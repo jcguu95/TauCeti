@@ -106,10 +106,10 @@ theorem faceStateEqvGen_edgeFamily (c : Fin 2) (R : Finset (Fin 4))
     (h : Relation.EqvGen (FaceStateIdentification R) a b) :
     a ∈ edgeStateFamily c ↔ b ∈ edgeStateFamily c := by
   induction h with
-  | rel a b h => exact faceStateIdentification_edgeFamily c R hR h
+  | rel _ _ h => exact faceStateIdentification_edgeFamily c R hR h
   | refl => rfl
-  | symm a b h ih => exact ih.symm
-  | trans a b d hab hbd ihab ihbd => exact ihab.trans ihbd
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihab ihbd => exact ihab.trans ihbd
 
 /-- Every original native face path from an actual edge-sector state ends in the same six-state family. -/
 theorem originalEqvGen_edgeStates (c : Fin 2) (z : Convexity.StdSimplex ℝ (Fin 4))

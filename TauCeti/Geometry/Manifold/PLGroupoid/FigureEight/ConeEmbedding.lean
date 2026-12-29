@@ -26,10 +26,10 @@ theorem conePiecesOriginal_sound {x y : ConePieces}
     Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (conePiecesOriginal x) =
       Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (conePiecesOriginal y) := by
   induction h with
-  | rel x y h => exact Quotient.sound (Relation.EqvGen.rel _ _ (coneFaceIdentification_original h))
+  | rel _ _ h => exact Quotient.sound (Relation.EqvGen.rel _ _ (coneFaceIdentification_original h))
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- Inclusion of the actual cone quotient in the same original untruncated face quotient. -/
 def coneQuotientInclusion : ConeQuotient → OriginalQuotient :=

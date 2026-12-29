@@ -60,7 +60,7 @@ theorem originalFaceIdentification_deleted {x y : OriginalPieces}
     (h : OriginalFaceIdentification x y) :
     x.2 ∈ deletedTetrahedron ↔ y.2 ∈ deletedTetrahedron := by
   cases h with
-  | glue f x y onFace coordinates =>
+  | glue f _ _ _ coordinates =>
     constructor
     · intro hx i
       obtain ⟨j, rfl⟩ := (facePerm f).surjective i
@@ -75,10 +75,10 @@ theorem originalEqvGen_deleted {x y : OriginalPieces}
     (h : Relation.EqvGen OriginalFaceIdentification x y) :
     x.2 ∈ deletedTetrahedron ↔ y.2 ∈ deletedTetrahedron := by
   induction h with
-  | rel x y h => exact originalFaceIdentification_deleted h
+  | rel _ _ h => exact originalFaceIdentification_deleted h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- An original representative avoids the unique ideal vertex exactly when it is not a vertex. -/
 theorem originalQuotient_mk_ne_idealVertex_iff (x : OriginalPieces) :
@@ -115,10 +115,10 @@ theorem deletedPiecesInclusion_sound {x y : DeletedPieces}
     Relation.EqvGen OriginalFaceIdentification (deletedPiecesInclusion x)
       (deletedPiecesInclusion y) := by
   induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ h
+  | rel _ _ h => exact Relation.EqvGen.rel _ _ h
   | refl => exact Relation.EqvGen.refl _
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
 
 /-- The map from the actual deleted-piece quotient to the original quotient. -/
 def deletedQuotientInclusion : DeletedQuotient → OriginalQuotient :=
@@ -150,16 +150,16 @@ theorem originalEqvGen_restrict_deleted {x y : OriginalPieces}
       Relation.EqvGen DeletedFaceIdentification (deletedRepresentative x hx)
         (deletedRepresentative y hy) := by
   induction h with
-  | rel x y h =>
+  | rel _ _ h =>
     intro hx hy
     exact Relation.EqvGen.rel _ _ h
-  | refl x =>
+  | refl _ =>
     intro hx hy
     exact Relation.EqvGen.refl _
-  | symm x y h ih =>
+  | symm _ _ _ ih =>
     intro hx hy
     exact (ih hy hx).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro hx hz
     have hy := (originalEqvGen_deleted hxy).mp hx
     exact Relation.EqvGen.trans _ _ _ (ihxy hx hy) (ihyz hy hz)

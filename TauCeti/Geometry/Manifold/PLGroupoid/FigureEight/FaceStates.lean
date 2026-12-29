@@ -63,9 +63,9 @@ theorem faceStateEqvGen_original (R : Finset (Fin 4)) (x : Convexity.StdSimplex 
     (h : Relation.EqvGen (FaceStateIdentification R) a b) :
     Relation.EqvGen OriginalFaceIdentification (faceStatePoint a x) (faceStatePoint b x) := by
   induction h with
-  | rel a b h => exact Relation.EqvGen.rel _ _ (faceStateIdentification_original R x hx h)
+  | rel _ _ h => exact Relation.EqvGen.rel _ _ (faceStateIdentification_original R x hx h)
   | refl => exact Relation.EqvGen.refl _
-  | symm a b h ih => exact ih.symm
-  | trans a b c hab hbc ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
 
 end TauCeti.FigureEight

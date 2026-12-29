@@ -35,7 +35,7 @@ def onTruncation (x : Pieces) : Prop := ∃ i, x.2.val.weights i = 3 / 4
 theorem faceIdentification_onTruncation {x y : Pieces} (h : FaceIdentification x y) :
     onTruncation x ↔ onTruncation y := by
   cases h with
-  | glue f x y onFace coordinates =>
+  | glue f _ _ _ coordinates =>
     constructor
     · rintro ⟨i, hi⟩
       exact ⟨facePerm f i, (coordinates i).trans hi⟩
@@ -47,10 +47,10 @@ theorem faceIdentification_onTruncation {x y : Pieces} (h : FaceIdentification x
 theorem eqvGen_onTruncation {x y : Pieces} (h : Relation.EqvGen FaceIdentification x y) :
     onTruncation x ↔ onTruncation y := by
   induction h with
-  | rel x y h => exact faceIdentification_onTruncation h
+  | rel _ _ h => exact faceIdentification_onTruncation h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- A core representative on a cutoff face, retaining its original native vertex label. -/
 def boundaryRepresentative (x : Pieces) (i : Fin 4) (hi : x.2.val.weights i = 3 / 4) :
@@ -76,10 +76,10 @@ theorem eqvGen_restrict_boundary {x y : Pieces} (h : Relation.EqvGen FaceIdentif
     have hij := truncationVertex_unique x.2.val i j hi hj
     subst j
     exact Relation.EqvGen.refl _
-  | symm x y h ih =>
+  | symm _ _ _ ih =>
     intro i j hi hj
     exact (ih j i hj hi).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro i k hi hk
     obtain ⟨j, hj⟩ := (eqvGen_onTruncation hxy).mp ⟨i, hi⟩
     exact Relation.EqvGen.trans _ _ _ (ihxy i j hi hj) (ihyz j k hj hk)

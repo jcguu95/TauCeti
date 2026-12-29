@@ -103,21 +103,21 @@ theorem radialPiecesHomeomorph_eqvGen_iff (x y : CoreOpenPieces) :
     | rel x y h =>
       exact Relation.EqvGen.rel _ _ ((radialPiecesHomeomorph_face_iff x y).mp h)
     | refl => exact Relation.EqvGen.refl _
-    | symm x y h ih => exact ih.symm
-    | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
   · intro h
     have hl : ∀ (a b : DeletedPieces), Relation.EqvGen DeletedFaceIdentification a b →
         Relation.EqvGen CoreOpenFaceIdentification (radialPiecesHomeomorph.symm a)
           (radialPiecesHomeomorph.symm b) := by
       intro a b hab
       induction hab with
-      | rel a b hab =>
+      | rel _ _ hab =>
         apply Relation.EqvGen.rel
         apply (radialPiecesHomeomorph_face_iff _ _).mpr
         simpa only [Homeomorph.apply_symm_apply] using hab
       | refl => exact Relation.EqvGen.refl _
-      | symm a b h ih => exact ih.symm
-      | trans a b c hab hbc ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
+      | symm _ _ _ ih => exact ih.symm
+      | trans _ _ _ _ _ ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
     simpa only [Homeomorph.symm_apply_apply] using hl _ _ h
 
 /-- The same original native tetrahedra with strict cutoff and with vertices deleted

@@ -106,9 +106,9 @@ theorem edgeTubeQuotientMap_bijective (c : Fin 2) (δ l r : ℝ) :
   constructor
   · intro x y
     induction x using Quotient.inductionOn with
-    | h x =>
+    | h _ =>
       induction y using Quotient.inductionOn with
-      | h y =>
+      | h _ =>
         intro h
         exact Quotient.sound (congrArg Subtype.val h)
   · rintro ⟨q, x, hx⟩

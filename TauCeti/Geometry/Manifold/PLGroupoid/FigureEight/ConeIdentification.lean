@@ -34,7 +34,7 @@ theorem coneFaceIdentification_original {x y : ConePieces}
     (h : ConeFaceIdentification x y) :
     OriginalFaceIdentification (conePiecesOriginal x) (conePiecesOriginal y) := by
   cases h with
-  | glue f i x y onFace coordinates =>
+  | glue f _ x y onFace coordinates =>
     exact OriginalFaceIdentification.glue f x.val y.val onFace coordinates
 
 /-- Native cone-side gluing induces the actual cutoff-side gluing at the same radial level. -/

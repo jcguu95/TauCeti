@@ -47,16 +47,16 @@ theorem originalEqvGen_restrict_truncated {x y : OriginalPieces}
       Relation.EqvGen FaceIdentification (truncatedRepresentative x hx)
         (truncatedRepresentative y hy) := by
   induction h with
-  | rel x y h =>
+  | rel _ _ h =>
     intro hx hy
     exact Relation.EqvGen.rel _ _ (originalFaceIdentification_truncated h hx hy)
-  | refl x =>
+  | refl _ =>
     intro hx hy
     exact Relation.EqvGen.refl _
-  | symm x y h ih =>
+  | symm _ _ _ ih =>
     intro hx hy
     exact (ih hy hx).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro hx hz
     have hy := (originalEqvGen_mem_truncated hxy).mp hx
     exact Relation.EqvGen.trans _ _ _ (ihxy hx hy) (ihyz hy hz)

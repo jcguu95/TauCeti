@@ -96,10 +96,10 @@ theorem faceStateEqvGen_twoFamily (f : Fin 4) (R : Finset (Fin 4)) (hR : R ⊆ {
     {a b : FaceState} (h : Relation.EqvGen (FaceStateIdentification R) a b) :
     a ∈ faceTwoStateFamily f ↔ b ∈ faceTwoStateFamily f := by
   induction h with
-  | rel a b h => exact faceStateIdentification_twoFamily f R hR h
+  | rel _ _ h => exact faceStateIdentification_twoFamily f R hR h
   | refl => rfl
-  | symm a b h ih => exact ih.symm
-  | trans a b d hab hbd ihab ihbd => exact ihab.trans ihbd
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihab ihbd => exact ihab.trans ihbd
 
 /-- Every actual original path from a native face state ends in one of its same two actual states. -/
 theorem originalEqvGen_faceTwoStates (f : Fin 4) (z : Convexity.StdSimplex ℝ (Fin 4))

@@ -53,17 +53,17 @@ theorem eqvGen_faceIdentification_original {x y : Pieces}
     (h : Relation.EqvGen FaceIdentification x y) :
     Relation.EqvGen OriginalFaceIdentification (x.1, x.2.val) (y.1, y.2.val) := by
   induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (faceIdentification_original h)
+  | rel _ _ h => exact Relation.EqvGen.rel _ _ (faceIdentification_original h)
   | refl => exact Relation.EqvGen.refl _
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
 
 /-- The strict native cutoff is saturated for each original prescribed face gluing. -/
 theorem originalFaceIdentification_openCore {x y : OriginalPieces}
     (h : OriginalFaceIdentification x y) :
     x.2 ∈ openCoreTetrahedron ↔ y.2 ∈ openCoreTetrahedron := by
   cases h with
-  | glue f x y onFace coordinates =>
+  | glue f _ _ _ coordinates =>
     constructor
     · intro hx i
       obtain ⟨j, rfl⟩ := (facePerm f).surjective i
@@ -78,10 +78,10 @@ theorem originalEqvGen_openCore {x y : OriginalPieces}
     (h : Relation.EqvGen OriginalFaceIdentification x y) :
     x.2 ∈ openCoreTetrahedron ↔ y.2 ∈ openCoreTetrahedron := by
   induction h with
-  | rel x y h => exact originalFaceIdentification_openCore h
+  | rel _ _ h => exact originalFaceIdentification_openCore h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- An original representative with strict cutoff, keeping its original tetrahedron tag. -/
 def coreOpenRepresentative (x : OriginalPieces) (hx : x.2 ∈ openCoreTetrahedron) :
@@ -94,16 +94,16 @@ theorem originalEqvGen_restrict_coreOpen {x y : OriginalPieces}
       Relation.EqvGen CoreOpenFaceIdentification (coreOpenRepresentative x hx)
         (coreOpenRepresentative y hy) := by
   induction h with
-  | rel x y h =>
+  | rel _ _ h =>
     intro hx hy
     exact Relation.EqvGen.rel _ _ h
-  | refl x =>
+  | refl _ =>
     intro hx hy
     exact Relation.EqvGen.refl _
-  | symm x y h ih =>
+  | symm _ _ _ ih =>
     intro hx hy
     exact (ih hy hx).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro hx hz
     have hy := (originalEqvGen_openCore hxy).mp hx
     exact Relation.EqvGen.trans _ _ _ (ihxy hx hy) (ihyz hy hz)
@@ -117,8 +117,8 @@ theorem coreOpenPiecesInclusion_sound {x y : CoreOpenPieces}
     exact Relation.EqvGen.rel _ _
       (originalFaceIdentification_truncated h (openCore_mem_truncated x.2) (openCore_mem_truncated y.2))
   | refl => exact Relation.EqvGen.refl _
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
 
 /-- Inclusion of the actual strict-cutoff quotient into the original compact core. -/
 def coreOpenQuotientInclusion : CoreOpenQuotient → CompactCore :=

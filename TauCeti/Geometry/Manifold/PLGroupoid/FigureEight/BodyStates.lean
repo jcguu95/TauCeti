@@ -36,7 +36,7 @@ theorem isOpen_positiveTetrahedron : IsOpen positiveTetrahedron := by
 theorem originalFaceIdentification_positive {x y : OriginalPieces}
     (h : OriginalFaceIdentification x y) : x.2 ∈ positiveTetrahedron ↔ y.2 ∈ positiveTetrahedron := by
   cases h with
-  | glue f x y onFace coordinates =>
+  | glue f _ _ onFace coordinates =>
     constructor
     · intro hx
       have h0 := hx f
@@ -52,10 +52,10 @@ theorem originalEqvGen_positive {x y : OriginalPieces}
     (h : Relation.EqvGen OriginalFaceIdentification x y) :
     x.2 ∈ positiveTetrahedron ↔ y.2 ∈ positiveTetrahedron := by
   induction h with
-  | rel x y h => exact originalFaceIdentification_positive h
+  | rel _ _ h => exact originalFaceIdentification_positive h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- No full original face-equivalence path can change an actual positive-weight simplex point. -/
 theorem originalEqvGen_positive_eq {x y : OriginalPieces}
@@ -64,13 +64,13 @@ theorem originalEqvGen_positive_eq {x y : OriginalPieces}
   | rel x y h =>
     intro hx
     cases h with
-    | glue f x y onFace coordinates =>
+    | glue f _ _ onFace _ =>
       have h0 := hx f
       rw [onFace] at h0
       exact False.elim (lt_irrefl _ h0)
   | refl => intro _; rfl
-  | symm x y h ih => intro hy; exact (ih ((originalEqvGen_positive h).mpr hy)).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | symm _ _ h ih => intro hy; exact (ih ((originalEqvGen_positive h).mpr hy)).symm
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro hx
     exact (ihxy hx).trans (ihyz ((originalEqvGen_positive hxy).mp hx))
 

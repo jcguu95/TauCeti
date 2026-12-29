@@ -25,14 +25,14 @@ theorem originalEqvGen_edgeTube_coordinates (c : Fin 2) (δ l r : ℝ)
     ∀ x y : EdgeTubePieces δ l r, edgeTubePiecesOriginal c δ l r x = a →
       edgeTubePiecesOriginal c δ l r y = b → edgeTubeCoordinates c δ l r x = edgeTubeCoordinates c δ l r y := by
   induction h with
-  | rel a b h => exact originalFaceIdentification_edgeTube_coordinates c δ l r h
-  | refl a =>
+  | rel _ _ h => exact originalFaceIdentification_edgeTube_coordinates c δ l r h
+  | refl _ =>
     intro x y hx hy
     exact congrArg (edgeTubeCoordinates c δ l r) (edgeTubePiecesOriginal_injective c δ l r (hx.trans hy.symm))
-  | symm a b h ih =>
+  | symm _ _ _ ih =>
     intro x y hx hy
     exact (ih y x hy hx).symm
-  | trans a b d hab hbd ihab ihbd =>
+  | trans _ _ _ hab _ ihab ihbd =>
     intro x y hx hy
     have hb := (originalEqvGen_edgeTube_range c δ l r hab).mp ⟨x, hx⟩
     obtain ⟨z, hz⟩ := hb

@@ -32,12 +32,12 @@ theorem nativeOrientationHomeomorph_val (i : NativeChartIndex) (q : NativeHalfSp
   cases i with
   | inl i =>
     cases i with
-    | body b p => rfl
-    | edge c δ l r hl hr p => rfl
-    | face f δ p =>
+    | body _ _ => rfl
+    | edge _ _ _ _ _ _ _ => rfl
+    | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationHomeomorph, nativeOrientationAffine,
         nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph, nativeTangentialSwapAffine_apply]
-  | inr ij => rfl
+  | inr _ => rfl
 
 /-- The original half-space adjustment inverse is the same actual affine involution. -/
 theorem nativeOrientationHomeomorph_symm_val (i : NativeChartIndex) (q : NativeHalfSpace) :
@@ -45,12 +45,12 @@ theorem nativeOrientationHomeomorph_symm_val (i : NativeChartIndex) (q : NativeH
   cases i with
   | inl i =>
     cases i with
-    | body b p => rfl
-    | edge c δ l r hl hr p => rfl
-    | face f δ p =>
+    | body _ _ => rfl
+    | edge _ _ _ _ _ _ _ => rfl
+    | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationHomeomorph, nativeOrientationAffine,
         nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph, nativeTangentialSwapAffine_apply]
-  | inr ij => rfl
+  | inr _ => rfl
 
 /-- Each actual real-coordinate adjustment is involutive on the entire native real model. -/
 theorem nativeOrientationAffine_involutive (i : NativeChartIndex) (q : (ℝ × ℝ) × ℝ) :
@@ -58,12 +58,12 @@ theorem nativeOrientationAffine_involutive (i : NativeChartIndex) (q : (ℝ × �
   cases i with
   | inl i =>
     cases i with
-    | body b p => rfl
-    | edge c δ l r hl hr p => rfl
-    | face f δ p =>
+    | body _ _ => rfl
+    | edge _ _ _ _ _ _ _ => rfl
+    | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationAffine, nativeFaceOrientationChange, hf,
         nativeTangentialSwapAffine_apply]
-  | inr ij => rfl
+  | inr _ => rfl
 
 /-- The true original quotient chart value after adjustment is the actual half-space coordinate change. -/
 theorem nativeOrientedChart_apply (i : NativeChartIndex) (q : CompactCore) :

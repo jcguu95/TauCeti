@@ -102,10 +102,10 @@ theorem boundaryPiecesTorusMap_sound {x y : BoundaryPieces}
     (h : Relation.EqvGen BoundaryFaceIdentification x y) :
     boundaryPiecesTorusMap x = boundaryPiecesTorusMap y := by
   induction h with
-  | rel x y h => exact boundaryFaceIdentification_torus h
+  | rel _ _ h => exact boundaryFaceIdentification_torus h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- The actual boundary-side quotient maps to the native torus by its affine development. -/
 def boundaryLinkTorusMap : BoundaryLink → BoundaryTorus :=

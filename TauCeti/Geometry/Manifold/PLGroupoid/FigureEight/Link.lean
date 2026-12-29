@@ -50,11 +50,11 @@ theorem boundaryPiecesInclusion_sound {x y : BoundaryPieces}
     Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (boundaryPiecesInclusion x) =
       Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (boundaryPiecesInclusion y) := by
   induction h with
-  | rel x y h =>
+  | rel _ _ h =>
     exact Quotient.sound (Relation.EqvGen.rel _ _ (boundaryFaceIdentification_inclusion h))
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- The map from the actual triangle-side quotient to the prescribed compact core. -/
 def boundaryLinkInclusion : BoundaryLink → CompactCore :=

@@ -49,10 +49,10 @@ theorem collarFaceIdentification_eqvGen_iff (x y : CollarPieces) :
     induction h with
     | rel x y h =>
       cases h with
-      | glue t x y h => exact ⟨rfl, Relation.EqvGen.rel _ _ h⟩
+      | glue _ _ _ h => exact ⟨rfl, Relation.EqvGen.rel _ _ h⟩
     | refl => exact ⟨rfl, Relation.EqvGen.refl _⟩
-    | symm x y h ih => exact ⟨ih.1.symm, ih.2.symm⟩
-    | trans x y z hxy hyz ihxy ihyz =>
+    | symm _ _ _ ih => exact ⟨ih.1.symm, ih.2.symm⟩
+    | trans _ _ _ _ _ ihxy ihyz =>
       exact ⟨ihxy.1.trans ihyz.1, Relation.EqvGen.trans _ _ _ ihxy.2 ihyz.2⟩
   · rcases x with ⟨s, x⟩
     rcases y with ⟨t, y⟩
@@ -61,8 +61,8 @@ theorem collarFaceIdentification_eqvGen_iff (x y : CollarPieces) :
     induction h with
     | rel x y h => exact Relation.EqvGen.rel _ _ (CollarFaceIdentification.glue s x y h)
     | refl => exact Relation.EqvGen.refl _
-    | symm x y h ih => exact ih.symm
-    | trans x y z hxy hyz ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
 
 /-- Radial product coordinates followed by the actual original boundary-side quotient. -/
 def collarPieceMap (x : CollarPieces) : VertexLevel × BoundaryLink := (x.1, Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) x.2)

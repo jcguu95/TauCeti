@@ -27,7 +27,7 @@ theorem originalEqvGen_maxWeight {x y : OriginalPieces}
   induction h with
   | rel x y h =>
     cases h with
-    | glue f x y onFace coordinates =>
+    | glue f x y _ coordinates =>
       have hy : y = simplexFaceMap f x := by
         apply Convexity.StdSimplex.ext
         ext j
@@ -36,8 +36,8 @@ theorem originalEqvGen_maxWeight {x y : OriginalPieces}
         exact coordinates i
       rw [hy, maxWeight_simplexFaceMap]
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- The actual original native radial maximum on the same original face quotient. -/
 def originalMaxWeight : OriginalQuotient → ℝ :=

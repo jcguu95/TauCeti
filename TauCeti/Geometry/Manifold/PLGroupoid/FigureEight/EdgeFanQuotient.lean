@@ -281,12 +281,12 @@ def edgeFanPieceMap (x : EdgeFanPieces) : Fin 2 → ℝ := edgeFanLinearMap x.1 
 theorem edgeFanPieceMap_sound {x y : EdgeFanPieces}
     (h : Relation.EqvGen EdgeFanSeam x y) : edgeFanPieceMap x = edgeFanPieceMap y := by
   induction h with
-  | rel x y h =>
+  | rel _ _ h =>
     cases h with
-    | glue n t ht => exact edgeFanLinear_seam n t
+    | glue n t _ => exact edgeFanLinear_seam n t
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- Every plane coincidence is an actual cyclic-ray equivalence, including the common origin. -/
 theorem edgeFanPieceMap_complete {x y : EdgeFanPieces}

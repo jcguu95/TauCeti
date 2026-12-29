@@ -28,7 +28,7 @@ def inVertexCone (x : OriginalPieces) : Prop := ∃ i, x.2 ∈ vertexCone i
 theorem originalFaceIdentification_inVertexCone {x y : OriginalPieces}
     (h : OriginalFaceIdentification x y) : inVertexCone x ↔ inVertexCone y := by
   cases h with
-  | glue f x y onFace coordinates =>
+  | glue f x y _ coordinates =>
     constructor
     · rintro ⟨i, hi⟩
       refine ⟨facePerm f i, ?_⟩
@@ -46,10 +46,10 @@ theorem originalFaceIdentification_inVertexCone {x y : OriginalPieces}
 theorem originalEqvGen_inVertexCone {x y : OriginalPieces}
     (h : Relation.EqvGen OriginalFaceIdentification x y) : inVertexCone x ↔ inVertexCone y := by
   induction h with
-  | rel x y h => exact originalFaceIdentification_inVertexCone h
+  | rel _ _ h => exact originalFaceIdentification_inVertexCone h
   | refl => rfl
-  | symm x y h ih => exact ih.symm
-  | trans x y z hxy hyz ihxy ihyz => exact ihxy.trans ihyz
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ihxy ihyz => exact ihxy.trans ihyz
 
 /-- A native point belongs to at most one of the original open vertex cones. -/
 theorem coneVertex_unique (x : Convexity.StdSimplex ℝ (Fin 4)) (i j : Fin 4)
@@ -85,10 +85,10 @@ theorem originalEqvGen_restrict_cones {x y : OriginalPieces}
     have hij := coneVertex_unique x.2 i j hi hj
     subst j
     exact Relation.EqvGen.refl _
-  | symm x y h ih =>
+  | symm _ _ _ ih =>
     intro i j hi hj
     exact (ih j i hj hi).symm
-  | trans x y z hxy hyz ihxy ihyz =>
+  | trans _ _ _ hxy _ ihxy ihyz =>
     intro i k hi hk
     obtain ⟨j, hj⟩ := (originalEqvGen_inVertexCone hxy).mp ⟨i, hi⟩
     exact Relation.EqvGen.trans _ _ _ (ihxy i j hi hj) (ihyz j k hj hk)
