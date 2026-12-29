@@ -93,8 +93,7 @@ theorem isPLOn_transition_to_boundary_of_affine_inverse_branches {ι : Type*} [F
     (hC k.1).inter
       (isConvexPolyhedron_nativeWeightMaxCell (A k.1) k.2)) ?_ ?_
   · intro r hr
-    have hval : (I.symm r).val = r := by
-      simpa only [I, TauCeti.modelWithCornersHalfSpace_apply] using I.right_inv hr.2
+    have hval : (I.symm r).val = r := I.right_inv hr.2
     obtain ⟨k, hk⟩ := mem_iUnion.mp (hcover (I.symm r) hr.1.1)
     rw [hval] at hk
     obtain ⟨i, hi⟩ := mem_iUnion.mp (nativeWeightMaxCell_cover (A k) r)
@@ -108,8 +107,7 @@ theorem isPLOn_transition_to_boundary_of_affine_inverse_branches {ι : Type*} [F
         I ((e.symm.trans e') (I.symm r)) = boundarySectorCoordinates b i (torusHorizontalCut a)
           (torusVerticalCut d) (W r) := by
       have hq : I.symm r ∈ e.target := hr.1.1.1
-      have hval : (I.symm r).val = r := by
-        simpa only [I, TauCeti.modelWithCornersHalfSpace_apply] using I.right_inv hr.1.2
+      have hval : (I.symm r).val = r := I.right_inv hr.1.2
       have hc : (I.symm r).val ∈ C k := by rw [hval]; exact hr.2.1
       obtain ⟨x, hb, hw, hx⟩ := hbranch k (I.symm r) hq hc
       rw [hval] at hw

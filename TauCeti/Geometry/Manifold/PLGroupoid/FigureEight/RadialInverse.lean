@@ -60,7 +60,7 @@ theorem radialContract_radialExpand (x : openCoreTetrahedron) :
     · rw [radialContractCoord_other _ _ (radialExpandSimplex_other_le_half x i j hi hm hji),
         radialExpandSimplex_weights,
         radialExpandCoord_other _ _ (other_weight_lt_half x.val i j (Ne.symm hji) hip).le,
-        ← mul_assoc, radialContractScale_expand_mul _ hm (maxWeight_openCore_lt x), one_mul]
+        ← mul_assoc, radialContractScale_expand_mul _ (maxWeight_openCore_lt x), one_mul]
 
 /-- Expansion recovers every original deleted-vertex point after contraction. -/
 theorem radialExpand_radialContract (x : deletedTetrahedron) :
@@ -92,7 +92,7 @@ theorem radialExpand_radialContract (x : deletedTetrahedron) :
     · rw [radialExpandCoord_other _ _ (radialContractSimplex_other_le_half x i j hi hm hji),
         radialContractSimplex_weights,
         radialContractCoord_other _ _ (other_weight_lt_half x.val i j (Ne.symm hji) hip).le,
-        ← mul_assoc, radialExpandScale_contract_mul _ hm (maxWeight_deleted_lt x), one_mul]
+        ← mul_assoc, radialExpandScale_contract_mul _ (maxWeight_deleted_lt x), one_mul]
 
 /-- The same native tetrahedron with its strict cutoff is homeomorphic to its deleted-vertex
 carrier. -/

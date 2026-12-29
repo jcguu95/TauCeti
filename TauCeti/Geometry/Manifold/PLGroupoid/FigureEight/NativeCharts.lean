@@ -49,6 +49,7 @@ homeomorphism. -/
 theorem nativeChartFromHomeomorph_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) (q : s) :
     nativeChartFromHomeomorph hs ht e q.val = (e q).val := by
+  letI : Nonempty Y := ⟨(e q).val⟩
   rw [nativeChartFromHomeomorph, OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 

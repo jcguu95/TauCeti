@@ -45,8 +45,8 @@ theorem isConvexPolyhedron_nativeEdgeTransitionCell {ι : Type*}
   · simp only [ite_eq_right h]
     have he := TauCeti.isConvexPolyhedron_setOf_le (ContinuousAffineMap.const ℝ ((ℝ × ℝ) × ℝ) (1 :
       ℝ))
-    change TauCeti.IsConvexPolyhedron {_ : ((ℝ × ℝ) × ℝ) | (1 : ℝ) ≤ 0} at he
-    have heq : {_ : ((ℝ × ℝ) × ℝ) | (1 : ℝ) ≤ 0} = ∅ := by ext; norm_num
+    change TauCeti.IsConvexPolyhedron {_x : ((ℝ × ℝ) × ℝ) | (1 : ℝ) ≤ 0} at he
+    have heq : {_x : ((ℝ × ℝ) × ℝ) | (1 : ℝ) ≤ 0} = ∅ := by ext; norm_num
     rw [heq] at he
     exact he
 
@@ -71,8 +71,7 @@ theorem nativeEdgeTransitionCell_cover_of_inverse_branches {ι : Type*}
   intro v hv
   have hq : I.symm v ∈ e.target := hv.1.1
   have hother : e.symm (I.symm v) ∈ e'.source := hv.1.2
-  have hval : (I.symm v).val = v := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-    using I.right_inv hv.2
+  have hval : (I.symm v).val = v := I.right_inv hv.2
   obtain ⟨i, hi⟩ := mem_iUnion.mp (hcover ⟨I.symm v, hq, hval⟩)
   obtain ⟨x, hb, hw, hx⟩ := hbranch i (I.symm v) hq (by rw [hval]; exact hi)
   rw [hval] at hw
@@ -114,8 +113,7 @@ theorem nativeEdgeTransition_affine_of_inverse_branch {ι : Type*}
     (W i))
   have hq : I.symm v ∈ e.target := hv.1.1.1
   have hother : e.symm (I.symm v) ∈ e'.source := hv.1.1.2
-  have hval : (I.symm v).val = v := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-    using I.right_inv hv.1.2
+  have hval : (I.symm v).val = v := I.right_inv hv.1.2
   have htag : (edgeCycleState c n).1 = B i := by
     by_contra h
     have hempty := hv.2.2

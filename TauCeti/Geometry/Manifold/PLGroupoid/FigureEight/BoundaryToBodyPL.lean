@@ -45,8 +45,7 @@ theorem isPLOn_nativeBoundaryToBody (a d b : Bool) (p : CoreBody b) :
     _) ?_ ?_
   · intro r hr
     have hq : I.symm r ∈ e.target := hr.1.1
-    have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-      using I.right_inv hr.2
+    have hval : (I.symm r).val = r := I.right_inv hr.2
     obtain ⟨x, i, n, m, _, hc, _⟩ := coreBoundaryChart_inverse_cell a d (I.symm r) hq
     rw [hval] at hc
     exact mem_iUnion.mpr ⟨(x.1, i, n, m), hc⟩
@@ -59,8 +58,7 @@ theorem isPLOn_nativeBoundaryToBody (a d b : Bool) (p : CoreBody b) :
     intro r hr
     have hq : I.symm r ∈ e.target := hr.1.1.1
     have hother : e.symm (I.symm r) ∈ e'.source := hr.1.1.2
-    have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-      using I.right_inv hr.1.2
+    have hval : (I.symm r).val = r := I.right_inv hr.1.2
     have hc : (I.symm r).val ∈ boundaryInverseCell b' i n m := by rw [hval]; exact hr.2
     let x := boundaryInversePiece b' i n m ⟨(I.symm r).val, hc⟩
     have hx : (x.2.val.weights : Fin 4 → ℝ) = W r := hval ▸ rfl

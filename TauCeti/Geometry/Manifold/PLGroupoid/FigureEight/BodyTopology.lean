@@ -74,8 +74,9 @@ theorem continuous_originalBodyMap (b : Bool) : Continuous (originalBodyMap b) :
 def originalBodyPreimageHomeomorph (b : Bool) :
     ((@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) ⁻¹'
       OriginalBody b) ≃ₜ
-      originalBodyPieces b := Homeomorph.setCongr (by ext x; exact originalQuotient_mk_mem_body_iff
-        b x)
+      originalBodyPieces b := Homeomorph.setCongr (by
+        ext x
+        exact originalQuotient_mk_mem_body_iff b x)
 
 /-- The actual original simplex-interior image has exactly the native positive-weight simplex
 topology. -/

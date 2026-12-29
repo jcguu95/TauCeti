@@ -46,8 +46,7 @@ theorem nativeOrientedToBoundary_branch (j : NativeChartIndex) (a d : Bool)
   let W := nativeOrientedWeights j k
   have hq : I.symm r ∈ e.target := hr.1.1.1
   have hother : e.symm (I.symm r) ∈ e'.source := hr.1.1.2
-  have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply] using
-    I.right_inv hr.1.2
+  have hval : (I.symm r).val = r := I.right_inv hr.1.2
   have hc : (I.symm r).val ∈ nativeOrientedCell j k := by rw [hval]; exact hr.2.1
   obtain ⟨x, hb, hw, hx⟩ := nativeOrientedChart_inverse_branch j k (I.symm r) hq hc
   rw [hval] at hw
@@ -90,8 +89,7 @@ theorem isPositivePLOn_nativeOrientedToBoundary (j : NativeChartIndex) (a d : Bo
       (isConvexPolyhedron_nativeWeightMaxCell (nativeOrientedWeights j k.1) k.2)) ?_ ?_
   · intro r hr
     have hq : I.symm r ∈ e.target := hr.1.1
-    have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-      using I.right_inv hr.2
+    have hval : (I.symm r).val = r := I.right_inv hr.2
     obtain ⟨k, hk⟩ := mem_iUnion.mp (nativeOrientedCell_cover j (I.symm r) hq)
     rw [hval] at hk
     obtain ⟨i, hi⟩ := mem_iUnion.mp (nativeWeightMaxCell_cover (nativeOrientedWeights j k) r)

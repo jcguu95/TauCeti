@@ -125,7 +125,7 @@ theorem continuous_radialExpand : Continuous radialExpand :=
 /-- Expansion preserves exactly each original inherited-face equation. -/
 theorem radialExpand_weights_eq_zero_iff (x : openCoreTetrahedron) (i : Fin 4) :
     (radialExpand x).val.weights i = 0 ↔ x.val.weights i = 0 :=
-  radialExpandCoord_eq_zero_iff _ _ (maxWeight_openCore_lt x) (x.val.weights_nonneg i)
+  radialExpandCoord_eq_zero_iff _ _ (maxWeight_openCore_lt x)
 
 /-- The prescribed original affine map restricted to the strict compact-core carrier. -/
 def openCoreFaceMap (f : Fin 4) (x : openCoreTetrahedron) : openCoreTetrahedron :=

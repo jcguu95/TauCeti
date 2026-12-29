@@ -112,44 +112,62 @@ theorem radialContractCoord_other (m w : ℝ) (hw : w ≤ 1 / 2) :
   simp
 
 /-- The expansion followed by contraction uses reciprocal transverse factors. -/
-theorem radialContractScale_expand_mul (m : ℝ) (hm0 : 1 / 2 < m) (hm1 : m < 3 / 4) :
+theorem radialContractScale_expand_mul (m : ℝ) (hm1 : m < 3 / 4) :
     radialContractScale (2 * m - 1 / 2) * radialExpandScale m = 1 := by
-  have hd1 : 1 - m ≠ 0 := by linarith
-  have hd3 : 3 - m * 4 ≠ 0 := by linarith
-  simp only [radialExpandScale, radialContractScale,
-    max_eq_right (by linarith : 0 ≤ m - 1 / 2),
-    max_eq_right (by linarith : 0 ≤ 2 * m - 1 / 2 - 1 / 2)]
-  field_simp
-  ring_nf
-  field_simp [hd3]
-  ring
+  by_cases hm0 : m ≤ 1 / 2
+  · simp only [radialExpandScale, radialContractScale,
+      max_eq_left (by linarith : m - 1 / 2 ≤ 0),
+      max_eq_left (by linarith : 2 * m - 1 / 2 - 1 / 2 ≤ 0),
+      zero_div, sub_zero, add_zero, one_mul]
+  · have hz : 0 ≤ m - 1 / 2 := by linarith [lt_of_not_ge hm0]
+    have ht : 0 ≤ 2 * m - 1 / 2 - 1 / 2 := by linarith [hz]
+    have hd1 : 1 - m ≠ 0 := by linarith
+    have hd3 : 3 - m * 4 ≠ 0 := by linarith
+    simp only [radialExpandScale, radialContractScale,
+      max_eq_right hz,
+      max_eq_right ht]
+    field_simp
+    ring_nf
+    field_simp [hd3]
+    ring
 
 /-- The contraction followed by expansion uses reciprocal transverse factors. -/
-theorem radialExpandScale_contract_mul (m : ℝ) (hm0 : 1 / 2 < m) (hm1 : m < 1) :
+theorem radialExpandScale_contract_mul (m : ℝ) (hm1 : m < 1) :
     radialExpandScale (m / 2 + 1 / 4) * radialContractScale m = 1 := by
-  have hd1 : 1 - m ≠ 0 := by linarith
-  have hd3 : 6 - m * 4 ≠ 0 := by linarith
-  simp only [radialExpandScale, radialContractScale,
-    max_eq_right (by linarith : 0 ≤ m - 1 / 2),
-    max_eq_right (by linarith : 0 ≤ m / 2 + 1 / 4 - 1 / 2)]
-  field_simp
-  ring_nf
-  field_simp [hd3]
-  ring
+  by_cases hm0 : m ≤ 1 / 2
+  · simp only [radialExpandScale, radialContractScale,
+      max_eq_left (by linarith : m - 1 / 2 ≤ 0),
+      max_eq_left (by linarith : m / 2 + 1 / 4 - 1 / 2 ≤ 0),
+      zero_div, sub_zero, add_zero, one_mul]
+  · have hz : 0 ≤ m - 1 / 2 := by linarith [lt_of_not_ge hm0]
+    have ht : 0 ≤ m / 2 + 1 / 4 - 1 / 2 := by linarith [hz]
+    have hd1 : 1 - m ≠ 0 := by linarith
+    have hd3 : 6 - m * 4 ≠ 0 := by linarith
+    simp only [radialExpandScale, radialContractScale,
+      max_eq_right hz,
+      max_eq_right ht]
+    field_simp
+    ring_nf
+    field_simp [hd3]
+    ring
 
 /-- Expansion preserves every original inherited face's zero-weight equation. -/
-theorem radialExpandCoord_eq_zero_iff (m w : ℝ) (hm : m < 3 / 4) (hw : 0 ≤ w) :
+theorem radialExpandCoord_eq_zero_iff (m w : ℝ) (hm : m < 3 / 4) :
     radialExpandCoord m w = 0 ↔ w = 0 := by
-  constructor
-  · intro h
-    have hp := radialExpandScale_pos m hm
-    have he : 0 ≤ max (0 : ℝ) (w - 1 / 2) / (1 - m) :=
-      div_nonneg (le_max_left _ _) (by linarith)
-    have hmul : radialExpandScale m * w = 0 := by
+  by_cases hw : w ≤ 1 / 2
+  · rw [radialExpandCoord_other m w hw, mul_eq_zero]
+    simp [(radialExpandScale_pos m hm).ne']
+  · constructor
+    · intro h
+      have hp := radialExpandScale_pos m hm
+      have hw0 : 0 < w := by linarith
+      have hmul := mul_pos hp hw0
+      have he : 0 ≤ max (0 : ℝ) (w - 1 / 2) / (1 - m) :=
+        div_nonneg (le_max_left _ _) (by linarith)
       dsimp [radialExpandCoord] at h
-      nlinarith
-    exact (mul_eq_zero.mp hmul).resolve_left hp.ne'
-  · rintro rfl
-    norm_num [radialExpandCoord]
+      exfalso
+      linarith
+    · rintro rfl
+      norm_num [radialExpandCoord]
 
 end TauCeti.FigureEight

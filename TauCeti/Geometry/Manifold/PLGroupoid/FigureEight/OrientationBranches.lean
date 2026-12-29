@@ -43,9 +43,14 @@ def nativeOrientationInverse : NativeOrientationBranch → (((ℝ × ℝ) × ℝ
 theorem nativeOrientationForward_det_neg (i : NativeOrientationBranch) :
     nativeAffineDet (nativeOrientationForward i) < 0 := by
   cases i with
-  | sector _ _ => rw [nativeOrientationForward, nativeAffineDet_originalSectorAffine]; norm_num
-  | face _ _ => rw [nativeOrientationForward, nativeAffineDet_nativeOrientedFaceAffine]; norm_num
-  | boundary _ _ _ _ => rw [nativeOrientationForward, nativeAffineDet_originalBoundaryAffine];
+  | sector _ _ =>
+    rw [nativeOrientationForward, nativeAffineDet_originalSectorAffine]
+    norm_num
+  | face _ _ =>
+    rw [nativeOrientationForward, nativeAffineDet_nativeOrientedFaceAffine]
+    norm_num
+  | boundary _ _ _ _ =>
+    rw [nativeOrientationForward, nativeAffineDet_originalBoundaryAffine]
     norm_num
 
 /-- The actual original forward and inverse branches compose to the identity on the whole native

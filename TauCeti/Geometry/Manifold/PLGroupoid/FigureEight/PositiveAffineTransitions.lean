@@ -48,16 +48,14 @@ theorem isPositivePLOn_transition_of_affine_inverse_branches {ι : Type*} [Finit
   refine isPositivePLOn_of_finite_polyhedral_cover C hC ?_ ?_
   · intro r hr
     have hq : I.symm r ∈ e.target := hr.1.1
-    have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-      using I.right_inv hr.2
+    have hval : (I.symm r).val = r := I.right_inv hr.2
     exact hcover ⟨I.symm r, hq, hval⟩
   · intro i
     refine (isPositivePLOn_affine ((F (B i)).comp (W i)) (s ∩ C i) (hpositive i)).congr ?_
     intro r hr
     have hq : I.symm r ∈ e.target := hr.1.1.1
     have hother : e.symm (I.symm r) ∈ e'.source := hr.1.1.2
-    have hval : (I.symm r).val = r := by simpa only [I, TauCeti.modelWithCornersHalfSpace_apply]
-      using I.right_inv hr.1.2
+    have hval : (I.symm r).val = r := I.right_inv hr.1.2
     have hc : (I.symm r).val ∈ C i := by rw [hval]; exact hr.2
     obtain ⟨x, hb, hw, hx⟩ := hbranch i (I.symm r) hq hc
     rw [hval] at hw
