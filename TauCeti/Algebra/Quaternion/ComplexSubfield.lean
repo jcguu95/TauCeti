@@ -1,0 +1,132 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+-- `Mathlib.Analysis.Quaternion` is imported publicly for `Quaternion.ofComplex`, the `ℝ`-algebra
+-- embedding `ℂ →ₐ[ℝ] ℍ[ℝ]` that every statement below is about; it re-exports
+-- `Mathlib.Algebra.Quaternion`, hence the `ℍ[·]` notation and the division ring structure on
+-- `ℍ[ℝ]`, which is why neither is imported again here.
+public import Mathlib.Analysis.Quaternion
+-- `Mathlib.LinearAlgebra.Complex.Module` is imported publicly for `Complex.lift`, the universal
+-- property saying that an `ℝ`-algebra map out of `ℂ` is exactly a square root of `-1`, and for
+-- `Complex.conjAe`, the conjugation this file realizes by `j`.
+public import Mathlib.LinearAlgebra.Complex.Module
+import TauCeti.Algebra.Central.Quaternion
+import TauCeti.Algebra.CentralSimple.SkolemNoether
+import TauCeti.LinearAlgebra.Complex.Module
+
+/-!
+# The two embeddings of `ℂ` in the quaternions are conjugate
+
+Complex conjugation on the copy of `ℂ` inside the real quaternions is conjugation by `j`:
+
+`ofComplex (conj z) = j * ofComplex z * j⁻¹`.
+
+More generally, any two `ℝ`-algebra maps `ℂ →ₐ[ℝ] ℍ[ℝ]` are conjugate by a unit of `ℍ[ℝ]`. This is
+a case of the Skolem-Noether theorem for a simple source and a central simple target,
+`TauCeti.skolemNoether_of_isCentral_right`. It is not a case of `TauCeti.skolemNoether`, which asks
+the source to be central: `ℂ` is not central over `ℝ`, its centre being all of `ℂ`. Centrality of
+the target cannot be dropped, since complex conjugation is an `ℝ`-algebra automorphism of `ℂ` that
+is **not** inner in `ℂ`.
+
+An `ℝ`-algebra map `ℂ →ₐ[ℝ] A` is the same thing as a square root of `-1` in `A` (Mathlib's
+`Complex.lift`), so any two square roots of `-1` in `ℍ[ℝ]` are conjugate. A conjugacy between two
+such maps holds as soon as it holds at `Complex.I` (`Units.conj_complexAlgHom_apply`), and `j`
+anticommutes with `i`, which is why `j` is an explicit witness for complex conjugation.
+
+## Main definitions
+
+* `TauCeti.Quaternion.jUnit`: the quaternion `j`, as a unit of the division ring `ℍ[ℝ]`.
+
+## Main statements
+
+* `TauCeti.Quaternion.conj_jUnit_ofComplex_I`: conjugation by `j` negates `i`.
+* `TauCeti.Quaternion.exists_unit_conj_of_mul_self_eq_neg_one`: any two square roots of `-1` in
+  `ℍ[ℝ]` are conjugate by a unit.
+* `TauCeti.Quaternion.ofComplex_conjAe`: **complex conjugation on `ℂ ⊆ ℍ[ℝ]` is conjugation by
+  `j`**, with the explicit witness.
+
+## Implementation notes
+
+Squares are written `u * u = -1` rather than `u ^ 2 = -1`, matching the subtype
+`{I' // I' * I' = -1}` that Mathlib's `Complex.lift` is stated over, so that the square relation
+satisfied by the value of an `ℝ`-algebra map `f` at `Complex.I` is `(Complex.lift.symm f).prop`,
+with no `sq`/`pow` translation.
+
+`TauCeti.Quaternion.jUnit` carries its inverse as data rather than being built with `Units.mk0`
+from a nonvanishing proof: `↑jUnit⁻¹` is then a quaternion literal definitionally, which turns the
+one coordinate computation of the file into a rewrite rather than a division. The body is not
+exposed, so the two coercion lemmas below are proved `(rfl)` rather than `rfl`.
+
+The two coordinate identities are stated with the type ascriptions written out, `(⟨0, 0, 1, 0⟩ :
+ℍ[ℝ]) * …`, and are consumed by `exact`/`rw` rather than being inlined into the proofs that need
+them. `Quaternion R` is a plain `def` for `ℍ[R,-1,-1]`, so an ascribed anonymous constructor
+elaborates at the *unfolded* type and `QuaternionAlgebra.mk_mul_mk` applies to it, whereas the same
+literal reached through a declaration of type `ℍ[ℝ]` does not match that `simp` lemma at all and
+the product stays stuck. Neither `TauCeti.Quaternion.coe_jUnit` nor
+`TauCeti.Quaternion.coe_inv_jUnit` is a `simp` lemma for the same reason: rewriting with them puts
+a literal where nothing can act on it unless the goal is already in the ascribed form.
+
+## References
+
+See P. Gille, T. Szamuely, *Central Simple Algebras and Galois Cohomology*, CUP (2006), §2.7, and
+I. N. Herstein, *Noncommutative Rings*, MAA (1968), Ch. 4.
+-/
+
+public section
+
+open scoped Quaternion
+
+open _root_.Quaternion (ofComplex)
+
+namespace TauCeti
+
+namespace Quaternion
+
+/-- **The quaternion `j`, as a unit** of the division ring `ℍ[ℝ]`. Its inverse `-j` is supplied as
+data, so that `↑jUnit⁻¹` reduces to a quaternion literal without a division. -/
+def jUnit : ℍ[ℝ]ˣ where
+  val := ⟨0, 0, 1, 0⟩
+  inv := ⟨0, 0, -1, 0⟩
+  val_inv := (by ext <;> simp : (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) * (⟨0, 0, -1, 0⟩ : ℍ[ℝ]) = 1)
+  inv_val := (by ext <;> simp : (⟨0, 0, -1, 0⟩ : ℍ[ℝ]) * (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) = 1)
+
+theorem coe_jUnit : (jUnit : ℍ[ℝ]) = ⟨0, 0, 1, 0⟩ := (rfl)
+
+theorem coe_inv_jUnit : ((jUnit⁻¹ : ℍ[ℝ]ˣ) : ℍ[ℝ]) = ⟨0, 0, -1, 0⟩ := (rfl)
+
+/-- The coordinates of `i`: the image of `Complex.I` under the standard embedding. -/
+theorem ofComplex_I : ofComplex Complex.I = (⟨0, 1, 0, 0⟩ : ℍ[ℝ]) := by
+  ext <;> simp [_root_.Quaternion.coe_ofComplex, _root_.Quaternion.coeComplex]
+
+/-- **Conjugation by `j` negates `i`.** This is the one computation with quaternion coordinates
+that the file needs: `j` anticommutes with `i`. -/
+theorem conj_jUnit_ofComplex_I :
+    (jUnit : ℍ[ℝ]) * ofComplex Complex.I * ((jUnit⁻¹ : ℍ[ℝ]ˣ) : ℍ[ℝ]) = -ofComplex Complex.I := by
+  have h : (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) * (⟨0, 1, 0, 0⟩ : ℍ[ℝ]) * (⟨0, 0, -1, 0⟩ : ℍ[ℝ])
+      = -(⟨0, 1, 0, 0⟩ : ℍ[ℝ]) := by ext <;> simp
+  rw [ofComplex_I, coe_jUnit, coe_inv_jUnit]
+  exact h
+
+/-- **Any two square roots of `-1` in `ℍ[ℝ]` are conjugate** by a unit of `ℍ[ℝ]`: they are the
+images of `Complex.I` under two `ℝ`-algebra maps `ℂ →ₐ[ℝ] ℍ[ℝ]`, which are conjugate by
+`TauCeti.skolemNoether_of_isCentral_right`. -/
+theorem exists_unit_conj_of_mul_self_eq_neg_one {u v : ℍ[ℝ]} (hu : u * u = -1) (hv : v * v = -1) :
+    ∃ w : ℍ[ℝ]ˣ, v = (w : ℍ[ℝ]) * u * ((w⁻¹ : ℍ[ℝ]ˣ) : ℍ[ℝ]) :=
+  (skolemNoether_of_isCentral_right ℝ (Complex.lift ⟨u, hu⟩) (Complex.lift ⟨v, hv⟩)).imp
+    fun _ h ↦ by simpa using h Complex.I
+
+/-- **Complex conjugation on `ℂ ⊆ ℍ[ℝ]` is conjugation by `j`**: the explicit witness in place of
+the existential of `TauCeti.skolemNoether_of_isCentral_right`. -/
+theorem ofComplex_conjAe (z : ℂ) :
+    ofComplex (Complex.conjAe z) = (jUnit : ℍ[ℝ]) * ofComplex z * ((jUnit⁻¹ : ℍ[ℝ]ˣ) : ℍ[ℝ]) := by
+  refine jUnit.conj_complexAlgHom_apply ofComplex (ofComplex.comp Complex.conjAe.toAlgHom) ?_ z
+  rw [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, Complex.conjAe_coe, Complex.conj_I, map_neg,
+    conj_jUnit_ofComplex_I]
+
+end Quaternion
+
+end TauCeti

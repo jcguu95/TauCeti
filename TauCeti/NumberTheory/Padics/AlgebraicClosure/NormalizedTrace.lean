@@ -1,0 +1,200 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.FieldTheory.NormalizedTrace
+public import Mathlib.NumberTheory.Padics.Complex
+public import TauCeti.NumberTheory.Cyclotomic.Tower
+
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import TauCeti.Analysis.Normed.Unbundled.SpectralNorm.Trace
+import TauCeti.FieldTheory.Galois.Basic
+import TauCeti.FieldTheory.Trace
+import TauCeti.GroupTheory.Index.Basic
+import TauCeti.NumberTheory.Cyclotomic.Adjoin
+import TauCeti.NumberTheory.Cyclotomic.Irreducible
+import TauCeti.NumberTheory.Padics.NormedAlgebra
+import TauCeti.RingTheory.Polynomial.Cyclotomic.PrimePow
+import TauCeti.RingTheory.RootsOfUnity.Ultrametric
+
+/-!
+# Tate's bound for the normalized trace on `ℚ_p(μ_{p^∞})` and `K(μ_{p^∞})`
+
+Let `T = Algebra.normalizedTrace ℚ_[p] (PadicAlgCl p)` be the normalized trace from the algebraic
+closure of `ℚ_p` to `ℚ_p`: on a finite extension `L` of `ℚ_p` it is `[L : ℚ_p]⁻¹ Tr_{L/ℚ_p}`.
+On the full cyclotomic extension `ℚ_p(μ_{p^∞}) = TauCeti.cyclotomicTower p ℚ_[p] (PadicAlgCl p)`
+it is bounded: `‖T z‖ ≤ p ‖z‖`. This is the first case of Tate's normalized traces `R_n`, the
+retraction `R_0` of the cyclotomic tower of `ℚ_p` onto its base. It is the analytic input of
+Tate's theorem that `ℂ_p` has no nonzero invariants in a nonzero Tate twist.
+
+The proof is elementary. The normalized trace of a root of unity of `p`-power order has norm at
+most one: it is `1` for `ζ = 1`, `-(p - 1)⁻¹` in order `p`, and `0` in higher order, read off
+from the cyclotomic polynomial, which is the minimal polynomial over `ℚ_p`. An element `z` of
+`ℚ_p(μ_{p^{n+1}})` is a `ℚ_p`-combination `∑ aᵢ πⁱ` of the powers below `e = φ(p^{n+1})` of the
+uniformizer `π = ζ - 1`. Since `‖π‖ ^ e = ‖p‖`, the nonzero terms have distinct norms, so each is
+at most `‖z‖`, and `‖aᵢ‖ ≤ p ‖aᵢ πⁱ‖ ≤ p ‖z‖`. Expanding `πⁱ` binomially, `‖T πⁱ‖ ≤ 1`.
+
+For a finite extension `K` of `ℚ_p`, the bound extends to `K(μ_{p^∞})` in the form
+`‖[K : ℚ_p] T x‖ ≤ p ‖x‖`: take the trace from `K(μ_{p^∞})` to `ℚ_p(μ_{p^∞})` first. The constant
+`p` does not depend on `K`. For unramified `K` this is the trace estimate behind Tate's theorem over
+the maximal unramified extension of `ℚ_p`
+(`TauCeti.NumberTheory.Padics.Complex.Unramified.TateTwist`).
+
+## Main results
+
+* `PadicAlgCl.norm_normalizedTrace_le_one_of_pow_eq_one`: the normalized trace of a root of unity
+  of `p`-power order has norm at most one.
+* `PadicAlgCl.norm_normalizedTrace_le`: Tate's bound `‖T z‖ ≤ p ‖z‖` on `ℚ_p(μ_{p^∞})`.
+* `PadicAlgCl.norm_finrank_mul_normalizedTrace_le`: the bound `‖[K : ℚ_p] T x‖ ≤ p ‖x‖` on
+  `K(μ_{p^∞})`, for `K` finite over `ℚ_p`.
+
+## References
+
+* J. Tate, *p-divisible groups*, Proceedings of a Conference on Local Fields (Driebergen, 1966),
+  Springer, 1967, §3.1.
+* O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (2009), §14.1.
+* J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois representations*, §1.4 and §4.3.
+
+The bound and its proof through the expansion in powers of `ζ - 1` are adapted from
+`New.Period.exists_norm_normalizedTrace_le` in `src/Lib/PadicHodge/TateSen.lean` of grh-lean
+(https://github.com/lsernau/grh-lean, Apache 2.0, Copyright 2026 Anthropic, PBC), which proves
+the bound with an inexplicit constant.
+-/
+
+public section
+
+open Polynomial Algebra IntermediateField
+
+namespace PadicAlgCl
+
+variable {p : ℕ} [hp : Fact p.Prime]
+
+/-- The normalized trace to `ℚ_p` of a root of unity of `p`-power order has norm at most one: it
+is `1` at `1`, `-(p - 1)⁻¹` on a root of order `p`, and `0` on a root of higher order. -/
+theorem norm_normalizedTrace_le_one_of_pow_eq_one {ζ : PadicAlgCl p} {n : ℕ}
+    (hζ : ζ ^ p ^ n = 1) : ‖normalizedTrace ℚ_[p] (PadicAlgCl p) ζ‖ ≤ 1 := by
+  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp.out).mp (orderOf_dvd_of_pow_eq_one hζ)
+  have hprim : IsPrimitiveRoot ζ (p ^ k) := hk ▸ IsPrimitiveRoot.orderOf ζ
+  rcases k with _ | m
+  · rw [pow_zero, IsPrimitiveRoot.one_right_iff] at hprim
+    subst hprim
+    have h1 : normalizedTrace ℚ_[p] (PadicAlgCl p) 1 = 1 := by
+      simpa using normalizedTrace_algebraMap_apply ℚ_[p] ℚ_[p] (PadicAlgCl p) 1
+    simp [h1]
+  rw [normalizedTrace_minpoly, ← hprim.minpoly_eq_cyclotomic_of_irreducible
+    (TauCeti.irreducible_cyclotomic_prime_pow_ratPadic p _), nextCoeff_cyclotomic_prime_pow p,
+    natDegree_cyclotomic, Nat.totient_prime_pow_succ hp.out]
+  split_ifs with hm
+  · subst hm
+    have hcop : p.Coprime (p - 1) :=
+      (Nat.coprime_self_sub_right hp.out.one_le).mpr (Nat.coprime_one_right _)
+    simp [Padic.norm_natCast_eq_one_iff.mpr hcop]
+  · simp
+
+/-- The normalized traces of the powers of `ζ - 1`, for a root of unity `ζ` of `p`-power order,
+have norm at most one: by the binomial theorem, `(ζ - 1) ^ i` is an integral combination of powers
+of `ζ`. -/
+theorem norm_normalizedTrace_sub_one_pow_le_one {ζ : PadicAlgCl p} {n : ℕ} (hζ : ζ ^ p ^ n = 1)
+    (i : ℕ) : ‖normalizedTrace ℚ_[p] (PadicAlgCl p) ((ζ - 1) ^ i)‖ ≤ 1 := by
+  rw [sub_pow, map_sum]
+  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg zero_le_one fun j _ ↦ ?_
+  have hj : (ζ ^ j) ^ p ^ n = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ, one_pow]
+  have h_eq : (-1) ^ (j + i) * ζ ^ j * 1 ^ (i - j) * (i.choose j : PadicAlgCl p) =
+      ((((-1) ^ (j + i) * i.choose j : ℤ) : ℚ_[p]) • ζ ^ j) := by
+    rw [Algebra.smul_def]; push_cast; ring
+  rw [h_eq, map_smul, norm_smul]
+  exact (mul_le_of_le_one_left (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one _ _)).trans
+    (norm_normalizedTrace_le_one_of_pow_eq_one hj)
+
+/-- **Tate's bound for the normalized trace.** On the full cyclotomic extension `ℚ_p(μ_{p^∞})`,
+the normalized trace to `ℚ_p` satisfies `‖T z‖ ≤ p ‖z‖`. -/
+theorem norm_normalizedTrace_le {z : PadicAlgCl p}
+    (hz : z ∈ TauCeti.cyclotomicTower p ℚ_[p] (PadicAlgCl p)) :
+    ‖normalizedTrace ℚ_[p] (PadicAlgCl p) z‖ ≤ p * ‖z‖ := by
+  obtain ⟨n, hn⟩ := TauCeti.mem_cyclotomicTower_iff.mp hz
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (PadicAlgCl p) (p ^ (n + 1))
+  obtain ⟨a, rfl⟩ := hζ.exists_sum_smul_sub_one_pow_eq
+    (TauCeti.monotone_adjoin_pow_eq_one p ℚ_[p] (PadicAlgCl p) n.le_succ hn)
+  set e := (p ^ (n + 1)).totient
+  -- `π = ζ - 1` has `‖π‖ ^ e = p⁻¹`.
+  have hπe : ‖ζ - 1‖ ^ e = (p : ℝ)⁻¹ := by
+    rw [hζ.norm'_sub_one_pow_totient_prime_pow, ← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)),
+      PadicAlgCl.norm_extends, Padic.norm_p]
+  have hπ1 : ‖ζ - 1‖ < 1 := by
+    by_contra! h
+    have := one_le_pow₀ (n := e) h
+    rw [hπe] at this
+    exact absurd this (not_le.mpr (inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.out.one_lt)))
+  rw [map_sum]
+  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (by positivity) fun i hi ↦ ?_
+  have hie : i ≤ e := (Finset.mem_range.mp hi).le
+  calc ‖normalizedTrace ℚ_[p] (PadicAlgCl p) (a i • (ζ - 1) ^ i)‖ ≤ ‖a i‖ := by
+        rw [map_smul, norm_smul]
+        exact mul_le_of_le_one_right (norm_nonneg _)
+          (norm_normalizedTrace_sub_one_pow_le_one hζ.pow_eq_one i)
+    _ = p * (‖a i‖ * ‖ζ - 1‖ ^ e) := by
+        rw [hπe, mul_left_comm, mul_inv_cancel₀ (by exact_mod_cast hp.out.ne_zero), mul_one]
+    _ ≤ p * ‖a i • (ζ - 1) ^ i‖ := by
+        rw [norm_smul, norm_pow]
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+          (pow_le_pow_of_le_one (norm_nonneg _) hπ1.le hie) (norm_nonneg _)) (by positivity)
+    _ ≤ p * ‖∑ j ∈ Finset.range e, a j • (ζ - 1) ^ j‖ := by
+        gcongr
+        exact TauCeti.norm_smul_pow_le_norm_sum hπe (Finset.mem_range.mp hi)
+
+/-- **Tate's bound over a finite extension.** Let `K` be a finite extension of `ℚ_p` inside
+`PadicAlgCl p`. On `K(μ_{p^∞})`, the normalized trace `T` to `ℚ_p` satisfies
+`‖[K : ℚ_p] T x‖ ≤ p ‖x‖`. -/
+theorem norm_finrank_mul_normalizedTrace_le {K : IntermediateField ℚ_[p] (PadicAlgCl p)}
+    [FiniteDimensional ℚ_[p] K] {x : PadicAlgCl p}
+    (hx : x ∈ K ⊔ TauCeti.cyclotomicTower p ℚ_[p] (PadicAlgCl p)) :
+    ‖(Module.finrank ℚ_[p] K : ℚ_[p]) * normalizedTrace ℚ_[p] (PadicAlgCl p) x‖ ≤ p * ‖x‖ := by
+  set F := TauCeti.cyclotomicTower p ℚ_[p] (PadicAlgCl p)
+  let N : IntermediateField F (PadicAlgCl p) := extendScalars (le_sup_right : F ≤ K ⊔ F)
+  obtain ⟨c, hc⟩ : Module.finrank F N ∣ Module.finrank ℚ_[p] K := by
+    have hF : F.fixingSubgroup.Normal := inferInstance
+    rw [finrank_eq_fixingSubgroup_index, finrank_eq_fixingSubgroup_index,
+      ← relIndex_fixingSubgroup_eq_index_extendScalars, fixingSubgroup_sup,
+      Subgroup.inf_relIndex_right,
+      ← Subgroup.relIndex_sup_of_le_normalizer Subgroup.le_normalizer_of_normal]
+    exact Subgroup.relIndex_dvd_index_of_le le_sup_left
+  have : FiniteDimensional F N := .of_finrank_pos <| Nat.pos_of_ne_zero fun h ↦
+    Module.finrank_pos.ne' (hc.trans (by rw [h, zero_mul]))
+  let y : F := Algebra.trace F N ⟨x, hx⟩
+  have hTy : normalizedTrace ℚ_[p] (PadicAlgCl p) (y : PadicAlgCl p) =
+      (Module.finrank F N : ℚ_[p]) * normalizedTrace ℚ_[p] (PadicAlgCl p) x := by
+    have h : normalizedTrace F N ⟨x, hx⟩ = normalizedTrace F (PadicAlgCl p) x :=
+      (normalizedTrace_intermediateField F (PadicAlgCl p) (⟨x, hx⟩ : N)).symm
+    rw [normalizedTrace_intermediateField, ← normalizedTrace_trans_apply ℚ_[p] F (PadicAlgCl p) x,
+      ← h, ← nsmul_eq_mul, ← map_nsmul, nsmul_eq_mul]
+    exact congrArg _ (TauCeti.Algebra.trace_eq_finrank_mul_normalizedTrace F N ⟨x, hx⟩)
+  have : Algebra.IsAlgebraic ℚ_[p] N := .trans ℚ_[p] F N
+  let : NormedAlgebra ℚ_[p] N :=
+    { (inferInstance : Algebra ℚ_[p] N) with
+      norm_smul_le := fun r z ↦ norm_smul_le r (z : PadicAlgCl p) }
+  have hy : ‖(y : PadicAlgCl p)‖ ≤ ‖x‖ :=
+    TauCeti.norm_trace_le_of_isAlgebraic_tower ℚ_[p] (D := F) (E := N) ⟨x, hx⟩
+  calc _ = ‖(c : ℚ_[p])‖ * ‖normalizedTrace ℚ_[p] (PadicAlgCl p) (y : PadicAlgCl p)‖ := by
+        rw [hTy, hc, ← norm_mul]; push_cast; ring_nf
+    _ ≤ p * ‖(y : PadicAlgCl p)‖ := by
+        refine (mul_le_of_le_one_left (norm_nonneg _) ?_).trans
+          (norm_normalizedTrace_le y.property)
+        exact IsUltrametricDist.norm_natCast_le_one _ _
+    _ ≤ p * ‖x‖ := by gcongr
+
+end PadicAlgCl
+
+namespace TauCeti
+
+/-- Tate's normalized-trace bound, stated intrinsically on the algebraic cyclotomic tower. -/
+theorem norm_normalizedTrace_cyclotomicTower_le (p : ℕ) [Fact p.Prime]
+    (x : cyclotomicTower p ℚ_[p] (PadicAlgCl p)) :
+    ‖Algebra.normalizedTrace ℚ_[p] (cyclotomicTower p ℚ_[p] (PadicAlgCl p)) x‖ ≤ p * ‖x‖ := by
+  simpa [← Algebra.normalizedTrace_intermediateField ℚ_[p] (PadicAlgCl p) x] using
+    PadicAlgCl.norm_normalizedTrace_le x.property
+
+end TauCeti

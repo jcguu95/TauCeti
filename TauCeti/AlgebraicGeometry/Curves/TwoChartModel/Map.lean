@@ -1,0 +1,268 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Curves.TwoChartModel.Basic
+public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
+public import TauCeti.FieldTheory.FunctionField.HolomorphyRing.Extension
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant.AffineChart
+import TauCeti.RingTheory.Spectrum.Prime.Topology
+
+/-!
+# The morphism of two-chart models induced by an extension of function fields
+
+Let `F' / F` be an integral extension of algebraic function fields over `k`, let `x ∈ F` be
+nonzero, and let `x' ∈ F'` be its image. A place of `F'` at which `x'` is regular lies over a
+place of `F` at which `x` is regular, so `F → F'` maps the holomorphy ring `𝒪_x` of `F` into the
+holomorphy ring `𝒪_{x'}` of `F'`, and likewise `𝒪_{x⁻¹}` into `𝒪_{x'⁻¹}` and the overlap ring into
+the overlap ring. For `x` transcendental over `k`, on the finite charts this is the inclusion of
+the integral closure of `k[x]` in `F` into the integral closure of `k[x]` in `F'`. Taking spectra,
+the two chart maps agree on the overlap, so they glue to a morphism of schemes over `k`
+
+`twoChartModel hF' hx' ⟶ twoChartModel hF hx`
+
+(`TauCeti.AlgebraicGeometry.twoChartModel.map`). It is dominant, and for `x` transcendental over
+`k` the pullback of rational functions along it is `F → F'`, read through the identifications of
+the function fields of the two models with `F` and `F'`. The construction is functorial: the
+identity of `F` induces the identity, and a tower `F → F' → F''` induces the composite.
+
+For `x` transcendental over `k`, this is the morphism of normalized models of the projective line
+attached to an embedding of function fields, the morphism part of the correspondence between
+function fields and regular projective curves.
+
+## Main definitions
+
+* `TauCeti.AlgebraicGeometry.twoChartModel.finiteChartMap`,
+  `TauCeti.AlgebraicGeometry.twoChartModel.infinityChartMap`: the maps `𝒪_x → 𝒪_{x'}` and
+  `𝒪_{x⁻¹} → 𝒪_{x'⁻¹}` of chart rings induced by `F → F'`.
+* `TauCeti.AlgebraicGeometry.twoChartModel.map`: the morphism of two-chart models induced by
+  `F → F'`.
+
+## Main results
+
+* `TauCeti.AlgebraicGeometry.twoChartModel.ιFinite_map` and
+  `TauCeti.AlgebraicGeometry.twoChartModel.ιInfinity_map`: on each chart, `map` is `Spec` of the
+  chart map.
+* the instances `(map …).IsOver (Spec k)` and `IsDominant (map …)`.
+* `TauCeti.AlgebraicGeometry.twoChartModel.functionFieldEquiv_functionFieldMap_map`: the pullback
+  of rational functions along `map` is `F → F'`.
+* `TauCeti.AlgebraicGeometry.twoChartModel.map_id` and
+  `TauCeti.AlgebraicGeometry.twoChartModel.map_comp`: functoriality.
+
+## References
+
+* H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., GTM 254, Springer, 2009,
+  Section III.2 and Appendix B.
+* R. Hartshorne, *Algebraic Geometry*, GTM 52, Springer, 1977, Section I.6 (the morphism of
+  abstract nonsingular curves attached to an embedding of function fields).
+-/
+
+public section
+
+open CategoryTheory Limits _root_.AlgebraicGeometry
+
+namespace TauCeti.AlgebraicGeometry
+
+universe u
+
+namespace twoChartModel
+
+variable {k F F' : Type u} [Field k] [Field F] [Field F'] [Algebra k F] [Algebra k F']
+  [Algebra F F'] [IsScalarTower k F F'] [Algebra.IsIntegral F F']
+
+/-! ### The chart maps -/
+
+/-- The map `𝒪_x → 𝒪_{x'}` of finite charts induced by `F → F'`, where `x'` is the image of `x`:
+a place of `F'` at which `x'` is regular lies over a place of `F` at which `x` is regular. -/
+noncomputable def finiteChartMap {x : F} {x' : F'} (h : algebraMap F F' x = x') :
+    holomorphyRing {P : Place k F | x ∈ P.integers} →+*
+      holomorphyRing {P' : Place k F' | x' ∈ P'.integers} :=
+  holomorphyRingMap fun P' hP' ↦ (Place.mem_integers_restrict_iff k F P' x).mpr (h ▸ hP')
+
+@[simp]
+theorem coe_finiteChartMap_apply {x : F} {x' : F'} (h : algebraMap F F' x = x')
+    (z : holomorphyRing {P : Place k F | x ∈ P.integers}) :
+    (finiteChartMap h z : F') = algebraMap F F' z :=
+  coe_holomorphyRingMap_apply _ z
+
+/-- The map `𝒪_{x⁻¹} → 𝒪_{x'⁻¹}` of charts at infinity induced by `F → F'`, where `x'` is the
+image of `x`. -/
+noncomputable def infinityChartMap {x : F} {x' : F'} (h : algebraMap F F' x = x') :
+    holomorphyRing {P : Place k F | x⁻¹ ∈ P.integers} →+*
+      holomorphyRing {P' : Place k F' | x'⁻¹ ∈ P'.integers} :=
+  holomorphyRingMap fun P' hP' ↦
+    (Place.mem_integers_restrict_iff k F P' x⁻¹).mpr (by rwa [map_inv₀, h])
+
+@[simp]
+theorem coe_infinityChartMap_apply {x : F} {x' : F'} (h : algebraMap F F' x = x')
+    (z : holomorphyRing {P : Place k F | x⁻¹ ∈ P.integers}) :
+    (infinityChartMap h z : F') = algebraMap F F' z :=
+  coe_holomorphyRingMap_apply _ z
+
+/-- The map of overlap rings `𝒪_{x, x⁻¹} → 𝒪_{x', x'⁻¹}` induced by `F → F'`. -/
+private noncomputable def overlapMap {x : F} {x' : F'} (h : algebraMap F F' x = x') :
+    holomorphyRing ({P : Place k F | x ∈ P.integers} ∩ {P : Place k F | x⁻¹ ∈ P.integers}) →+*
+      holomorphyRing
+        ({P' : Place k F' | x' ∈ P'.integers} ∩ {P' : Place k F' | x'⁻¹ ∈ P'.integers}) :=
+  holomorphyRingMap fun P' hP' ↦
+    ⟨(Place.mem_integers_restrict_iff k F P' x).mpr (h ▸ hP'.1),
+      (Place.mem_integers_restrict_iff k F P' x⁻¹).mpr (by rw [map_inv₀, h]; exact hP'.2)⟩
+
+@[simp]
+private theorem coe_overlapMap_apply {x : F} {x' : F'} (h : algebraMap F F' x = x')
+    (z : holomorphyRing
+      ({P : Place k F | x ∈ P.integers} ∩ {P : Place k F | x⁻¹ ∈ P.integers})) :
+    (overlapMap h z : F') = algebraMap F F' z :=
+  coe_holomorphyRingMap_apply _ z
+
+/-! ### The morphism of models -/
+
+variable (hF : IsFunctionField k F) (hF' : IsFunctionField k F') {x : F} (hx : x ≠ 0)
+  {x' : F'} (hx' : x' ≠ 0) (h : algebraMap F F' x = x')
+
+/-- The chart maps of `F → F'` agree on the overlap: restricting `Spec 𝒪_{x'} → Spec 𝒪_x` and
+`Spec 𝒪_{x'⁻¹} → Spec 𝒪_{x⁻¹}` to `Spec 𝒪_{x', x'⁻¹}` and gluing gives the same morphism. -/
+private theorem specMap_finiteChartMap_ιFinite_eq :
+    Spec.map (CommRingCat.ofHom (finiteChartRestriction (k := k) x').toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (finiteChartMap h)) ≫ ιFinite hF hx =
+      Spec.map (CommRingCat.ofHom (infinityChartRestriction (k := k) x').toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (infinityChartMap h)) ≫ ιInfinity hF hx := by
+  -- Both composites factor through `Spec` of the map of overlap rings.
+  have hfin : Spec.map (CommRingCat.ofHom (finiteChartRestriction (k := k) x').toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (finiteChartMap h)) =
+      Spec.map (CommRingCat.ofHom (overlapMap h)) ≫
+        Spec.map (CommRingCat.ofHom (finiteChartRestriction (k := k) x).toRingHom) := by
+    simp only [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+    congr 2
+    exact RingHom.ext fun _ ↦ Subtype.ext (by simp)
+  have hinf : Spec.map (CommRingCat.ofHom (infinityChartRestriction (k := k) x').toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (infinityChartMap h)) =
+      Spec.map (CommRingCat.ofHom (overlapMap h)) ≫
+        Spec.map (CommRingCat.ofHom (infinityChartRestriction (k := k) x).toRingHom) := by
+    simp only [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+    congr 2
+    exact RingHom.ext fun _ ↦ Subtype.ext (by simp)
+  calc _ = Spec.map (CommRingCat.ofHom (overlapMap h)) ≫
+        Spec.map (CommRingCat.ofHom (finiteChartRestriction (k := k) x).toRingHom) ≫
+          ιFinite hF hx := by rw [reassoc_of% hfin]
+    _ = Spec.map (CommRingCat.ofHom (overlapMap h)) ≫
+        Spec.map (CommRingCat.ofHom (infinityChartRestriction (k := k) x).toRingHom) ≫
+          ιInfinity hF hx := by rw [condition]
+    _ = _ := by rw [reassoc_of% hinf]
+
+/-- **The morphism of two-chart models induced by `F → F'`**: for `x' ∈ F'` the image of
+`x ∈ F`, the morphism `twoChartModel hF' hx' ⟶ twoChartModel hF hx` glued from `Spec` of the
+chart maps `𝒪_x → 𝒪_{x'}` and `𝒪_{x⁻¹} → 𝒪_{x'⁻¹}`. -/
+noncomputable def map : twoChartModel hF' hx' ⟶ twoChartModel hF hx :=
+  (isPushout hF' hx').desc (Spec.map (CommRingCat.ofHom (finiteChartMap h)) ≫ ιFinite hF hx)
+    (Spec.map (CommRingCat.ofHom (infinityChartMap h)) ≫ ιInfinity hF hx)
+    (specMap_finiteChartMap_ιFinite_eq hF hx h)
+
+/-- On the finite chart, `map` is `Spec` of the map `𝒪_x → 𝒪_{x'}`. -/
+@[reassoc (attr := simp)]
+theorem ιFinite_map : ιFinite hF' hx' ≫ map hF hF' hx hx' h =
+    Spec.map (CommRingCat.ofHom (finiteChartMap h)) ≫ ιFinite hF hx :=
+  (isPushout hF' hx').inl_desc _ _ _
+
+/-- On the chart at infinity, `map` is `Spec` of the map `𝒪_{x⁻¹} → 𝒪_{x'⁻¹}`. -/
+@[reassoc (attr := simp)]
+theorem ιInfinity_map : ιInfinity hF' hx' ≫ map hF hF' hx hx' h =
+    Spec.map (CommRingCat.ofHom (infinityChartMap h)) ≫ ιInfinity hF hx :=
+  (isPushout hF' hx').inr_desc _ _ _
+
+/-- `map` is a morphism of schemes over `k`. -/
+instance : (map hF hF' hx hx' h).IsOver (Spec (.of k)) := by
+  rw [Scheme.Hom.isOver_iff]
+  refine (isPushout hF' hx').hom_ext ?_ ?_
+  · rw [ιFinite_map_assoc, ιFinite_over, ιFinite_over, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+    congr 2
+    exact RingHom.ext fun c ↦ Subtype.ext (by simp [IsScalarTower.algebraMap_apply k F F'])
+  · rw [ιInfinity_map_assoc, ιInfinity_over, ιInfinity_over, ← Spec.map_comp,
+      ← CommRingCat.ofHom_comp]
+    congr 2
+    exact RingHom.ext fun c ↦ Subtype.ext (by simp [IsScalarTower.algebraMap_apply k F F'])
+
+/-- `map` is dominant: the finite chart of `twoChartModel hF' hx'` is dense, and on it `map` is
+`Spec` of the injective map `𝒪_x → 𝒪_{x'}` followed by an open immersion with dense image. -/
+instance : IsDominant (map hF hF' hx hx' h) := by
+  have : IsDominant (Spec.map (CommRingCat.ofHom (finiteChartMap (k := k) h))) :=
+    ⟨RingHom.denseRange_comap_of_injective _ (holomorphyRingMap_injective _)⟩
+  have : IsDominant (ιFinite hF hx) :=
+    ⟨(ιFinite hF hx).isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
+  have : IsDominant (ιFinite hF' hx' ≫ map hF hF' hx hx' h) := by
+    rw [ιFinite_map]
+    infer_instance
+  exact IsDominant.of_comp (ιFinite hF' hx') _
+
+/-! ### Functions on the finite charts and the function field -/
+
+/-- **The pullback of rational functions along `map` is `F → F'`**: for `x` transcendental over
+`k`, under the identifications `k(X) ≃ F` and `k(X') ≃ F'` of the function fields of the two
+models, the pullback along `map : X' ⟶ X` is the algebra map `F → F'`. -/
+@[simp]
+theorem functionFieldEquiv_functionFieldMap_map (hxt : Transcendental k x) (z : F) :
+    functionFieldEquiv (h ▸ (transcendental_algebraMap_iff (algebraMap F F').injective).mpr hxt)
+      ((map hF hF' hx hx' h).functionFieldMap ((functionFieldEquiv hxt).symm z)) =
+      algebraMap F F' z := by
+  have hxt' : Transcendental k x' :=
+    h ▸ (transcendental_algebraMap_iff (algebraMap F F').injective).mpr hxt
+  -- Compute the pullback on the finite chart using compatibility of the affine charts.
+  have hsec (a : holomorphyRing {P : Place k F | x ∈ P.integers}) :
+      functionFieldEquiv hxt' ((map hF hF' hx hx' h).functionFieldMap
+        ((functionFieldEquiv hxt).symm a)) = algebraMap F F' a := by
+    have hmap := Scheme.Hom.functionFieldMap_germToFunctionField_of_comp_eq
+      (map hF hF' hx hx' h) (ιFinite hF' hx') (ιFinite hF hx)
+      (CommRingCat.ofHom (finiteChartMap h)) (ιFinite_map hF hF' hx hx' h) a
+    apply_fun functionFieldEquiv hxt' at hmap
+    rw [functionFieldEquiv_germToFunctionField, finiteChartSectionsEquiv_apply,
+      Iso.inv_hom_id_apply, Iso.inv_hom_id_apply, CommRingCat.ofHom_apply,
+      coe_finiteChartMap_apply] at hmap
+    rw [← hmap]
+    congr 2
+    apply (functionFieldEquiv hxt).injective
+    rw [AlgEquiv.apply_symm_apply, functionFieldEquiv_germToFunctionField,
+      finiteChartSectionsEquiv_apply, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
+  -- `F` is the fraction field of `𝒪_x`, and both sides are ring homomorphisms in `z`.
+  have := isFractionRing_holomorphyRing_setOf_mem hF hxt
+  obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective
+    (A := holomorphyRing {P : Place k F | x ∈ P.integers}) z
+  simp only [map_div₀, Subalgebra.algebraMap_apply, hsec]
+
+/-! ### Functoriality -/
+
+/-- The identity of `F` induces the identity of `twoChartModel hF hx`. -/
+@[simp]
+theorem map_id (h : algebraMap F F x = x) : map hF hF hx hx h = 𝟙 _ := by
+  have hfin : CommRingCat.ofHom (finiteChartMap (k := k) h) = 𝟙 _ :=
+    CommRingCat.hom_ext (RingHom.ext fun _ ↦ Subtype.ext (by simp))
+  have hinf : CommRingCat.ofHom (infinityChartMap (k := k) h) = 𝟙 _ :=
+    CommRingCat.hom_ext (RingHom.ext fun _ ↦ Subtype.ext (by simp))
+  refine (isPushout hF hx).hom_ext ?_ ?_
+  · rw [ιFinite_map, hfin, Spec.map_id, Category.id_comp, Category.comp_id]
+  · rw [ιInfinity_map, hinf, Spec.map_id, Category.id_comp, Category.comp_id]
+
+variable {F'' : Type u} [Field F''] [Algebra k F''] [Algebra F' F''] [Algebra F F'']
+  [IsScalarTower k F' F''] [IsScalarTower k F F''] [IsScalarTower F F' F'']
+  [Algebra.IsIntegral F' F''] [Algebra.IsIntegral F F''] (hF'' : IsFunctionField k F'')
+  {x'' : F''} (hx'' : x'' ≠ 0)
+
+/-- A tower `F → F' → F''` induces the composite of the morphisms of two-chart models. -/
+@[reassoc]
+theorem map_comp (h' : algebraMap F' F'' x' = x'') (h'' : algebraMap F F'' x = x'') :
+    map hF' hF'' hx' hx'' h' ≫ map hF hF' hx hx' h = map hF hF'' hx hx'' h'' := by
+  refine (isPushout hF'' hx'').hom_ext ?_ ?_
+  · rw [ιFinite_map_assoc, ιFinite_map, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
+      ιFinite_map]
+    congr 3
+    exact RingHom.ext fun z ↦ Subtype.ext (by simp [IsScalarTower.algebraMap_apply F F' F''])
+  · rw [ιInfinity_map_assoc, ιInfinity_map, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
+      ιInfinity_map]
+    congr 3
+    exact RingHom.ext fun z ↦ Subtype.ext (by simp [IsScalarTower.algebraMap_apply F F' F''])
+
+end twoChartModel
+
+end TauCeti.AlgebraicGeometry

@@ -1,0 +1,140 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
+public import TauCeti.Algebra.Category.ModuleCat.FiniteProjective.Monoidal
+import TauCeti.CategoryTheory.Monoidal.Braided.Adjunction
+import TauCeti.CategoryTheory.Monoidal.NaturalTransformation
+import TauCeti.CategoryTheory.Monoidal.Subcategory
+import TauCeti.AlgebraicGeometry.Modules.Tilde.Monoidal
+
+/-!
+# Tensor compatibility of the affine vector-bundle equivalence
+
+The equivalence between finite projective `R`-modules and finite locally free sheaves on
+`Spec R` is monoidal. Its tensor and unit comparisons are the restrictions of the comparisons
+of `AlgebraicGeometry.tilde.functor`, and the inverse functor of global sections carries the
+compatible monoidal structure. The existing unit and counit are monoidal transformations.
+
+We use `TauCeti.AlgebraicGeometry.tildeMonoidal` and Mathlib's
+`CategoryTheory.Equivalence.inverseMonoidal`, so the tensor operations on both full
+subcategories remain those of modules and sheaves, respectively.
+
+Both directions preserve the symmetric braiding, by `finiteProjectiveEquivFunctorBraided`
+and `finiteProjectiveEquivInverseBraided`.
+
+## References
+
+* R. Hartshorne, *Algebraic Geometry*, Proposition II.5.2 (b).
+-/
+
+public section
+
+open CategoryTheory MonoidalCategory
+open Functor.LaxMonoidal Functor.OplaxMonoidal
+
+namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
+
+open _root_.AlgebraicGeometry
+
+universe u
+
+noncomputable section
+
+variable (R : CommRingCat.{u})
+
+private theorem isFiniteLocallyFree_tilde_of_finiteProjective
+    (M : (finiteProjectiveModules R).FullSubcategory) :
+    Scheme.Modules.isFiniteLocallyFree (Spec R) ((tilde.functor R).obj M.obj) :=
+  (isFiniteLocallyFree_tilde_iff M.obj).mpr (finiteProjectiveModules_iff.mp M.property)
+
+/-- The restriction of the associated-sheaf functor to finite projective modules is braided,
+with the braiding induced by the full-subcategory lift. -/
+instance finiteProjectiveEquivFunctorBraided : (finiteProjectiveEquiv R).functor.Braided :=
+  ObjectProperty.braidedLift (Scheme.Modules.isFiniteLocallyFree (Spec R))
+    ((finiteProjectiveModules R).ι ⋙ tilde.functor R) fun M ↦
+      (isFiniteLocallyFree_tilde_iff M.obj).mpr (finiteProjectiveModules_iff.mp M.property)
+
+/-- The underlying unit comparison is that of the associated-sheaf functor. -/
+@[simp]
+theorem finiteProjectiveEquiv_functor_ε_hom :
+    (ε (finiteProjectiveEquiv R).functor).hom = ε (tilde.functor R) :=
+  ObjectProperty.lift_ι_comp_ε_hom _ _ _ (isFiniteLocallyFree_tilde_of_finiteProjective R)
+
+/-- The underlying tensor comparison is that of the associated-sheaf functor. -/
+@[simp]
+theorem finiteProjectiveEquiv_functor_μ_hom
+    (M N : (finiteProjectiveModules R).FullSubcategory) :
+    (μ (finiteProjectiveEquiv R).functor M N).hom = μ (tilde.functor R) M.obj N.obj :=
+  ObjectProperty.lift_ι_comp_μ_hom _ _ _ (isFiniteLocallyFree_tilde_of_finiteProjective R) M N
+
+/-- The underlying oplax unit comparison is that of the associated-sheaf functor. -/
+@[simp]
+theorem finiteProjectiveEquiv_functor_η_hom :
+    (η (finiteProjectiveEquiv R).functor).hom = η (tilde.functor R) :=
+  ObjectProperty.lift_ι_comp_η_hom _ _ _ (isFiniteLocallyFree_tilde_of_finiteProjective R)
+
+/-- The underlying oplax tensor comparison is that of the associated-sheaf functor. -/
+@[simp]
+theorem finiteProjectiveEquiv_functor_δ_hom
+    (M N : (finiteProjectiveModules R).FullSubcategory) :
+    (δ (finiteProjectiveEquiv R).functor M N).hom = δ (tilde.functor R) M.obj N.obj :=
+  ObjectProperty.lift_ι_comp_δ_hom _ _ _ (isFiniteLocallyFree_tilde_of_finiteProjective R) M N
+
+/-- Global sections on finite locally free sheaves preserves the symmetric braiding. -/
+instance finiteProjectiveEquivInverseBraided : (finiteProjectiveEquiv R).inverse.Braided :=
+  (finiteProjectiveEquiv R).inverseBraided
+
+/-- The affine equivalence, with its canonical unit and counit, is monoidal. -/
+instance finiteProjectiveEquiv_isMonoidal : (finiteProjectiveEquiv R).IsMonoidal := by
+  infer_instance
+
+/-- The underlying unit comparison of global sections on finite locally free sheaves is that of
+`moduleSpecΓFunctor`. -/
+@[simp]
+theorem finiteProjectiveEquiv_inverse_ε_hom :
+    (ε (finiteProjectiveEquiv R).inverse).hom = ε (moduleSpecΓFunctor (R := R)) := by
+  simp only [Adjunction.IsMonoidal.leftAdjoint_ε (adj := (finiteProjectiveEquiv R).toAdjunction),
+    Equivalence.toAdjunction_unit,
+    ObjectProperty.FullSubcategory.comp_hom, finiteProjectiveEquiv_unitIso_hom_app_hom,
+    finiteProjectiveEquiv_inverse_map_hom, finiteProjectiveEquiv_functor_η_hom,
+    Adjunction.IsMonoidal.leftAdjoint_ε (adj := (tilde.adjunction (R := R))),
+    tilde_adjunction_unit]
+  -- The inclusion sends the tensor unit to the ambient tensor unit definitionally.
+  rfl
+
+/-- The underlying tensor comparison of global sections on finite locally free sheaves is that of
+`moduleSpecΓFunctor`. -/
+@[simp]
+theorem finiteProjectiveEquiv_inverse_μ_hom (E F : FiniteLocallyFreeSheaf (Spec R)) :
+    (μ (finiteProjectiveEquiv R).inverse E F).hom =
+      μ (moduleSpecΓFunctor (R := R)) E.obj F.obj := by
+  simp only [Adjunction.IsMonoidal.leftAdjoint_μ (adj := (finiteProjectiveEquiv R).toAdjunction),
+    Equivalence.toAdjunction_unit, Equivalence.toAdjunction_counit,
+    ObjectProperty.FullSubcategory.comp_hom, finiteProjectiveEquiv_unitIso_hom_app_hom,
+    finiteProjectiveEquiv_inverse_map_hom,
+    finiteProjectiveEquiv_functor_δ_hom,
+    Adjunction.IsMonoidal.leftAdjoint_μ (adj := (tilde.adjunction (R := R))),
+    tilde_adjunction_unit, ObjectProperty.tensorHom_def,
+    ObjectProperty.homMk_hom,
+    finiteProjectiveEquiv_counitIso_hom_app_hom]
+  -- Under the inclusion, the tensor and both counit components are the ambient ones.
+  rfl
+
+instance isMonoidal_finiteProjectiveEquivInverseCompιIso_hom :
+    NatTrans.IsMonoidal (finiteProjectiveEquivInverseCompιIso R).hom :=
+  NatTrans.IsMonoidal.of_tensor _ fun E F ↦ by
+    simp only [Functor.LaxMonoidal.comp_μ, ObjectProperty.ι_μ, ObjectProperty.ι_map,
+      ObjectProperty.ι_obj, finiteProjectiveEquiv_inverse_μ_hom,
+      CategoryTheory.Functor.map_id, Category.comp_id]
+    -- The inverse functor takes a finite locally free sheaf to its module of global sections.
+    simp [finiteProjectiveEquivInverseCompιIso_hom_app, finiteProjectiveEquiv]
+
+
+end
+
+end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

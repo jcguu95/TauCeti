@@ -1,0 +1,343 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.CategoryTheory.AlmostSplit.Sequence
+public import TauCeti.RepresentationTheory.Quiver.Kronecker.A2.Sequence
+-- Non-public: the extension of a linear functional from a subspace is used only inside proofs.
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+
+/-!
+# The almost-split sequence of the `A₂` quiver
+
+The `A₂` quiver `• → •` is the generalized Kronecker quiver on a one-element arrow type, and it has
+exactly three indecomposable representations: the two vertex simples `S₁ = (k → 0)` and
+`S₂ = (0 → k)` and the vertex projective `P₁ = (k →^{id} k)`, classified in
+`TauCeti.RepresentationTheory.Quiver.Kronecker.Indecomposable`. They are joined by the short exact
+sequence
+
+`0 ⟶ S₂ ⟶ P₁ ⟶ S₁ ⟶ 0`
+
+of `TauCeti.RepresentationTheory.Quiver.Kronecker.A2.Sequence`. This file proves that it is an
+**almost-split (Auslander--Reiten) sequence**: its inclusion is left almost split and its projection
+is right almost split. By the uniqueness theorem
+`CategoryTheory.ShortComplex.IsAlmostSplit.nonempty_iso` every almost-split sequence ending at `S₁`
+is isomorphic to it, so `S₂` is the Auslander--Reiten translate of `S₁` and the Auslander--Reiten
+quiver of the `A₂` quiver is the three-vertex mesh `S₂ → P₁ → S₁`.
+
+Both lifting properties come out of a single computation at each end, and neither needs a
+finiteness hypothesis. A morphism `M ⟶ S₁` is a pair consisting of a linear functional on the
+vertex space of `M` at the source and the zero map at the target; it splits exactly when that
+functional is nonzero somewhere on the kernel of the arrow
+(`TauCeti.isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`), and when it is
+not, the functional kills that kernel and hence extends along the arrow, which is precisely a
+factorization through `P₁ ↠ S₁`. Dually a morphism `S₂ ⟶ M` is a vector of the vertex space of `M`
+at the target; it splits exactly when that vector misses the image of the arrow
+(`TauCeti.isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt`), and when it does not, a preimage of
+it under the arrow is what a factorization through `S₂ ↪ P₁` needs at the source.
+
+## Main results
+
+* `TauCeti.isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src` and
+  `TauCeti.isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt`: **the two splitting criteria** at the
+  two ends of the sequence.
+* `TauCeti.indecProjRep_map_arrowPath_surjective`: **the arrow acts surjectively on `P₁`**. It acts
+  injectively, as every path does (`TauCeti.indecProjRep_map_injective`).
+* `TauCeti.isLeftAlmostSplit_kroneckerARSequence_f` and
+  `TauCeti.isRightAlmostSplit_kroneckerARSequence_g`: **its two maps are almost split** on the
+  corresponding sides.
+* `TauCeti.isAlmostSplit_kroneckerARSequence`: **the sequence is almost split.**
+
+## Implementation notes
+
+The lifting quantifiers of `TauCeti.IsLeftAlmostSplit` and `TauCeti.IsRightAlmostSplit` range over
+*all* representations of the quiver, with no finite-dimensionality restriction; the implementation
+notes of `TauCeti/CategoryTheory/AlmostSplit/Basic.lean` record that this is a strictly stronger
+condition than the one an Auslander--Reiten theory over a finite-dimensional algebra asks for, and
+that the general existence theorem fails in that form. Nothing is lost by proving the stronger
+statement here: the two criteria above hold for an arbitrary representation, because the extension
+of a linear functional from a subspace and the existence of a functional separating a vector from
+a subspace are available over a field in any dimension.
+
+## References
+
+See Assem--Simson--Skowroński, *Elements of the Representation Theory of Associative Algebras I*,
+Ch. IV, and Schiffler, *Quiver Representations*, Ch. 3.
+-/
+
+public section
+
+namespace TauCeti
+
+open CategoryTheory CategoryTheory.Limits Quiver.Kronecker
+
+universe u
+
+variable {k : Type u} [Field k] {A : Type} [Unique A]
+
+/-! ### A helper -/
+
+omit [Unique A] in
+/-- A zero object of `ModuleCat` has only the zero element. -/
+private theorem eq_zero_of_isZero {M : ModuleCat.{u} k} (h : IsZero M) (x : M) : x = 0 :=
+  (ModuleCat.subsingleton_of_isZero h).elim x 0
+
+/-! ### The arrow acts surjectively on `P₁` -/
+
+/-- **The arrow of the `A₂` quiver acts surjectively on `P₁`.** -/
+theorem indecProjRep_map_arrowPath_surjective (a : A) :
+    Function.Surjective ((indecProjRep k (Quiver.Kronecker A) src).map (arrowPath a)).hom := by
+  intro y
+  refine ⟨(kroneckerProjSrcEquiv k A).symm (kroneckerProjTgtEquiv k A y),
+    (kroneckerProjTgtEquiv k A).injective ?_⟩
+  rw [kroneckerProjTgtEquiv_map, LinearEquiv.apply_symm_apply]
+
+/-! ### When a morphism at either end of the sequence splits -/
+
+variable {Z : QuiverRep k (Quiver.Kronecker A)}
+
+/-- **A morphism into the vertex simple `S₁` of the `A₂` quiver splits exactly when it is nonzero
+somewhere on the kernel of the arrow.** A section of such a morphism is a vector of the source
+vertex space killed by the arrow, on which the morphism does not vanish. -/
+theorem isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src
+    (ψ : Z ⟶ simpleRep k (Quiver.Kronecker A) src) :
+    IsSplitEpi ψ ↔ ∃ x : Z.obj src,
+      Z.map (arrowPath (default : A)) x = 0 ∧ ψ.app src x ≠ 0 := by
+  constructor
+  · rintro ⟨⟨σ, hσ⟩⟩
+    have hz : (simpleRep k (Quiver.Kronecker A) src).map (arrowPath (default : A))
+        (simpleRepGenerator k src) = 0 :=
+      eq_zero_of_isZero (isZero_simpleRep_obj src_ne_tgt.symm) _
+    have hnat : σ.app tgt ((simpleRep k (Quiver.Kronecker A) src).map (arrowPath (default : A))
+          (simpleRepGenerator k src))
+        = Z.map (arrowPath (default : A)) (σ.app src (simpleRepGenerator k src)) :=
+      ConcreteCategory.congr_hom (σ.naturality (arrowPath (default : A))) (simpleRepGenerator k src)
+    have hid : σ.app src ≫ ψ.app src = 𝟙 ((simpleRep k (Quiver.Kronecker A) src).obj src) :=
+      (NatTrans.comp_app σ ψ src).symm.trans
+        ((congrArg (fun e : simpleRep k (Quiver.Kronecker A) src ⟶
+          simpleRep k (Quiver.Kronecker A) src ↦ e.app src) hσ).trans (NatTrans.id_app _ _))
+    refine ⟨σ.app src (simpleRepGenerator k src),
+      hnat.symm.trans ((congrArg _ hz).trans (map_zero _)), fun h ↦ ?_⟩
+    exact simpleRepGenerator_ne_zero k src
+      ((ConcreteCategory.congr_hom hid (simpleRepGenerator k src)).symm.trans h)
+  · rintro ⟨x, hx, hψ⟩
+    have hc0 : simpleRepSelfEquiv k src (ψ.app src x) ≠ 0 := fun h ↦
+      hψ ((simpleRepSelfEquiv k src).injective (h.trans (map_zero _).symm))
+    refine IsSplitEpi.mk' ⟨kroneckerHom
+      (ModuleCat.ofHom (LinearMap.toSpanSingleton k (Z.obj src) x ∘ₗ
+        ((simpleRepSelfEquiv k src (ψ.app src x))⁻¹ • (simpleRepSelfEquiv k src).toLinearMap)))
+      0 ?_, ?_⟩
+    · intro a
+      obtain rfl : a = default := Unique.eq_default a
+      refine comp_zero.trans (ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)).symm
+      -- Element-level form of an equation of `ModuleCat` morphisms, reached by `change` and not
+      -- by `rw`/`simp`: the type of the element and the domain of the composite agree only
+      -- after unfolding the unexposed `simpleRep`, so the pattern of a rewrite is not
+      -- type-correct at `implicit` transparency and nothing matches the subterm (`rw` fails
+      -- with “Did not find an occurrence of the pattern”). Every other `change` below is this
+      -- same step, at the vertex spaces of `simpleRep`, of `indecProjRep`, or of both.
+      change Z.map (arrowPath (default : A))
+        (((simpleRepSelfEquiv k src (ψ.app src x))⁻¹ * simpleRepSelfEquiv k src y) • x) = 0
+      rw [map_smul, hx, smul_zero]
+    · refine kroneckerRep_hom_ext ?_ ((isZero_simpleRep_obj src_ne_tgt.symm).eq_of_src _ _)
+      refine (NatTrans.comp_app _ _ _).trans (Eq.trans ?_ (NatTrans.id_app _ _).symm)
+      rw [kroneckerHom_app_src]
+      refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)
+      -- `change`: element-level form of a `ModuleCat` composite, out of reach of `rw`/`simp`
+      -- (see the note in
+      -- `isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`).
+      change (ψ.app src) (((simpleRepSelfEquiv k src (ψ.app src x))⁻¹
+        * simpleRepSelfEquiv k src y) • x) = y
+      refine (simpleRepSelfEquiv k src).injective ?_
+      rw [map_smul]
+      refine (map_smul (simpleRepSelfEquiv k src) _ _).trans ?_
+      rw [smul_eq_mul]
+      field_simp
+
+omit [Unique A] in
+/-- A split monomorphism out of the vertex simple `S₂` of the Kronecker quiver sends the generator
+outside the sum of the images of the arrows. -/
+private theorem notMem_iSup_range_of_isSplitMono_of_hom_simpleRep_tgt
+    {ψ : simpleRep k (Quiver.Kronecker A) tgt ⟶ Z} (hψ : IsSplitMono ψ) :
+    ψ.app tgt (simpleRepGenerator k tgt)
+      ∉ (⨆ a : A, LinearMap.range (Z.map (arrowPath a)).hom : Submodule k (Z.obj tgt)) := by
+  obtain ⟨⟨r, hr⟩⟩ := hψ
+  have hid : r.app tgt (ψ.app tgt (simpleRepGenerator k tgt)) = simpleRepGenerator k tgt :=
+    ConcreteCategory.congr_hom ((NatTrans.comp_app ψ r tgt).symm.trans
+      ((NatTrans.congr_app hr tgt).trans (NatTrans.id_app _ _))) (simpleRepGenerator k tgt)
+  have hle : (⨆ a : A, LinearMap.range (Z.map (arrowPath a)).hom : Submodule k (Z.obj tgt)) ≤
+      LinearMap.ker (r.app tgt).hom := by
+    refine iSup_le fun a ↦ ?_
+    rintro _ ⟨w, rfl⟩
+    refine LinearMap.mem_ker.mpr ?_
+    refine (ConcreteCategory.congr_hom (r.naturality (arrowPath a)) w).trans ?_
+    rw [← toPath_arrow, simpleRep_map_toPath]
+    exact LinearMap.zero_apply _
+  intro hmem
+  exact simpleRepGenerator_ne_zero k tgt (hid.symm.trans (LinearMap.mem_ker.mp (hle hmem)))
+
+omit [Unique A] in
+/-- A morphism out of the vertex simple `S₂` of the Kronecker quiver whose value on the generator
+lies outside the sum of the images of the arrows is a split monomorphism. -/
+private theorem isSplitMono_of_notMem_iSup_range_of_hom_simpleRep_tgt
+    {ψ : simpleRep k (Quiver.Kronecker A) tgt ⟶ Z}
+    (hv : ψ.app tgt (simpleRepGenerator k tgt)
+      ∉ (⨆ a : A, LinearMap.range (Z.map (arrowPath a)).hom : Submodule k (Z.obj tgt))) :
+    IsSplitMono ψ := by
+  obtain ⟨θ, hθ, hθv⟩ := LinearMap.exists_extend_of_notMem
+    (0 : (⨆ a : A, LinearMap.range (Z.map (arrowPath a)).hom : Submodule k (Z.obj tgt)) →ₗ[k]
+      (simpleRep k (Quiver.Kronecker A) tgt).obj tgt) hv (simpleRepGenerator k tgt)
+  refine IsSplitMono.mk' ⟨kroneckerHom 0 (ModuleCat.ofHom θ) fun a ↦ ?_, ?_⟩
+  · refine Eq.trans ?_ zero_comp.symm
+    refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)
+    exact LinearMap.congr_fun hθ ⟨Z.map (arrowPath a) y, Submodule.mem_iSup_of_mem a ⟨y, rfl⟩⟩
+  · refine kroneckerRep_hom_ext ((isZero_simpleRep_obj src_ne_tgt).eq_of_src _ _) ?_
+    refine (NatTrans.comp_app _ _ _).trans (Eq.trans ?_ (NatTrans.id_app _ _).symm)
+    rw [kroneckerHom_app_tgt]
+    exact simpleRep_obj_hom_ext_generator hθv
+
+/-- **A morphism out of the vertex simple `S₂` of the `A₂` quiver splits exactly when it misses the
+image of the arrow.** A retraction of such a morphism is a linear functional killing that image and
+not the image of the generator. -/
+theorem isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt
+    (ψ : simpleRep k (Quiver.Kronecker A) tgt ⟶ Z) :
+    IsSplitMono ψ ↔ ψ.app tgt (simpleRepGenerator k tgt)
+      ∉ LinearMap.range (Z.map (arrowPath (default : A))).hom := by
+  rw [← iSup_unique (f := fun a : A ↦ LinearMap.range (Z.map (arrowPath a)).hom)]
+  exact ⟨notMem_iSup_range_of_isSplitMono_of_hom_simpleRep_tgt,
+    isSplitMono_of_notMem_iSup_range_of_hom_simpleRep_tgt⟩
+
+/-! ### The sequence is almost split -/
+
+variable (k A) in
+/-- **The projection `P₁ ↠ S₁` of the `A₂` quiver is right almost split**: it is not a split
+epimorphism, and every morphism into `S₁` that is not a split epimorphism factors through it.  By
+`TauCeti.isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src` the latter means
+that the functional it is at the source kills the kernel of the arrow, and a functional killing
+that kernel extends along the arrow to the target vertex space. -/
+theorem isRightAlmostSplit_kroneckerARSequence_g :
+    IsRightAlmostSplit (kroneckerARSequence k A).g := by
+  refine isRightAlmostSplit_iff.mpr ⟨fun hs ↦ ?_, fun W ψ hψ ↦ ?_⟩
+  · obtain ⟨x, hx, hne⟩ :=
+      (isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src _).mp hs
+    exact hne ((congrArg _ (indecProjRep_map_injective src (arrowPath default)
+      (hx.trans (map_zero _).symm))).trans (map_zero _))
+  · have hker0 : ∀ x : W.obj src, W.map (arrowPath (default : A)) x = 0 → ψ.app src x = 0 := by
+      intro x hx
+      by_contra hne
+      exact hψ ((isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src ψ).mpr
+        ⟨x, hx, hne⟩)
+    have hker : LinearMap.ker (W.map (arrowPath (default : A))).hom ≤
+        LinearMap.ker ((simpleRepSelfEquiv k src).toLinearMap ∘ₗ (ψ.app src).hom) := by
+      intro x hx
+      refine LinearMap.mem_ker.mpr ?_
+      have h0 : ψ.app src x = 0 := hker0 x (LinearMap.mem_ker.mp hx)
+      exact (congrArg (⇑(simpleRepSelfEquiv k src)) h0).trans (map_zero _)
+    -- A functional killing the kernel of the arrow lies in its dual annihilator, which is
+    -- the range of the arrow's dual map. Thus it equals θ composed with the arrow for some
+    -- functional θ on the target vertex space.
+    obtain ⟨θ, hθ⟩ : ∃ θ : W.obj tgt →ₗ[k] k, ∀ x,
+        θ ((W.map (arrowPath (default : A))).hom x)
+          = ((simpleRepSelfEquiv k src).toLinearMap ∘ₗ (ψ.app src).hom) x := by
+      obtain ⟨θ, hθ⟩ : _ ∈ LinearMap.range (W.map (arrowPath (default : A))).hom.dualMap := by
+        rw [LinearMap.range_dualMap_eq_dualAnnihilator_ker, Submodule.mem_dualAnnihilator]
+        exact fun x hx ↦ hker hx
+      exact ⟨θ, fun x ↦ by
+        simpa only [LinearMap.dualMap_apply] using LinearMap.congr_fun hθ x⟩
+    refine ⟨kroneckerHom
+      (ModuleCat.ofHom ((kroneckerProjSrcEquiv k A).symm.toLinearMap ∘ₗ
+        ((simpleRepSelfEquiv k src).toLinearMap ∘ₗ (ψ.app src).hom)))
+      (ModuleCat.ofHom ((kroneckerProjTgtEquiv k A).symm.toLinearMap ∘ₗ θ)) ?_, ?_⟩
+    · intro a
+      obtain rfl : a = default := Unique.eq_default a
+      refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+      -- `change`: element-level form of a `ModuleCat` composite, out of reach of `rw`/`simp`
+      -- (see the note in
+      -- `isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`).
+      change (kroneckerProjTgtEquiv k A).symm (θ (W.map (arrowPath (default : A)) x))
+        = (indecProjRep k (Quiver.Kronecker A) src).map (arrowPath (default : A))
+          ((kroneckerProjSrcEquiv k A).symm (simpleRepSelfEquiv k src (ψ.app src x)))
+      refine (kroneckerProjTgtEquiv k A).injective ?_
+      rw [LinearEquiv.apply_symm_apply, hθ, kroneckerProjTgtEquiv_map,
+        LinearEquiv.apply_symm_apply]
+      rfl
+    · refine kroneckerRep_hom_ext ?_ ((isZero_simpleRep_obj src_ne_tgt.symm).eq_of_tgt _ _)
+      refine (NatTrans.comp_app _ _ _).trans ?_
+      rw [kroneckerHom_app_src]
+      refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+      -- `change`: element-level form of a `ModuleCat` composite, out of reach of `rw`/`simp`
+      -- (see the note in
+      -- `isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`).
+      change (kroneckerARSequence k A).g.app src
+          ((kroneckerProjSrcEquiv k A).symm (simpleRepSelfEquiv k src (ψ.app src x)))
+        = ψ.app src x
+      refine (simpleRepSelfEquiv k src).injective ?_
+      rw [simpleRepSelfEquiv_kroneckerARSequence_g_app_src, LinearEquiv.apply_symm_apply]
+
+variable (k A) in
+/-- **The inclusion `S₂ ↪ P₁` of the `A₂` quiver is left almost split**: it is not a split
+monomorphism, and every morphism out of `S₂` that is not a split monomorphism factors through it.
+By `TauCeti.isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt` the latter means that the image of
+the generator lies in the image of the arrow, and a preimage of it is exactly what the factoring
+morphism needs at the source vertex. -/
+theorem isLeftAlmostSplit_kroneckerARSequence_f :
+    IsLeftAlmostSplit (kroneckerARSequence k A).f := by
+  refine isLeftAlmostSplit_iff.mpr ⟨fun hs ↦ ?_, fun W ψ hψ ↦ ?_⟩
+  · exact (isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt _).mp hs
+      (LinearMap.mem_range.mpr (indecProjRep_map_arrowPath_surjective default _))
+  · have hv : ψ.app tgt (simpleRepGenerator k tgt)
+        ∈ LinearMap.range (W.map (arrowPath (default : A))).hom := by
+      by_contra h
+      exact hψ ((isSplitMono_iff_notMem_range_of_hom_simpleRep_tgt ψ).mpr h)
+    obtain ⟨w, hw⟩ := hv
+    refine ⟨kroneckerHom
+      (ModuleCat.ofHom (LinearMap.toSpanSingleton k (W.obj src) w ∘ₗ
+        (kroneckerProjSrcEquiv k A).toLinearMap))
+      (ModuleCat.ofHom (LinearMap.toSpanSingleton k (W.obj tgt)
+        (ψ.app tgt (simpleRepGenerator k tgt)) ∘ₗ (kroneckerProjTgtEquiv k A).toLinearMap))
+      ?_, ?_⟩
+    · intro a
+      obtain rfl : a = default := Unique.eq_default a
+      refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)
+      -- `change`: element-level form of a `ModuleCat` composite, out of reach of `rw`/`simp`
+      -- (see the note in
+      -- `isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`).
+      change kroneckerProjTgtEquiv k A
+            ((indecProjRep k (Quiver.Kronecker A) src).map (arrowPath (default : A)) y)
+            • ψ.app tgt (simpleRepGenerator k tgt)
+          = W.map (arrowPath (default : A)) (kroneckerProjSrcEquiv k A y • w)
+      have hA : kroneckerProjTgtEquiv k A
+          ((indecProjRep k (Quiver.Kronecker A) src).map (arrowPath (default : A)) y)
+          = kroneckerProjSrcEquiv k A y := kroneckerProjTgtEquiv_map default y
+      have hB : W.map (arrowPath (default : A)) (kroneckerProjSrcEquiv k A y • w)
+          = kroneckerProjSrcEquiv k A y • W.map (arrowPath (default : A)) w := map_smul _ _ _
+      exact (congrArg (fun t : k ↦ t • ψ.app tgt (simpleRepGenerator k tgt)) hA).trans
+        (hB.trans (congrArg (fun z ↦ kroneckerProjSrcEquiv k A y • z) hw)).symm
+    · refine kroneckerRep_hom_ext ((isZero_simpleRep_obj src_ne_tgt).eq_of_src _ _) ?_
+      refine (NatTrans.comp_app _ _ _).trans ?_
+      rw [kroneckerARSequence_f, kroneckerSimpleTgtToIndecProjRep_app_tgt, kroneckerHom_app_tgt]
+      refine simpleRep_obj_hom_ext_generator ?_
+      -- `change`: element-level form of a `ModuleCat` composite, out of reach of `rw`/`simp`
+      -- (see the note in
+      -- `isSplitEpi_iff_exists_map_eq_zero_and_app_ne_zero_of_hom_simpleRep_src`).
+      change kroneckerProjTgtEquiv k A ((kroneckerProjTgtEquiv k A).symm
+            (simpleRepSelfEquiv k tgt (simpleRepGenerator k tgt)))
+            • ψ.app tgt (simpleRepGenerator k tgt) = ψ.app tgt (simpleRepGenerator k tgt)
+      rw [simpleRepSelfEquiv_apply_generator, LinearEquiv.apply_symm_apply, one_smul]
+
+variable (k A) in
+/-- **The sequence `0 ⟶ S₂ ⟶ P₁ ⟶ S₁ ⟶ 0` is an almost-split sequence of the `A₂` quiver.** It is
+short exact, its inclusion is left almost split and its projection is right almost split, so it is
+an Auslander--Reiten sequence ending at the vertex simple `S₁`; by
+`CategoryTheory.ShortComplex.IsAlmostSplit.nonempty_iso` it is unique up to isomorphism among the
+almost-split sequences ending at `S₁`, and `S₂` is therefore the Auslander--Reiten translate of
+`S₁`. -/
+theorem isAlmostSplit_kroneckerARSequence : (kroneckerARSequence k A).IsAlmostSplit where
+  shortExact := shortExact_kroneckerARSequence k A
+  isLeftAlmostSplit_f := isLeftAlmostSplit_kroneckerARSequence_f k A
+  isRightAlmostSplit_g := isRightAlmostSplit_kroneckerARSequence_g k A
+
+end TauCeti
