@@ -115,7 +115,6 @@ theorem radialContractCoord_other (m w : ℝ) (hw : w ≤ 1 / 2) :
 theorem radialContractScale_expand_mul (m : ℝ) (hm0 : 1 / 2 < m) (hm1 : m < 3 / 4) :
     radialContractScale (2 * m - 1 / 2) * radialExpandScale m = 1 := by
   have hd1 : 1 - m ≠ 0 := by linarith
-  have hd2 : 1 - (2 * m - 1 / 2) ≠ 0 := by linarith
   have hd3 : 3 - m * 4 ≠ 0 := by linarith
   simp only [radialExpandScale, radialContractScale,
     max_eq_right (by linarith : 0 ≤ m - 1 / 2),
@@ -129,7 +128,6 @@ theorem radialContractScale_expand_mul (m : ℝ) (hm0 : 1 / 2 < m) (hm1 : m < 3 
 theorem radialExpandScale_contract_mul (m : ℝ) (hm0 : 1 / 2 < m) (hm1 : m < 1) :
     radialExpandScale (m / 2 + 1 / 4) * radialContractScale m = 1 := by
   have hd1 : 1 - m ≠ 0 := by linarith
-  have hd2 : 1 - (m / 2 + 1 / 4) ≠ 0 := by linarith
   have hd3 : 6 - m * 4 ≠ 0 := by linarith
   simp only [radialExpandScale, radialContractScale,
     max_eq_right (by linarith : 0 ≤ m - 1 / 2),

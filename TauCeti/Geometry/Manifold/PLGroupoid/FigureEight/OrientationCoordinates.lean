@@ -30,7 +30,8 @@ def nativeCoordinateValues (q : (ℝ × ℝ) × ℝ) : Fin 3 → ℝ := ![q.1.1,
 def nativeCoordinateVector (j : Fin 3) : (ℝ × ℝ) × ℝ :=
   ![((1, 0), 0), ((0, 1), 0), ((0, 0), 1)] j
 
-/-- Original four barycentric weights as a genuine continuous affine map of three independent coordinates. -/
+/-- Original four barycentric weights as a genuine continuous affine map of three independent
+coordinates. -/
 def originalWeightsAffine : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ) :=
   let p0 := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.fst ℝ (ℝ × ℝ) ℝ)
   let p1 := (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.fst ℝ (ℝ × ℝ) ℝ)
@@ -52,11 +53,14 @@ theorem originalWeightsAffine_total (q : (ℝ × ℝ) × ℝ) : ∑ k, originalW
 
 /-- The actual original sector chart on three independent barycentric coordinates. -/
 def originalSectorAffine (c : Fin 2) (n : Fin 6) : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ) :=
-  planeModelAffineMap.comp ((nativeSectorCoordinatesCLM c n).toContinuousAffineMap.comp originalWeightsAffine)
+  planeModelAffineMap.comp ((nativeSectorCoordinatesCLM c n).toContinuousAffineMap.comp
+    originalWeightsAffine)
 
-/-- The actual original signed inherited-face branch on three independent barycentric coordinates. -/
+/-- The actual original signed inherited-face branch on three independent barycentric coordinates.
+-/
 def originalFaceAffine (f : Fin 4) (b : Bool) : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ) :=
-  planeModelAffineMap.comp ((nativeFaceCoordinatesCLM f b).toContinuousAffineMap.comp originalWeightsAffine)
+  planeModelAffineMap.comp ((nativeFaceCoordinatesCLM f b).toContinuousAffineMap.comp
+    originalWeightsAffine)
 
 /-- The actual original boundary period branch on three independent barycentric coordinates. -/
 def originalBoundaryAffine (b : Bool) (i : Fin 4) (n m : ℤ) : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ) :=
@@ -66,7 +70,8 @@ def originalBoundaryAffine (b : Bool) (i : Fin 4) (n m : ℤ) : ((ℝ × ℝ) ×
 def nativeAffineMatrix (A : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j => nativeCoordinateValues (A.contLinear (nativeCoordinateVector j)) i
 
-/-- The actual matrix coefficient is the affine difference on the original standard coordinate vector. -/
+/-- The actual matrix coefficient is the affine difference on the original standard coordinate
+vector. -/
 theorem nativeAffineMatrix_apply (A : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)) (i j : Fin 3) :
     nativeAffineMatrix A i j = nativeCoordinateValues (A (nativeCoordinateVector j) - A 0) i := by
   have he := A.contLinear_apply_vsub (nativeCoordinateVector j) 0

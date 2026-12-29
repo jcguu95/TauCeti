@@ -31,7 +31,8 @@ def edgeTubePiecesOriginal (c : Fin 2) (δ l r : ℝ) (x : EdgeTubePieces δ l r
 /-- Native tube inclusion is continuous in the same original two-simplex topology. -/
 theorem continuous_edgeTubePiecesOriginal (c : Fin 2) (δ l r : ℝ) :
     Continuous (edgeTubePiecesOriginal c δ l r) :=
-  continuous_sigma fun n => (continuous_faceStatePoint (edgeCycleState c n)).comp continuous_subtypeVal
+  continuous_sigma fun n => (continuous_faceStatePoint (edgeCycleState c n)).comp
+    continuous_subtypeVal
 
 /-- The image of a fixed native tube subset is its actual open tetrahedron slice. -/
 theorem edgeTube_slice_image (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
@@ -53,7 +54,8 @@ theorem isOpenMap_edgeTubeSlice (c : Fin 2) (n : Fin 6) (δ l r : ℝ) :
   intro K hK
   rw [edgeTube_slice_image]
   have hs : IsOpenMap (fun z : edgeBaseTube δ l r => edgeCycleStateSimplexHomeomorph c n z.val) :=
-    (edgeCycleStateSimplexHomeomorph c n).isOpenMap.comp (isOpen_edgeBaseTube δ l r).isOpenMap_subtypeVal
+    (edgeCycleStateSimplexHomeomorph c n).isOpenMap.comp (isOpen_edgeBaseTube δ l
+      r).isOpenMap_subtypeVal
   exact isOpen_discrete _ |>.prod (hs _ hK)
 
 /-- The actual disjoint-union tube inclusion is an open map into the original carrier. -/

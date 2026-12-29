@@ -19,7 +19,8 @@ open tube, retaining its native plane chart and its actual topology.
 
 namespace TauCeti.FigureEight
 
-/-- The original native inclusion is a homeomorphism between the genuine core and original tube sources. -/
+/-- The original native inclusion is a homeomorphism between the genuine core and original tube
+sources. -/
 def coreEdgeTubeHomeomorph (c : Fin 2) (δ l r : ℝ)
     (hl : -(1 / 2) < l) (hr : r < 1 / 2) :
     CoreEdgeTube c δ l r ≃ₜ OriginalEdgeTube c δ l r where
@@ -31,13 +32,15 @@ def coreEdgeTubeHomeomorph (c : Fin 2) (δ l r : ℝ)
       apply isClosedEmbedding_coreOriginalInclusion.toIsEmbedding.continuous_iff.mpr
       have he (q : OriginalEdgeTube c δ l r) : coreOriginalInclusion (e.symm q).val = q.val :=
         congrArg Subtype.val (e.apply_symm_apply q)
-      convert (continuous_subtypeVal : Continuous (fun q : OriginalEdgeTube c δ l r => q.val)) using 1
+      convert (continuous_subtypeVal : Continuous (fun q : OriginalEdgeTube c δ l r => q.val)) using
+        1
       funext q
       exact he q
     change Continuous (fun q => (⟨(e.symm q).val, (e.symm q).property⟩ : CoreEdgeTube c δ l r))
     exact hc.subtype_mk _
 
-/-- A native plane chart on the actual open compact-core tube, using the unchanged original coordinates. -/
+/-- A native plane chart on the actual open compact-core tube, using the unchanged original
+coordinates. -/
 def coreEdgePlaneHomeomorph (c : Fin 2) (δ l r : ℝ)
     (hl : -(1 / 2) < l) (hr : r < 1 / 2) :
     CoreEdgeTube c δ l r ≃ₜ edgeTubePlaneRegion δ l r :=

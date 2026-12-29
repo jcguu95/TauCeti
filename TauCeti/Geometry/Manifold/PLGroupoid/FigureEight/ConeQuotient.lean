@@ -28,7 +28,8 @@ abbrev ConeQuotient := Quotient (Relation.EqvGen.setoid ConeFaceIdentification)
     conePiecesHomeomorph.symm (t, (b, ⟨i, x⟩)) =
       (b, ⟨i, vertexConeHomeomorph i (t, boundaryTriangleInverse i x)⟩) := rfl
 
-/-- Every prescribed cutoff-side gluing at an original radial level is an actual cone-side gluing. -/
+/-- Every prescribed cutoff-side gluing at an original radial level is an actual cone-side gluing.
+-/
 theorem collarFaceIdentification_native_inverse {x y : CollarPieces}
     (h : CollarFaceIdentification x y) :
     ConeFaceIdentification (conePiecesHomeomorph.symm x) (conePiecesHomeomorph.symm y) := by
@@ -90,11 +91,13 @@ theorem conePiecesHomeomorph_eqvGen_iff (x y : ConePieces) :
       | trans _ _ _ _ _ ihab ihbc => exact Relation.EqvGen.trans _ _ _ ihab ihbc
     simpa only [Homeomorph.symm_apply_apply] using hl _ _ h
 
-/-- The actual original vertex-cone quotient has the native radial boundary-side quotient topology. -/
+/-- The actual original vertex-cone quotient has the native radial boundary-side quotient topology.
+-/
 def coneQuotientCoordinatesHomeomorph : ConeQuotient ≃ₜ CollarQuotient :=
   Homeomorph.Quotient.congr conePiecesHomeomorph conePiecesHomeomorph_eqvGen_iff
 
-/-- The actual original vertex-cone face quotient is the radial interval times its native boundary link. -/
+/-- The actual original vertex-cone face quotient is the radial interval times its native boundary
+link. -/
 def coneQuotientHomeomorph : ConeQuotient ≃ₜ VertexLevel × BoundaryLink :=
   coneQuotientCoordinatesHomeomorph.trans collarQuotientHomeomorph
 

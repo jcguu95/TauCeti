@@ -54,7 +54,8 @@ theorem originalQuotient_mk_mem_edgeTube_iff (c : Fin 2) (δ l r : ℝ)
   · rintro ⟨y, rfl⟩
     exact ⟨y, rfl⟩
 
-/-- The original quotient preimage of its actual tube image is exactly the native open tube range. -/
+/-- The original quotient preimage of its actual tube image is exactly the native open tube range.
+-/
 theorem range_edgeTubePiecesOriginal (c : Fin 2) (δ l r : ℝ) :
     Set.range (edgeTubePiecesOriginal c δ l r) =
       (@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) ⁻¹'

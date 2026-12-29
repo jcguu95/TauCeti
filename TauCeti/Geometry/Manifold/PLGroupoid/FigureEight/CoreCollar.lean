@@ -33,38 +33,56 @@ def coreCollarCutoffHomeomorph : CoreCollarLocus ≃ₜ
     {q : OriginalCompactCutoff (3 / 4) // 1 / 2 < originalMaxWeight q.val.val} :=
   coreOriginalCutoffHomeomorph.subtype (fun _ => Iff.rfl)
 
-/-- The same original compact cutoff and original open end define the actual core collar subspace. -/
+/-- The same original compact cutoff and original open end define the actual core collar subspace.
+-/
 def cutoffConeHomeomorph :
     {q : OriginalCompactCutoff (3 / 4) // 1 / 2 < originalMaxWeight q.val.val} ≃ₜ
       {q : OriginalDeletedConeEnd // originalMaxWeight q.val.val ≤ 3 / 4} where
-  toFun q := ⟨⟨q.val.val, (originalDeleted_mem_coneEnd_iff q.val.val).mpr q.property⟩, q.val.property⟩
-  invFun q := ⟨⟨q.val.val, q.property⟩, (originalDeleted_mem_coneEnd_iff q.val.val).mp q.val.property⟩
+  toFun q := ⟨⟨q.val.val, (originalDeleted_mem_coneEnd_iff q.val.val).mpr q.property⟩,
+    q.val.property⟩
+  invFun q := ⟨⟨q.val.val, q.property⟩, (originalDeleted_mem_coneEnd_iff q.val.val).mp
+    q.val.property⟩
   left_inv q := by apply Subtype.ext; apply Subtype.ext; rfl
   right_inv q := by apply Subtype.ext; apply Subtype.ext; rfl
   continuous_toFun := ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
-  continuous_invFun := ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+  continuous_invFun := ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk
+    _
 
-/-- The actual core collar has the original native cone radial coordinates below the common cutoff. -/
+/-- The actual core collar has the original native cone radial coordinates below the common cutoff.
+-/
 def coreCollarCoordinatesHomeomorph : CoreCollarLocus ≃ₜ
     {p : VertexLevel × BoundaryLink // p.1.val ≤ 3 / 4} :=
   coreCollarCutoffHomeomorph.trans (cutoffConeHomeomorph.trans
     (originalDeletedConeEndHomeomorph.subtype (fun q => by
       rw [originalDeletedConeEndHomeomorph_level])))
 
-/-- The actual core radial interval is half-open at its interior threshold and closed at the cutoff. -/
+/-- The actual core radial interval is half-open at its interior threshold and closed at the cutoff.
+-/
 def coreRadialProductHomeomorph :
-    {p : VertexLevel × BoundaryLink // p.1.val ≤ 3 / 4} ≃ₜ Ioc (1 / 2 : ℝ) (3 / 4) × BoundaryLink where
+    {p : VertexLevel × BoundaryLink // p.1.val ≤ 3 / 4} ≃ₜ Ioc (1 / 2 : ℝ) (3 / 4) × BoundaryLink
+      where
   toFun p := (⟨p.val.1.val, ⟨p.val.1.property.1, p.property⟩⟩, p.val.2)
-  invFun p := ⟨(⟨p.1.val, ⟨p.1.property.1, p.1.property.2.trans_lt (by norm_num)⟩⟩, p.2), p.1.property.2⟩
-  left_inv p := by apply Subtype.ext; apply Prod.ext; apply Subtype.ext; rfl; rfl
-  right_inv p := by apply Prod.ext; apply Subtype.ext; rfl; rfl
+  invFun p := ⟨(⟨p.1.val, ⟨p.1.property.1, p.1.property.2.trans_lt (by norm_num)⟩⟩, p.2),
+    p.1.property.2⟩
+  left_inv p := by
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Subtype.ext
+      rfl
+    · rfl
+  right_inv p := by
+    apply Prod.ext
+    · apply Subtype.ext
+      rfl
+    · rfl
   continuous_toFun :=
     ((continuous_subtypeVal.comp (continuous_fst.comp continuous_subtypeVal)).subtype_mk _).prodMk
       (continuous_snd.comp continuous_subtypeVal)
   continuous_invFun :=
     (((continuous_subtypeVal.comp continuous_fst).subtype_mk _).prodMk continuous_snd).subtype_mk _
 
-/-- The actual native compact-core collar is the original half-open radial interval times its native boundary link. -/
+/-- The actual native compact-core collar is the original half-open radial interval times its native
+boundary link. -/
 def coreCollarHomeomorph : CoreCollarLocus ≃ₜ Ioc (1 / 2 : ℝ) (3 / 4) × BoundaryLink :=
   coreCollarCoordinatesHomeomorph.trans coreRadialProductHomeomorph
 

@@ -45,7 +45,8 @@ theorem originalEqvGen_faceStates_iff (x y : OriginalPieces) :
     have h := faceStateEqvGen_original R x.2 hR hs
     rwa [hid, ha] at h
 
-/-- The actual original equivalence relation is a finite union of native closed coordinate conditions. -/
+/-- The actual original equivalence relation is a finite union of native closed coordinate
+conditions. -/
 theorem originalEqvGen_relation_eq_iUnion :
     {p : OriginalPieces × OriginalPieces | Relation.EqvGen OriginalFaceIdentification p.1 p.2} =
       ⋃ (R : Finset (Fin 4)) (b : Bool) (a : FaceState),
@@ -62,7 +63,8 @@ theorem originalEqvGen_relation_eq_iUnion :
     subst b
     exact (originalEqvGen_faceStates_iff p.1 p.2).mpr ⟨R, a, hR, hs, ha⟩
 
-/-- Each fixed admissible native coordinate-state cell is closed in the actual original product carrier. -/
+/-- Each fixed admissible native coordinate-state cell is closed in the actual original product
+carrier. -/
 theorem isClosed_originalFaceStateCell (R : Finset (Fin 4)) (b : Bool) (a : FaceState) :
     IsClosed {p : OriginalPieces × OriginalPieces | p.1.1 = b ∧ (∀ i ∈ R, p.1.2.weights i = 0) ∧
       Relation.EqvGen (FaceStateIdentification R) (b, Equiv.refl (Fin 4)) a ∧
@@ -76,14 +78,17 @@ theorem isClosed_originalFaceStateCell (R : Finset (Fin 4)) (b : Bool) (a : Face
         isClosed_eq ((Convexity.StdSimplex.continuous_weights_apply ℝ i).comp
           (continuous_snd.comp continuous_fst)) continuous_const
     have hp : IsClosed {p : OriginalPieces × OriginalPieces | faceStatePoint a p.1.2 = p.2} :=
-      isClosed_eq ((continuous_faceStatePoint a).comp (continuous_snd.comp continuous_fst)) continuous_snd
+      isClosed_eq ((continuous_faceStatePoint a).comp (continuous_snd.comp continuous_fst))
+        continuous_snd
     simpa only [hs, true_and, ← Set.ofPred_and] using hb.inter (hz.inter hp)
   · simpa only [hs, false_and, and_false, Set.ofPred_false] using (isClosed_empty :
       IsClosed (∅ : Set (OriginalPieces × OriginalPieces)))
 
-/-- The actual original prescribed-face equivalence relation is closed in its native compact product carrier. -/
+/-- The actual original prescribed-face equivalence relation is closed in its native compact product
+carrier. -/
 theorem isClosed_originalEqvGen :
-    IsClosed {p : OriginalPieces × OriginalPieces | Relation.EqvGen OriginalFaceIdentification p.1 p.2} := by
+    IsClosed {p : OriginalPieces × OriginalPieces | Relation.EqvGen OriginalFaceIdentification p.1
+      p.2} := by
   rw [originalEqvGen_relation_eq_iUnion]
   exact isClosed_iUnion_of_finite fun R => isClosed_iUnion_of_finite fun b =>
     isClosed_iUnion_of_finite fun a => isClosed_originalFaceStateCell R b a

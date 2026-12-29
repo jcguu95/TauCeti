@@ -28,7 +28,8 @@ def CoreBoundaryChartSource (a b : ℝ) : Set CoreCollarLocus :=
 
 /-- The actual selected native collar source is open in the collar. -/
 theorem isOpen_coreBoundaryChartSource (a b : ℝ) : IsOpen (CoreBoundaryChartSource a b) :=
-  (isOpen_boundaryLinkChartSource a b).preimage (continuous_snd.comp coreCollarHomeomorph.continuous)
+  (isOpen_boundaryLinkChartSource a b).preimage (continuous_snd.comp
+    coreCollarHomeomorph.continuous)
 
 /-- The actual native boundary tube is the selected collar's image in the same compact quotient. -/
 def CoreBoundaryTube (a b : ℝ) : Set CompactCore :=

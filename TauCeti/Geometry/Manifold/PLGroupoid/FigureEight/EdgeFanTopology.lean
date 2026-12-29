@@ -36,16 +36,19 @@ theorem continuous_edgeFanPieceMap : Continuous edgeFanPieceMap := by
   apply continuous_pi
   intro k
   have hr : Continuous (fun x : EdgeFanPieces => edgeFanRay x.1 k) :=
-    (continuous_of_discreteTopology : Continuous (fun n : Fin 6 => edgeFanRay n k)).comp continuous_fst
+    (continuous_of_discreteTopology : Continuous (fun n : Fin 6 => edgeFanRay n k)).comp
+      continuous_fst
   have hs : Continuous (fun x : EdgeFanPieces => edgeFanRay (x.1 + 1) k) :=
-    (continuous_of_discreteTopology : Continuous (fun n : Fin 6 => edgeFanRay (n + 1) k)).comp continuous_fst
+    (continuous_of_discreteTopology : Continuous (fun n : Fin 6 => edgeFanRay (n + 1) k)).comp
+      continuous_fst
   exact (((continuous_apply 0).comp (continuous_subtypeVal.comp continuous_snd)).mul hr).add
     (((continuous_apply 1).comp (continuous_subtypeVal.comp continuous_snd)).mul hs)
 
 /-- The image of any native fan subset is the finite union of its six actual sector images. -/
 theorem edgeFanPieceMap_image (K : Set EdgeFanPieces) :
     edgeFanPieceMap '' K = ⋃ n : Fin 6,
-      (fun x : EdgeOrthant => edgeFanLinearMap n x.val) '' ((fun x : EdgeOrthant => (n, x)) ⁻¹' K) := by
+      (fun x : EdgeOrthant => edgeFanLinearMap n x.val) '' ((fun x : EdgeOrthant => (n, x)) ⁻¹' K)
+        := by
   ext y
   constructor
   · rintro ⟨⟨n, x⟩, hx, rfl⟩

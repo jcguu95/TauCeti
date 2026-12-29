@@ -32,7 +32,8 @@ theorem openCore_mem_truncated (x : openCoreTetrahedron) : x.val ∈ truncatedTe
 def coreOpenPiecesInclusion (x : CoreOpenPieces) : Pieces :=
   (x.1, ⟨x.2.val, openCore_mem_truncated x.2⟩)
 
-/-- The original face equivalence restricted to truncated points is exactly their core face gluing. -/
+/-- The original face equivalence restricted to truncated points is exactly their core face gluing.
+-/
 theorem originalFaceIdentification_truncated {x y : OriginalPieces}
     (h : OriginalFaceIdentification x y) (hx : x.2 ∈ truncatedTetrahedron)
     (hy : y.2 ∈ truncatedTetrahedron) :
@@ -98,7 +99,7 @@ theorem originalEqvGen_restrict_coreOpen {x y : OriginalPieces}
     intro hx hy
     exact Relation.EqvGen.rel _ _ h
   | refl _ =>
-    intro hx hy
+    intro hx _
     exact Relation.EqvGen.refl _
   | symm _ _ _ ih =>
     intro hx hy
@@ -115,7 +116,8 @@ theorem coreOpenPiecesInclusion_sound {x y : CoreOpenPieces}
   induction h with
   | rel x y h =>
     exact Relation.EqvGen.rel _ _
-      (originalFaceIdentification_truncated h (openCore_mem_truncated x.2) (openCore_mem_truncated y.2))
+      (originalFaceIdentification_truncated h (openCore_mem_truncated x.2) (openCore_mem_truncated
+        y.2))
   | refl => exact Relation.EqvGen.refl _
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
@@ -136,7 +138,8 @@ theorem coreOpenQuotientInclusion_injective : Function.Injective coreOpenQuotien
       exact Quotient.sound (originalEqvGen_restrict_coreOpen
         (eqvGen_faceIdentification_original (Quotient.exact h)) x.2.property y.2.property)
 
-/-- A compact representative avoids the actual truncation locus exactly when its cutoff is strict. -/
+/-- A compact representative avoids the actual truncation locus exactly when its cutoff is strict.
+-/
 theorem quotient_mk_not_mem_TruncationLocus_iff (x : Pieces) :
     Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∉ TruncationLocus ↔
       x.2.val ∈ openCoreTetrahedron := by
@@ -217,13 +220,19 @@ def coreOpenPreimageHomeomorph :
     ((quotient_mk_not_mem_TruncationLocus_iff x.val).mp x.property)
   invFun x := ⟨coreOpenPiecesInclusion x,
     (quotient_mk_not_mem_TruncationLocus_iff _).mpr x.2.property⟩
-  left_inv x := by apply Subtype.ext; apply Prod.ext; rfl; apply Subtype.ext; rfl
+  left_inv x := by
+    apply Subtype.ext
+    apply Prod.ext
+    · rfl
+    · apply Subtype.ext
+      rfl
   right_inv x := by cases x; rfl
   continuous_toFun := (continuous_fst.comp continuous_subtypeVal).prodMk
     ((continuous_subtypeVal.comp (continuous_snd.comp continuous_subtypeVal)).subtype_mk _)
   continuous_invFun := continuous_coreOpenPiecesInclusion.subtype_mk _
 
-/-- The strict native face quotient is homeomorphic to the same compact core minus its cutoff locus. -/
+/-- The strict native face quotient is homeomorphic to the same compact core minus its cutoff locus.
+-/
 def coreOpenQuotientHomeomorph : CoreOpenQuotient ≃ₜ CoreWithoutTruncation where
   toEquiv := Equiv.ofBijective coreOpenQuotientMap coreOpenQuotientMap_bijective
   continuous_toFun := continuous_coreOpenQuotientMap
@@ -234,7 +243,8 @@ def coreOpenQuotientHomeomorph : CoreOpenQuotient ≃ₜ CoreWithoutTruncation w
     have hr := hq.restrictPreimage_isOpen isOpen_coreWithoutTruncation
     apply hr.continuous_iff.mpr
     have hc : Continuous (fun x => Quotient.mk (Relation.EqvGen.setoid CoreOpenFaceIdentification)
-        (coreOpenPreimageHomeomorph x)) := continuous_quot_mk.comp coreOpenPreimageHomeomorph.continuous
+        (coreOpenPreimageHomeomorph x)) := continuous_quot_mk.comp
+          coreOpenPreimageHomeomorph.continuous
     convert hc using 1
     funext x
     apply e.injective

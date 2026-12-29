@@ -29,21 +29,26 @@ theorem torusLocalChart_lift (a b : ℝ) (q : BoundaryTorus) (hq : q ∈ (torusL
 /-- The genuine native link chart coordinates project to the original eight-triangle torus map. -/
 theorem boundaryLinkLocalHomeomorph_lift (a b : ℝ) (q : BoundaryLinkChartSource a b) :
     ((((boundaryLinkLocalHomeomorph a b q).val.1 : ℝ) : AddCircle (1 : ℝ)),
-      (((boundaryLinkLocalHomeomorph a b q).val.2 : ℝ) : AddCircle (4 : ℝ))) = boundaryLinkTorusHomeomorph q.val := by
+      (((boundaryLinkLocalHomeomorph a b q).val.2 : ℝ) : AddCircle (4 : ℝ))) =
+        boundaryLinkTorusHomeomorph q.val := by
   apply Prod.ext
   · exact (torusLocalChart_lift a b (boundaryLinkTorusHomeomorph q.val) q.property).1
   · exact (torusLocalChart_lift a b (boundaryLinkTorusHomeomorph q.val) q.property).2
 
-/-- Every actual local lift differs from the original developed coordinates by the exact native periods. -/
+/-- Every actual local lift differs from the original developed coordinates by the exact native
+periods. -/
 theorem torusLocalChart_period_shift (a b : ℝ) (x : ℝ × ℝ)
     (hx : ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ))) ∈ (torusLocalChart a b).source) :
     ∃ n m : ℤ,
       (torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).1 = x.1 + n ∧
-      (torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).2 = x.2 + 4 * m := by
+      (torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).2 = x.2 + 4 * m
+        := by
   obtain ⟨h0, h1⟩ := torusLocalChart_lift a b _ hx
-  have hn : (((torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).1 - x.1 : ℝ) :
+  have hn : (((torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).1 - x.1 :
+    ℝ) :
       AddCircle (1 : ℝ)) = 0 := by rw [AddCircle.coe_sub, h0]; simp
-  have hm : (((torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).2 - x.2 : ℝ) :
+  have hm : (((torusLocalChart a b ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))).2 - x.2 :
+    ℝ) :
       AddCircle (4 : ℝ)) = 0 := by rw [AddCircle.coe_sub, h1]; simp
   obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hn
   obtain ⟨m, hm⟩ := (AddCircle.coe_eq_zero_iff (4 : ℝ)).mp hm

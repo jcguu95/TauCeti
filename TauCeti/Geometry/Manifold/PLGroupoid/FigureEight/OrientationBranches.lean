@@ -45,9 +45,11 @@ theorem nativeOrientationForward_det_neg (i : NativeOrientationBranch) :
   cases i with
   | sector _ _ => rw [nativeOrientationForward, nativeAffineDet_originalSectorAffine]; norm_num
   | face _ _ => rw [nativeOrientationForward, nativeAffineDet_nativeOrientedFaceAffine]; norm_num
-  | boundary _ _ _ _ => rw [nativeOrientationForward, nativeAffineDet_originalBoundaryAffine]; norm_num
+  | boundary _ _ _ _ => rw [nativeOrientationForward, nativeAffineDet_originalBoundaryAffine];
+    norm_num
 
-/-- The actual original forward and inverse branches compose to the identity on the whole native real model. -/
+/-- The actual original forward and inverse branches compose to the identity on the whole native
+real model. -/
 theorem nativeOrientationForward_comp_inverse (i : NativeOrientationBranch) :
     (nativeOrientationForward i).comp (nativeOrientationInverse i) =
       ContinuousAffineMap.id ℝ ((ℝ × ℝ) × ℝ) := by
@@ -56,7 +58,8 @@ theorem nativeOrientationForward_comp_inverse (i : NativeOrientationBranch) :
   | face f b => exact nativeOrientedFaceAffine_comp_inverse f b
   | boundary b i n m => exact originalBoundaryAffine_comp_inverse b i n m
 
-/-- Every actual affine transition between the original adjusted chart branches has positive determinant. -/
+/-- Every actual affine transition between the original adjusted chart branches has positive
+determinant. -/
 theorem nativeOrientationTransition_det_pos (i j : NativeOrientationBranch) :
     0 < nativeAffineDet ((nativeOrientationForward j).comp (nativeOrientationInverse i)) := by
   exact nativeAffineDet_transition_pos _ _ _ (nativeOrientationForward_det_neg i)

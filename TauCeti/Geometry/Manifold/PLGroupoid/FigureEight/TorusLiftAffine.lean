@@ -27,7 +27,8 @@ namespace TauCeti.FigureEight
 def nativeTorusProjection (x : ℝ × ℝ) : BoundaryTorus :=
   ((x.1 : AddCircle (1 : ℝ)), (x.2 : AddCircle (4 : ℝ)))
 
-/-- The actual inverse quotient chart sends a developed plane point to its original torus projection. -/
+/-- The actual inverse quotient chart sends a developed plane point to its original torus
+projection. -/
 theorem torusLocalChart_symm_apply (a b : ℝ) (x : ℝ × ℝ) :
     (torusLocalChart a b).symm x = nativeTorusProjection x := rfl
 
@@ -57,7 +58,8 @@ theorem nativeTorusProjection_period (n m : ℤ) (x : ℝ × ℝ) :
     rw [hm, add_zero]
     rfl
 
-/-- On the actual translated rectangle the original torus lift is precisely one affine period shift. -/
+/-- On the actual translated rectangle the original torus lift is precisely one affine period shift.
+-/
 theorem torusLocalChart_eq_period (a b : ℝ) (n m : ℤ) (x : ℝ × ℝ)
     (hx : torusPeriodAffine n m x ∈ (torusLocalChart a b).target) :
     torusLocalChart a b (nativeTorusProjection x) = torusPeriodAffine n m x := by
@@ -65,7 +67,8 @@ theorem torusLocalChart_eq_period (a b : ℝ) (n m : ℤ) (x : ℝ × ℝ)
   rw [torusLocalChart_symm_apply, nativeTorusProjection_period] at he
   exact he
 
-/-- Each actual developed point in a native rectangle has a neighborhood with one fixed original affine lift. -/
+/-- Each actual developed point in a native rectangle has a neighborhood with one fixed original
+affine lift. -/
 theorem torusLocalChart_local_affine (a b : ℝ) (x : ℝ × ℝ)
     (hx : nativeTorusProjection x ∈ (torusLocalChart a b).source) :
     ∃ n m : ℤ, ∃ U : Set (ℝ × ℝ), IsOpen U ∧ x ∈ U ∧
@@ -74,7 +77,8 @@ theorem torusLocalChart_local_affine (a b : ℝ) (x : ℝ × ℝ)
   have he : torusLocalChart a b (nativeTorusProjection x) = torusPeriodAffine n m x :=
     Prod.ext hn hm
   let U := torusPeriodAffine n m ⁻¹' (torusLocalChart a b).target
-  refine ⟨n, m, U, (torusLocalChart a b).open_target.preimage (torusPeriodAffine n m).continuous, ?_, ?_⟩
+  refine ⟨n, m, U, (torusLocalChart a b).open_target.preimage (torusPeriodAffine n m).continuous,
+    ?_, ?_⟩
   · change torusPeriodAffine n m x ∈ (torusLocalChart a b).target
     rw [← he]
     exact (torusLocalChart a b).map_source hx

@@ -23,7 +23,8 @@ open Topology Set
 
 namespace TauCeti.FigureEight
 
-/-- Suitable native tube bounds place the entire original ordered simplex tube in the strict core. -/
+/-- Suitable native tube bounds place the entire original ordered simplex tube in the strict core.
+-/
 theorem edgeBaseTube_mem_openCore (δ l r : ℝ)
     (hl : -(1 / 2) < l) (hr : r < 1 / 2) (z : edgeBaseTube δ l r) :
     z.val ∈ openCoreTetrahedron := by
@@ -85,7 +86,8 @@ theorem coreEdgeTubeMap_bijective (c : Fin 2) (δ l r : ℝ)
       rw [range_coreOriginalInclusion]
       exact (originalEdgeTube_radius_lt c δ l r hl hr q).le
     obtain ⟨x, hx⟩ := hq
-    exact ⟨⟨x, by change coreOriginalInclusion x ∈ OriginalEdgeTube c δ l r; rw [hx]; exact q.property⟩,
+    exact ⟨⟨x, by change coreOriginalInclusion x ∈ OriginalEdgeTube c δ l r; rw [hx]; exact
+      q.property⟩,
       Subtype.ext hx⟩
 
 /-- The actual native core-to-original tube comparison is continuous. -/

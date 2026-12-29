@@ -21,10 +21,12 @@ boundary charts.
 
 namespace TauCeti.FigureEight
 
-/-- All eight actual original truncation developments lie in the same explicit native lattice rectangle. -/
+/-- All eight actual original truncation developments lie in the same explicit native lattice
+rectangle. -/
 theorem boundaryDevelopment_truncation_bounds (b : Bool) (i : Fin 4) (x : truncationFace i) :
     0 ≤ boundaryDevelopment b i x.val.weights 0 ∧ boundaryDevelopment b i x.val.weights 0 ≤ 1 ∧
-      -2 ≤ boundaryDevelopment b i x.val.weights 1 ∧ boundaryDevelopment b i x.val.weights 1 ≤ 3 := by
+      -2 ≤ boundaryDevelopment b i x.val.weights 1 ∧ boundaryDevelopment b i x.val.weights 1 ≤ 3 :=
+        by
   have h0 := x.val.weights_nonneg 0
   have h1 := x.val.weights_nonneg 1
   have h2 := x.val.weights_nonneg 2
@@ -38,7 +40,8 @@ theorem boundaryDevelopment_truncation_bounds (b : Bool) (i : Fin 4) (x : trunca
     repeat' apply And.intro
     all_goals linarith
 
-/-- The actual original normalized cone coordinates equal their genuine original truncation-triangle development. -/
+/-- The actual original normalized cone coordinates equal their genuine original truncation-triangle
+development. -/
 theorem boundaryNormalizedPlane_vertexCone (b : Bool) (i : Fin 4) (x : vertexCone i) :
     boundaryNormalizedPlane b i x.val.weights =
       (boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights 0,
@@ -49,9 +52,12 @@ theorem boundaryNormalizedPlane_vertexCone (b : Bool) (i : Fin 4) (x : vertexCon
 
 /-- The actual original normalized native cone coordinates have the same explicit lattice bounds. -/
 theorem boundaryNormalizedPlane_bounds (b : Bool) (i : Fin 4) (x : vertexCone i) :
-    0 ≤ (boundaryNormalizedPlane b i x.val.weights).1 ∧ (boundaryNormalizedPlane b i x.val.weights).1 ≤ 1 ∧
-      -2 ≤ (boundaryNormalizedPlane b i x.val.weights).2 ∧ (boundaryNormalizedPlane b i x.val.weights).2 ≤ 3 := by
+    0 ≤ (boundaryNormalizedPlane b i x.val.weights).1 ∧ (boundaryNormalizedPlane b i
+      x.val.weights).1 ≤ 1 ∧
+      -2 ≤ (boundaryNormalizedPlane b i x.val.weights).2 ∧ (boundaryNormalizedPlane b i
+        x.val.weights).2 ≤ 3 := by
   rw [boundaryNormalizedPlane_vertexCone]
-  exact boundaryDevelopment_truncation_bounds b i (boundaryTriangleHomeomorph i (vertexConeTriangle i x))
+  exact boundaryDevelopment_truncation_bounds b i (boundaryTriangleHomeomorph i (vertexConeTriangle
+    i x))
 
 end TauCeti.FigureEight

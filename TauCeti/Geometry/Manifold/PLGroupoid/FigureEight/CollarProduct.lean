@@ -65,11 +65,13 @@ theorem collarFaceIdentification_eqvGen_iff (x y : CollarPieces) :
     | trans _ _ _ _ _ ihxy ihyz => exact Relation.EqvGen.trans _ _ _ ihxy ihyz
 
 /-- Radial product coordinates followed by the actual original boundary-side quotient. -/
-def collarPieceMap (x : CollarPieces) : VertexLevel × BoundaryLink := (x.1, Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) x.2)
+def collarPieceMap (x : CollarPieces) : VertexLevel × BoundaryLink := (x.1, Quotient.mk
+    (Relation.EqvGen.setoid BoundaryFaceIdentification) x.2)
 
 /-- The original boundary quotient remains a quotient map after taking the radial product. -/
 theorem isQuotientMap_collarPieceMap : IsQuotientMap collarPieceMap := by
-  let q : BoundaryPieces → BoundaryLink := Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification)
+  let q : BoundaryPieces → BoundaryLink := Quotient.mk (Relation.EqvGen.setoid
+    BoundaryFaceIdentification)
   have hc : Continuous q := continuous_quot_mk
   have hq : IsProperMap q := Continuous.isProperMap (X := BoundaryPieces) (Y := BoundaryLink) hc
   have hp : IsProperMap (Prod.map (id : VertexLevel → VertexLevel) q) := isProperMap_id.prodMap hq
@@ -102,7 +104,8 @@ theorem collarQuotientMap_bijective : Function.Bijective collarQuotientMap := by
         change collarPieceMap x = collarPieceMap y at h
         have ht : x.1 = y.1 := congrArg (fun p : VertexLevel × BoundaryLink => p.1) h
         have hb : Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) x.2 =
-            Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) y.2 := congrArg (fun p : VertexLevel × BoundaryLink => p.2) h
+            Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) y.2 := congrArg (fun p :
+              VertexLevel × BoundaryLink => p.2) h
         exact Quotient.sound ((collarFaceIdentification_eqvGen_iff x y).mpr ⟨ht, Quotient.exact hb⟩)
   · rintro ⟨t, q⟩
     obtain ⟨x, rfl⟩ := Quotient.mk_surjective q

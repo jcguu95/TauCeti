@@ -30,13 +30,15 @@ def faceBaseTube (δ : ℝ) : Set (Convexity.StdSimplex ℝ (Fin 4)) :=
 /-- The actual native face tube is open in the original standard simplex. -/
 theorem isOpen_faceBaseTube (δ : ℝ) : IsOpen (faceBaseTube δ) := by
   have he : faceBaseTube δ = (⋂ i : Fin 3,
-      {z : Convexity.StdSimplex ℝ (Fin 4) | δ < z.weights i.castSucc ∧ z.weights i.castSucc < 3 / 4}) ∩
+      {z : Convexity.StdSimplex ℝ (Fin 4) | δ < z.weights i.castSucc ∧ z.weights i.castSucc < 3 /
+        4}) ∩
         {z | z.weights 3 < δ} := by
     ext z; simp [faceBaseTube]
   rw [he]
   exact (isOpen_iInter_of_finite fun i : Fin 3 =>
     (isOpen_lt continuous_const (Convexity.StdSimplex.continuous_weights_apply ℝ i.castSucc)).inter
-      (isOpen_lt (Convexity.StdSimplex.continuous_weights_apply ℝ i.castSucc) continuous_const)).inter
+      (isOpen_lt (Convexity.StdSimplex.continuous_weights_apply ℝ i.castSucc)
+        continuous_const)).inter
         (isOpen_lt (Convexity.StdSimplex.continuous_weights_apply ℝ 3) continuous_const)
 
 /-- Only the actual missing coordinate can vanish in a native face tube. -/
@@ -80,8 +82,10 @@ def faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) : Orig
   faceStatePoint (faceTwoState f x.1) x.2.val
 
 /-- The native original face-tube inclusion is continuous. -/
-theorem continuous_faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) : Continuous (faceTubePiecesOriginal f δ) :=
-  continuous_sigma fun b => (continuous_faceStatePoint (faceTwoState f b)).comp continuous_subtypeVal
+theorem continuous_faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) : Continuous (faceTubePiecesOriginal f
+    δ) :=
+  continuous_sigma fun b => (continuous_faceStatePoint (faceTwoState f b)).comp
+    continuous_subtypeVal
 
 /-- Each actual original face tube has the original native tetrahedron-slice image. -/
 theorem faceTube_slice_image (f : Fin 4) (b : Bool) (δ : ℝ) (K : Set (faceBaseTube δ)) :
@@ -105,11 +109,13 @@ theorem isOpenMap_faceTubeSlice (f : Fin 4) (b : Bool) (δ : ℝ) :
   exact (isOpen_discrete _).prod (hs _ hK)
 
 /-- The actual native two-piece face-tube inclusion is an open map. -/
-theorem isOpenMap_faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) : IsOpenMap (faceTubePiecesOriginal f δ) :=
+theorem isOpenMap_faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) : IsOpenMap (faceTubePiecesOriginal f
+    δ) :=
   isOpenMap_sigma.mpr fun b => isOpenMap_faceTubeSlice f b δ
 
 /-- The actual two face states add no point identifications before the original quotient. -/
-theorem faceTubePiecesOriginal_injective (f : Fin 4) (δ : ℝ) : Function.Injective (faceTubePiecesOriginal f δ) := by
+theorem faceTubePiecesOriginal_injective (f : Fin 4) (δ : ℝ) : Function.Injective
+    (faceTubePiecesOriginal f δ) := by
   rintro ⟨b, z⟩ ⟨d, w⟩ h
   have hb := congrArg (fun y : OriginalPieces => y.1) h
   change b = d at hb
@@ -126,12 +132,14 @@ theorem isOpenEmbedding_faceTubePiecesOriginal (f : Fin 4) (δ : ℝ) :
   IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_faceTubePiecesOriginal f δ)
     (faceTubePiecesOriginal_injective f δ) (isOpenMap_faceTubePiecesOriginal f δ)
 
-/-- Every original face path from an actual tube representative stays in the same actual two-piece tube image. -/
+/-- Every original face path from an actual tube representative stays in the same actual two-piece
+tube image. -/
 theorem originalEqvGen_faceTube_range (f : Fin 4) (δ : ℝ)
     {a b : OriginalPieces} (h : Relation.EqvGen OriginalFaceIdentification a b) :
     a ∈ Set.range (faceTubePiecesOriginal f δ) ↔ b ∈ Set.range (faceTubePiecesOriginal f δ) := by
   have hs {a b : OriginalPieces} (h : Relation.EqvGen OriginalFaceIdentification a b)
-      (ha : a ∈ Set.range (faceTubePiecesOriginal f δ)) : b ∈ Set.range (faceTubePiecesOriginal f δ) := by
+      (ha : a ∈ Set.range (faceTubePiecesOriginal f δ)) : b ∈ Set.range (faceTubePiecesOriginal f δ)
+        := by
     obtain ⟨⟨d, z⟩, rfl⟩ := ha
     obtain ⟨e, he⟩ := originalEqvGen_faceTwoStates f z.val (faceBaseTube_zeroVertices δ z) d b h
     exact ⟨⟨e, z⟩, he⟩

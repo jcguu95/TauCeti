@@ -44,14 +44,17 @@ def coneRadialHomeomorph : (Σ i : Fin 4, vertexCone i) ≃ₜ
       toEquiv := Equiv.sigmaCongrRight fun i =>
         (Homeomorph.prodComm VertexLevel (truncationFace i)).toEquiv
       continuous_toFun := continuous_sigma fun i =>
-        continuous_sigmaMk.comp (Homeomorph.prodComm VertexLevel (truncationFace i)).continuous_toFun
+        continuous_sigmaMk.comp (Homeomorph.prodComm VertexLevel (truncationFace
+          i)).continuous_toFun
       continuous_invFun := continuous_sigma fun i =>
-        continuous_sigmaMk.comp (Homeomorph.prodComm VertexLevel (truncationFace i)).continuous_invFun }
+        continuous_sigmaMk.comp (Homeomorph.prodComm VertexLevel (truncationFace
+          i)).continuous_invFun }
     : (Σ i : Fin 4, VertexLevel × truncationFace i) ≃ₜ
       Σ i : Fin 4, truncationFace i × VertexLevel).trans
     (Homeomorph.sigmaProdDistrib.symm.trans (Homeomorph.prodComm _ _)))
 
-/-- The actual eight original vertex cones have native radial and original boundary-piece coordinates. -/
+/-- The actual eight original vertex cones have native radial and original boundary-piece
+coordinates. -/
 def conePiecesHomeomorph : ConePieces ≃ₜ CollarPieces :=
   ((Homeomorph.refl Bool).prodCongr coneRadialHomeomorph).trans
     ((Homeomorph.prodAssoc Bool VertexLevel (Σ i : Fin 4, truncationFace i)).symm.trans

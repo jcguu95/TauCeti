@@ -49,10 +49,12 @@ theorem isPLOn_faceTubeRecoveredWeights (s : Set (ℝ × (Fin 2 → ℝ))) :
     TauCeti.IsPLOn faceTubeRecoveredWeights s := by
   have hn : TauCeti.IsPLOn (fun q : ℝ × (Fin 2 → ℝ) => |q.1|) s :=
     (TauCeti.isPLOn_abs univ).comp
-      (TauCeti.isPLOn_continuousAffineMap (ContinuousLinearMap.fst ℝ ℝ (Fin 2 → ℝ)).toContinuousAffineMap s)
+      (TauCeti.isPLOn_continuousAffineMap (ContinuousLinearMap.fst ℝ ℝ (Fin 2 →
+        ℝ)).toContinuousAffineMap s)
       (mapsTo_univ _ _)
   have ht : TauCeti.IsPLOn (fun q : ℝ × (Fin 2 → ℝ) => q.2) s :=
-    TauCeti.isPLOn_continuousAffineMap (ContinuousLinearMap.snd ℝ ℝ (Fin 2 → ℝ)).toContinuousAffineMap s
+    TauCeti.isPLOn_continuousAffineMap (ContinuousLinearMap.snd ℝ ℝ (Fin 2 →
+      ℝ)).toContinuousAffineMap s
   refine ((TauCeti.isPLOn_continuousAffineMap faceRecoveryAffine univ).comp (hn.prodMk ht)
     (mapsTo_univ _ _)).congr ?_
   intro q _

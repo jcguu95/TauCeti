@@ -70,9 +70,11 @@ def edgeSectorRecoveredWeights (n : Fin 6) (z : ℝ × (Fin 2 → ℝ)) : Fin 4 
 /-- The actual longitudinal and transverse unfolding recovers every native simplex weight. -/
 theorem edgeSectorCoordinates_recover (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) :
-    edgeSectorRecoveredWeights n (edgeSectorCoordinates c n x) = edgeSectorOrderedWeights c n x := by
+    edgeSectorRecoveredWeights n (edgeSectorCoordinates c n x) = edgeSectorOrderedWeights c n x :=
+      by
   have hs := edgeSectorOrderedWeights_total c n x
-  have hv := edgeFanLinear_left_inv n ![edgeSectorOrderedWeights c n x 2, edgeSectorOrderedWeights c n x 3]
+  have hv := edgeFanLinear_left_inv n ![edgeSectorOrderedWeights c n x 2, edgeSectorOrderedWeights c
+    n x 3]
   dsimp only [edgeSectorRecoveredWeights, edgeSectorCoordinates]
   rw [hv]
   ext k

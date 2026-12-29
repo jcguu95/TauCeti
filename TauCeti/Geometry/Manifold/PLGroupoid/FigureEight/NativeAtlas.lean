@@ -32,7 +32,8 @@ def nativeChart : NativeChartIndex → OpenPartialHomeomorph CompactCore NativeH
   | .inr (i, j) => coreBoundaryChart (torusHorizontalCut i) (torusVerticalCut j)
 
 /-- The full family of actual native charts covers the same original compact core. -/
-theorem nativeChart_cover (q : CompactCore) : ∃ i : NativeChartIndex, q ∈ (nativeChart i).source := by
+theorem nativeChart_cover (q : CompactCore) : ∃ i : NativeChartIndex, q ∈ (nativeChart i).source :=
+    by
   by_cases hq : q ∈ TruncationLocus
   · obtain ⟨i, j, hij⟩ := truncation_boundaryChart_cover q hq
     exact ⟨.inr (i, j), hij⟩
@@ -40,10 +41,12 @@ theorem nativeChart_cover (q : CompactCore) : ∃ i : NativeChartIndex, q ∈ (n
     exact ⟨.inl i, hi⟩
 
 /-- A preferred original native chart index whose actual source contains the point. -/
-def nativeChartIndexAt (q : CompactCore) : NativeChartIndex := Classical.choose (nativeChart_cover q)
+def nativeChartIndexAt (q : CompactCore) : NativeChartIndex := Classical.choose (nativeChart_cover
+    q)
 
 /-- Every preferred actual native chart is defined at its original compact-core point. -/
-theorem mem_nativeChart_source (q : CompactCore) : q ∈ (nativeChart (nativeChartIndexAt q)).source :=
+theorem mem_nativeChart_source (q : CompactCore) : q ∈ (nativeChart (nativeChartIndexAt q)).source
+    :=
   Classical.choose_spec (nativeChart_cover q)
 
 /-- The full covering native atlas retains every supplied original chart. -/
@@ -57,10 +60,13 @@ instance nativeCoreChartedSpace : ChartedSpace NativeHalfSpace CompactCore where
 theorem nativeCore_atlas : atlas NativeHalfSpace CompactCore = range nativeChart := rfl
 
 /-- The actual preferred native chart is one of the original supplied charts. -/
-theorem nativeCore_chartAt (q : CompactCore) : chartAt NativeHalfSpace q = nativeChart (nativeChartIndexAt q) := rfl
+theorem nativeCore_chartAt (q : CompactCore) : chartAt NativeHalfSpace q = nativeChart
+    (nativeChartIndexAt q) := rfl
 
-/-- Every actual original native chart meets the model frontier precisely at truncation points on its source. -/
-theorem nativeChart_frontier_iff (i : NativeChartIndex) (q : CompactCore) (hq : q ∈ (nativeChart i).source) :
+/-- Every actual original native chart meets the model frontier precisely at truncation points on
+its source. -/
+theorem nativeChart_frontier_iff (i : NativeChartIndex) (q : CompactCore) (hq : q ∈ (nativeChart
+    i).source) :
     TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) (nativeChart i q) ∈
       frontier (range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) ↔ q ∈ TruncationLocus := by
   cases i with

@@ -52,8 +52,10 @@ def originalMaxWeight : OriginalQuotient → ℝ :=
 theorem continuous_originalMaxWeight : Continuous originalMaxWeight :=
   (continuous_maxWeight.comp continuous_snd).quotient_lift _
 
-/-- The original radius is strictly less than the ideal-vertex value on the actual deleted quotient. -/
-theorem originalMaxWeight_deleted_lt (q : OriginalDeletedQuotient) : originalMaxWeight q.val < 1 := by
+/-- The original radius is strictly less than the ideal-vertex value on the actual deleted quotient.
+-/
+theorem originalMaxWeight_deleted_lt (q : OriginalDeletedQuotient) : originalMaxWeight q.val < 1 :=
+    by
   obtain ⟨x, hx⟩ := Quotient.mk_surjective q.val
   have hd : x.2 ∈ deletedTetrahedron := (originalQuotient_mk_ne_idealVertex_iff x).mp (by
     rw [hx]
@@ -74,7 +76,8 @@ theorem maxWeight_vertexCone (i : Fin 4) (x : vertexCone i) :
       exact h.le.trans x.property.1.le
   · exact weight_le_maxWeight x.val i
 
-/-- Every original cone point avoids the unique ideal vertex in the actual original face quotient. -/
+/-- Every original cone point avoids the unique ideal vertex in the actual original face quotient.
+-/
 theorem originalConeEnd_ne_idealVertex (q : OriginalConeEnd) : q.val ≠ idealVertex := by
   obtain ⟨x, hx, i, hi⟩ := q.property
   rw [← hx]
@@ -97,14 +100,17 @@ def originalConeDeletedHomeomorph : OriginalConeEnd ≃ₜ OriginalDeletedConeEn
   continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- The native actual cone end is open in the same original deleted-vertex quotient. -/
-theorem isOpen_originalDeletedConeEnd : IsOpen {q : OriginalDeletedQuotient | q.val ∈ OriginalConeEnd} :=
+theorem isOpen_originalDeletedConeEnd : IsOpen {q : OriginalDeletedQuotient | q.val ∈
+    OriginalConeEnd} :=
   isOpen_originalConeEnd.preimage continuous_subtypeVal
 
-/-- The actual open end of the same original deleted quotient has original radial and boundary coordinates. -/
+/-- The actual open end of the same original deleted quotient has original radial and boundary
+coordinates. -/
 def originalDeletedConeEndHomeomorph : OriginalDeletedConeEnd ≃ₜ VertexLevel × BoundaryLink :=
   originalConeDeletedHomeomorph.symm.trans originalConeEndHomeomorph
 
-/-- The cone-end condition on the actual deleted quotient is precisely the strict radial threshold. -/
+/-- The cone-end condition on the actual deleted quotient is precisely the strict radial threshold.
+-/
 theorem originalDeleted_mem_coneEnd_iff (q : OriginalDeletedQuotient) :
     q.val ∈ OriginalConeEnd ↔ 1 / 2 < originalMaxWeight q.val := by
   obtain ⟨x, hx⟩ := Quotient.mk_surjective q.val

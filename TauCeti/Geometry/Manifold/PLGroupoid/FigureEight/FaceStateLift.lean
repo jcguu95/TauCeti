@@ -106,10 +106,12 @@ theorem originalFaceIdentification_lift_states (z : Convexity.StdSimplex ℝ (Fi
       cases b
       · have ha := congrArg (fun p : OriginalPieces => p.1) hb
         cases ha
-      · exact ⟨(false, e.trans (facePerm f).symm), originalFace_backward_state f x y z onFace coordinates e
+      · exact ⟨(false, e.trans (facePerm f).symm), originalFace_backward_state f x y z onFace
+        coordinates e
           (congrArg (fun p : OriginalPieces => p.2) hb)⟩
 
-/-- Every original face-equivalence path lifts in both directions, with the same native base point. -/
+/-- Every original face-equivalence path lifts in both directions, with the same native base point.
+-/
 theorem originalEqvGen_lift_states (z : Convexity.StdSimplex ℝ (Fin 4))
     {x y : OriginalPieces} (h : Relation.EqvGen OriginalFaceIdentification x y) :
     (∀ a : FaceState, faceStatePoint a z = x → ∃ b : FaceState,

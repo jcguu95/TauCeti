@@ -21,14 +21,16 @@ the proved total-one identity, without restrictions to an artificial carrier.
 namespace TauCeti.FigureEight
 
 /-- The actual original affine orientation branch of each full native inverse cell. -/
-def nativeOriginalOrientationBranch : (j : NativeChartIndex) → NativeOriginalBranch j → NativeOrientationBranch
+def nativeOriginalOrientationBranch : (j : NativeChartIndex) → NativeOriginalBranch j →
+    NativeOrientationBranch
   | .inl (.body _ _), _ => .sector 0 0
   | .inl (.face f _ _), b => .face f b
   | .inl (.edge c _ _ _ _ _ _), n => .sector c n
   | .inr _, k => .boundary k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod k.2.2.2)
 
 /-- All original native affine inverse weights retain total one on the entire real model. -/
-theorem nativeOriginalWeights_total (j : NativeChartIndex) (k : NativeOriginalBranch j) (q : (ℝ × ℝ) × ℝ) :
+theorem nativeOriginalWeights_total (j : NativeChartIndex) (k : NativeOriginalBranch j) (q : (ℝ × ℝ)
+    × ℝ) :
     ∑ v, nativeOriginalWeights j k q v = 1 := by
   cases j with
   | inl j =>
@@ -39,12 +41,15 @@ theorem nativeOriginalWeights_total (j : NativeChartIndex) (k : NativeOriginalBr
   | inr _ => exact boundarySectorWeightsAffine_total _ _ _ _ q
 
 /-- All actual adjusted affine inverse weights retain total one globally. -/
-theorem nativeOrientedWeights_total (j : NativeChartIndex) (k : NativeOriginalBranch j) (q : (ℝ × ℝ) × ℝ) :
+theorem nativeOrientedWeights_total (j : NativeChartIndex) (k : NativeOriginalBranch j) (q : (ℝ × ℝ)
+    × ℝ) :
     ∑ v, nativeOrientedWeights j k q v = 1 :=
   nativeOriginalWeights_total j k (nativeOrientationAffine j q)
 
-/-- Every genuine adjusted inverse is the certified original affine inverse in the same three independent coordinates. -/
-theorem nativeOrientationInverse_originalCoordinates (j : NativeChartIndex) (k : NativeOriginalBranch j) :
+/-- Every genuine adjusted inverse is the certified original affine inverse in the same three
+independent coordinates. -/
+theorem nativeOrientationInverse_originalCoordinates (j : NativeChartIndex) (k :
+    NativeOriginalBranch j) :
     nativeOrientationInverse (nativeOriginalOrientationBranch j k) =
       originalCoordinatesCLM.toContinuousAffineMap.comp (nativeOrientedWeights j k) := by
   apply ContinuousAffineMap.ext
@@ -57,10 +62,13 @@ theorem nativeOrientationInverse_originalCoordinates (j : NativeChartIndex) (k :
     | edge _ _ _ _ _ _ _ => rfl
   | inr _ => rfl
 
-/-- The certified original affine inverse recovers exactly the actual adjusted original weights, including the fourth vertex. -/
-theorem originalWeightsAffine_nativeOrientationInverse (j : NativeChartIndex) (k : NativeOriginalBranch j)
+/-- The certified original affine inverse recovers exactly the actual adjusted original weights,
+including the fourth vertex. -/
+theorem originalWeightsAffine_nativeOrientationInverse (j : NativeChartIndex) (k :
+    NativeOriginalBranch j)
     (q : (ℝ × ℝ) × ℝ) :
-    originalWeightsAffine (nativeOrientationInverse (nativeOriginalOrientationBranch j k) q) = nativeOrientedWeights j k q := by
+    originalWeightsAffine (nativeOrientationInverse (nativeOriginalOrientationBranch j k) q) =
+      nativeOrientedWeights j k q := by
   rw [nativeOrientationInverse_originalCoordinates]
   exact originalWeightsAffine_originalCoordinatesCLM _ (nativeOrientedWeights_total j k q)
 

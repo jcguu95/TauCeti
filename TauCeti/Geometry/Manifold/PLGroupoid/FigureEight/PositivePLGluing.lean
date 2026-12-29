@@ -55,7 +55,8 @@ theorem IsPositivePLOn.congr {f g s} (hf : IsPositivePLOn f s) (hfg : EqOn g f s
   refine ⟨V ∩ s, inter_mem hV self_mem_nhdsWithin, ?_⟩
   exact (hp.mono inter_subset_left).congr fun _ hy => hfg hy.2
 
-/-- Positive affine decompositions on a finite closed polyhedral cover glue on the actual coordinate source. -/
+/-- Positive affine decompositions on a finite closed polyhedral cover glue on the actual coordinate
+source. -/
 theorem isPositivePLOn_of_finite_polyhedral_cover {ι : Type*} [Finite ι]
     {f : ((ℝ × ℝ) × ℝ) → ((ℝ × ℝ) × ℝ)} {s : Set ((ℝ × ℝ) × ℝ)}
     (C : ι → Set ((ℝ × ℝ) × ℝ)) (hC : ∀ i, TauCeti.IsConvexPolyhedron (C i))

@@ -45,6 +45,19 @@ def EdgeFanFiber (n m : Fin 6) (x y : Fin 2 → ℝ) : Prop :=
   (n = m + 1 ∧ y 0 = 0 ∧ x 1 = 0 ∧ x 0 = y 1) ∨
   (x = 0 ∧ y = 0)
 
+/-- Zero transverse coordinates give the common origin in every pair of native sectors. -/
+private theorem edgeFanFiber_of_zero_coordinates (n m : Fin 6) (x y : Fin 2 → ℝ)
+    (h : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0) : EdgeFanFiber n m x y := by
+  refine Or.inr (Or.inr (Or.inr ⟨?_, ?_⟩))
+  · funext k
+    fin_cases k
+    · exact h.1
+    · exact h.2.1
+  · funext k
+    fin_cases k
+    · exact h.2.2.1
+    · exact h.2.2.2
+
 /-- Exact closed-cone intersections with the sector numbered 0. -/
 theorem edgeFanLinear_fiber_0 (m : Fin 6) (x y : Fin 2 → ℝ)
     (hx : ∀ k, 0 ≤ x k) (hy : ∀ k, 0 ≤ y k)
@@ -62,18 +75,15 @@ theorem edgeFanLinear_fiber_0 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     exact Or.inr (Or.inr (Or.inl ⟨by decide, by linarith, by linarith, by linarith⟩))
 
@@ -96,18 +106,15 @@ theorem edgeFanLinear_fiber_1 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
 
 /-- Exact closed-cone intersections with the sector numbered 2. -/
 theorem edgeFanLinear_fiber_2 (m : Fin 6) (x y : Fin 2 → ℝ)
@@ -123,8 +130,7 @@ theorem edgeFanLinear_fiber_2 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     exact Or.inr (Or.inr (Or.inl ⟨by decide, by linarith, by linarith, by linarith⟩))
   · exact Or.inl ⟨rfl, (edgeFanLinearHomeomorph 2).injective h⟩
@@ -133,13 +139,11 @@ theorem edgeFanLinear_fiber_2 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
 
 /-- Exact closed-cone intersections with the sector numbered 3. -/
 theorem edgeFanLinear_fiber_3 (m : Fin 6) (x y : Fin 2 → ℝ)
@@ -155,13 +159,11 @@ theorem edgeFanLinear_fiber_3 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     exact Or.inr (Or.inr (Or.inl ⟨by decide, by linarith, by linarith, by linarith⟩))
   · exact Or.inl ⟨rfl, (edgeFanLinearHomeomorph 3).injective h⟩
@@ -170,8 +172,7 @@ theorem edgeFanLinear_fiber_3 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
 
 /-- Exact closed-cone intersections with the sector numbered 4. -/
 theorem edgeFanLinear_fiber_4 (m : Fin 6) (x y : Fin 2 → ℝ)
@@ -187,18 +188,15 @@ theorem edgeFanLinear_fiber_4 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     exact Or.inr (Or.inr (Or.inl ⟨by decide, by linarith, by linarith, by linarith⟩))
   · exact Or.inl ⟨rfl, (edgeFanLinearHomeomorph 4).injective h⟩
@@ -221,18 +219,15 @@ theorem edgeFanLinear_fiber_5 (m : Fin 6) (x y : Fin 2 → ℝ)
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     have hz : x 0 = 0 ∧ x 1 = 0 ∧ y 0 = 0 ∧ y 1 = 0 :=
       ⟨by linarith, by linarith, by linarith, by linarith⟩
-    exact Or.inr (Or.inr (Or.inr ⟨funext (by intro k; fin_cases k; exact hz.1; exact hz.2.1),
-      funext (by intro k; fin_cases k; exact hz.2.2.1; exact hz.2.2.2)⟩))
+    exact edgeFanFiber_of_zero_coordinates _ _ x y hz
   · norm_num [edgeFanLinearMap, edgeFanRay] at h0 h1
     exact Or.inr (Or.inr (Or.inl ⟨by decide, by linarith, by linarith, by linarith⟩))
   · exact Or.inl ⟨rfl, (edgeFanLinearHomeomorph 5).injective h⟩

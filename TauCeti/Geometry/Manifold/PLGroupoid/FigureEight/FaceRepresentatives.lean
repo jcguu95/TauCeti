@@ -33,21 +33,25 @@ def faceCorePiece (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) : Pieces :=
 def coreFaceRepresentative (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) : CoreFaceTube f δ :=
   ⟨Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (faceCorePiece f δ x), ⟨x, rfl⟩⟩
 
-/-- The original signed coordinate homeomorphism retains precisely the two original native tube coordinates. -/
+/-- The original signed coordinate homeomorphism retains precisely the two original native tube
+coordinates. -/
 theorem originalFaceTubePlaneHomeomorph_mk (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) :
-    (originalFaceTubePlaneHomeomorph f δ (faceTubePieceProjection f δ x)).val = faceTubeCoordinates δ x := by
+    (originalFaceTubePlaneHomeomorph f δ (faceTubePieceProjection f δ x)).val = faceTubeCoordinates
+      δ x := by
   change (faceTubeQuotientHomeomorph f δ ((originalFaceTubeHomeomorph f δ).symm
     ((originalFaceTubeHomeomorph f δ) (Quotient.mk (faceTubeSetoid f δ) x)))).val = _
   rw [Homeomorph.symm_apply_apply]
   rfl
 
-/-- The actual core-to-original face comparison retains exactly the same native tube representative. -/
+/-- The actual core-to-original face comparison retains exactly the same native tube representative.
+-/
 theorem coreFaceTubeHomeomorph_mk (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) :
     coreFaceTubeHomeomorph f δ (coreFaceRepresentative f δ x) = faceTubePieceProjection f δ x := by
   apply Subtype.ext
   rfl
 
-/-- Actual face model coordinates retain the genuine original signed plane chart and common affine model. -/
+/-- Actual face model coordinates retain the genuine original signed plane chart and common affine
+model. -/
 theorem coreFaceModelHomeomorph_mk (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ) :
     (coreFaceModelHomeomorph f δ (coreFaceRepresentative f δ x)).val.val =
       planeModelHomeomorph (faceTubeCoordinates δ x) := by
@@ -55,7 +59,8 @@ theorem coreFaceModelHomeomorph_mk (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ
     (coreFaceTubeHomeomorph f δ (coreFaceRepresentative f δ x))).val = _
   rw [coreFaceTubeHomeomorph_mk, originalFaceTubePlaneHomeomorph_mk]
 
-/-- The actual native face chart on each genuine original tube representative has its original signed affine formula. -/
+/-- The actual native face chart on each genuine original tube representative has its original
+signed affine formula. -/
 theorem nativeFaceChart_mk (f : Fin 4) (δ : ℝ)
     (p : CoreFaceTube f δ) (x : FaceTubePieces δ) :
     (nativeInteriorChart (.face f δ p) (Quotient.mk (Relation.EqvGen.setoid FaceIdentification)
@@ -65,10 +70,12 @@ theorem nativeFaceChart_mk (f : Fin 4) (δ : ℝ)
     (coreFaceModelHomeomorph f δ (coreFaceRepresentative f δ x)).val at he
   exact (congrArg Subtype.val he).trans (coreFaceModelHomeomorph_mk f δ x)
 
-/-- Every original compact representative in the actual native face source is one of the same two genuine original tube states. -/
+/-- Every original compact representative in the actual native face source is one of the same two
+genuine original tube states. -/
 theorem nativeFaceChart_source_original (f : Fin 4) (δ : ℝ)
     (p : CoreFaceTube f δ) (x : Pieces)
-    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeInteriorChart (.face f δ p)).source) :
+    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeInteriorChart (.face f
+      δ p)).source) :
     ∃ z : FaceTubePieces δ, x = faceCorePiece f δ z := by
   have hs : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ CoreFaceTube f δ := by
     simpa only [nativeInteriorChart_source, nativeInteriorSource] using hx

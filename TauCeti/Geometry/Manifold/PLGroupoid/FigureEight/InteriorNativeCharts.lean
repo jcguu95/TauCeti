@@ -49,27 +49,31 @@ def nativeInteriorPoint : (i : NativeInteriorIndex) → nativeInteriorSource i
   | .edge _ _ _ _ _ _ q => q
 
 /-- The actual native source-to-model homeomorphism recorded by each interior index. -/
-def nativeInteriorHomeomorph : (i : NativeInteriorIndex) → nativeInteriorSource i ≃ₜ nativeInteriorTarget i
+def nativeInteriorHomeomorph : (i : NativeInteriorIndex) → nativeInteriorSource i ≃ₜ
+    nativeInteriorTarget i
   | .body b _ => coreBodyModelHomeomorph b
   | .face f δ _ => coreFaceModelHomeomorph f δ
   | .edge c δ l r hl hr _ => coreEdgeModelHomeomorph c δ l r hl hr
 
 /-- Every recorded actual native interior source is open in the same compact core. -/
-theorem isOpen_nativeInteriorSource (i : NativeInteriorIndex) : IsOpen (nativeInteriorSource i) := by
+theorem isOpen_nativeInteriorSource (i : NativeInteriorIndex) : IsOpen (nativeInteriorSource i) :=
+    by
   cases i with
   | body b _ => exact isOpen_coreBody b
   | face f δ _ => exact isOpen_coreFaceTube f δ
   | edge c δ l r _ _ _ => exact isOpen_coreEdgeTube c δ l r
 
 /-- Every actual recorded native interior coordinate image is open in the common model. -/
-theorem isOpen_nativeInteriorTarget (i : NativeInteriorIndex) : IsOpen (nativeInteriorTarget i) := by
+theorem isOpen_nativeInteriorTarget (i : NativeInteriorIndex) : IsOpen (nativeInteriorTarget i) :=
+    by
   cases i with
   | body _ _ => exact isOpen_planeModelRegion _ isOpen_strictBodyPlaneRegion
   | face _ δ _ => exact isOpen_planeModelRegion _ (isOpen_faceTubePlaneRegion δ)
   | edge _ δ l r _ _ _ => exact isOpen_planeModelRegion _ (isOpen_edgeTubePlaneRegion δ l r)
 
 /-- Every actual native interior source avoids the genuine truncation boundary. -/
-theorem nativeInteriorSource_not_mem_Truncation (i : NativeInteriorIndex) (q : nativeInteriorSource i) :
+theorem nativeInteriorSource_not_mem_Truncation (i : NativeInteriorIndex) (q : nativeInteriorSource
+    i) :
     q.val ∉ TruncationLocus := by
   cases i with
   | body _ _ => exact q.property.2
@@ -85,11 +89,13 @@ theorem nativeInteriorHomeomorph_height_pos (i : NativeInteriorIndex) (q : nativ
   | edge c δ l r hl hr _ => exact coreEdgeModel_height_pos c δ l r hl hr q
 
 /-- The recorded native coordinate image is inhabited by its actual original source point. -/
-theorem nativeInteriorTarget_nonempty (i : NativeInteriorIndex) : Nonempty (nativeInteriorTarget i) :=
+theorem nativeInteriorTarget_nonempty (i : NativeInteriorIndex) : Nonempty (nativeInteriorTarget i)
+    :=
   ⟨nativeInteriorHomeomorph i (nativeInteriorPoint i)⟩
 
 /-- The genuine native interior open partial chart on its original compact-core source. -/
-def nativeInteriorChart (i : NativeInteriorIndex) : OpenPartialHomeomorph CompactCore NativeHalfSpace := by
+def nativeInteriorChart (i : NativeInteriorIndex) : OpenPartialHomeomorph CompactCore
+    NativeHalfSpace := by
   letI : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph (isOpen_nativeInteriorSource i) (isOpen_nativeInteriorTarget i)
     (nativeInteriorHomeomorph i)
@@ -106,7 +112,8 @@ theorem nativeInteriorChart_target (i : NativeInteriorIndex) :
   let : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
   exact nativeChartFromHomeomorph_target _ _ _
 
-/-- On its true source the native interior chart retains the actual original homeomorphism values. -/
+/-- On its true source the native interior chart retains the actual original homeomorphism values.
+-/
 theorem nativeInteriorChart_apply (i : NativeInteriorIndex) (q : nativeInteriorSource i) :
     nativeInteriorChart i q.val = (nativeInteriorHomeomorph i q).val := by
   let : Nonempty (nativeInteriorTarget i) := nativeInteriorTarget_nonempty i
@@ -125,7 +132,8 @@ theorem nativeInteriorChart_not_mem_Truncation (i : NativeInteriorIndex) (q : Co
   rw [nativeInteriorChart_source] at hq
   exact nativeInteriorSource_not_mem_Truncation i ⟨q, hq⟩
 
-/-- The recorded native interior family covers every actual point outside the truncation boundary. -/
+/-- The recorded native interior family covers every actual point outside the truncation boundary.
+-/
 theorem nativeInteriorChart_cover (q : CompactCore) (hq : q ∉ TruncationLocus) :
     ∃ i : NativeInteriorIndex, q ∈ (nativeInteriorChart i).source := by
   rcases coreWithoutTruncation_chart_cover q hq with h | h | h

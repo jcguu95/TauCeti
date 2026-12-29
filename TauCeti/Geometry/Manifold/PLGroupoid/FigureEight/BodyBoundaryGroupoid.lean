@@ -21,13 +21,16 @@ separate requirements for the full native atlas.
 
 namespace TauCeti.FigureEight
 
-/-- Every actual native boundary-to-body transition belongs to the original PL structure groupoid. -/
+/-- Every actual native boundary-to-body transition belongs to the original PL structure groupoid.
+-/
 theorem nativeBoundaryToBody_mem_PLGroupoid (a d b : Bool) (p : CoreBody b) :
-    nativeBoundaryToBody a d b p ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeBoundaryToBody a d b p ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeBoundaryToBody a d b p, ?_⟩
   have he : (nativeBoundaryToBody a d b p).symm = nativeBodyToBoundary b p a d := by
-    simp only [nativeBoundaryToBody, nativeBodyToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToBody, nativeBodyToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   have hs : (nativeBoundaryToBody a d b p).target = (nativeBodyToBoundary b p a d).source := by
     rw [← he]
@@ -35,11 +38,14 @@ theorem nativeBoundaryToBody_mem_PLGroupoid (a d b : Bool) (p : CoreBody b) :
   rw [he, hs]
   exact isPLOn_nativeBodyToBoundary b p a d
 
-/-- Every actual native body-to-boundary transition belongs to the original PL structure groupoid. -/
+/-- Every actual native body-to-boundary transition belongs to the original PL structure groupoid.
+-/
 theorem nativeBodyToBoundary_mem_PLGroupoid (b : Bool) (p : CoreBody b) (a d : Bool) :
-    nativeBodyToBoundary b p a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeBodyToBoundary b p a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   have he : nativeBodyToBoundary b p a d = (nativeBoundaryToBody a d b p).symm := by
-    simp only [nativeBoundaryToBody, nativeBodyToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToBody, nativeBodyToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   rw [he]
   exact (TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))).symm

@@ -26,7 +26,8 @@ private theorem boundaryVertex_self_zero (b : Bool) (i : Fin 4) (a : Fin 2) :
   revert b i a
   decide
 
-/-- The same original barycentric affine development has face shifts linear in the original vertex weight. -/
+/-- The same original barycentric affine development has face shifts linear in the original vertex
+weight. -/
 theorem boundaryDevelopment_face_radial (f i : Fin 4) (x : Fin 4 → ℝ)
     (hif : i ≠ f) (hf : x f = 0) (hs : ∑ j, x j = 1) (a : Fin 2) :
     boundaryDevelopment true (facePerm f i) (faceCoordinates f x) a -
@@ -35,7 +36,8 @@ theorem boundaryDevelopment_face_radial (f i : Fin 4) (x : Fin 4 → ℝ)
     norm_num [boundaryDevelopment, boundaryShift, otherFace, faceCoordinates, facePerm,
       boundaryVertex, Fin.sum_univ_four] at * <;> linarith
 
-/-- The original native cone development is the boundary development scaled by its original transverse mass. -/
+/-- The original native cone development is the boundary development scaled by its original
+transverse mass. -/
 theorem boundaryDevelopment_vertexCone_scale (b : Bool) (i : Fin 4) (x : vertexCone i) (a : Fin 2) :
     boundaryDevelopment b i x.val.weights a = 4 * (1 - x.val.weights i) *
       boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights a := by

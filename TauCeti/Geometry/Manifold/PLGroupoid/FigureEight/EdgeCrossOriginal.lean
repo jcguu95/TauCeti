@@ -19,7 +19,8 @@ six-sector seam, retaining the native simplex point rather than an abstract fan.
 
 namespace TauCeti.FigureEight
 
-/-- Every original inverse affine face gluing is an actual equality in the unchanged original quotient. -/
+/-- Every original inverse affine face gluing is an actual equality in the unchanged original
+quotient. -/
 theorem originalQuotient_mk_inverseFaceMap (f : Fin 4) (x : Convexity.StdSimplex ℝ (Fin 4))
     (hx : x.weights (targetFace f) = 0) :
     Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (true, x) =
@@ -31,18 +32,21 @@ theorem originalQuotient_mk_inverseFaceMap (f : Fin 4) (x : Convexity.StdSimplex
   apply OriginalFaceIdentification.glue f
   · have hp : (facePerm f).symm (targetFace f) = f := by
       rw [← facePerm_missing_face, Equiv.symm_apply_apply]
-    have hw := Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective x.weights (targetFace f)
+    have hw := Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective x.weights
+      (targetFace f)
     change (x.map (facePerm f).symm).weights ((facePerm f).symm (targetFace f)) =
       x.weights (targetFace f) at hw
     rw [hp, hx] at hw
     exact hw
   · intro i
-    have hw := Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective x.weights (facePerm f i)
+    have hw := Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective x.weights (facePerm
+      f i)
     change (x.map (facePerm f).symm).weights ((facePerm f).symm (facePerm f i)) =
       x.weights (facePerm f i) at hw
     simpa only [Equiv.symm_apply_apply] using hw.symm
 
-/-- Each prescribed native exit crossing is exactly an original quotient gluing in either direction. -/
+/-- Each prescribed native exit crossing is exactly an original quotient gluing in either direction.
+-/
 theorem originalQuotient_mk_edgeSectorCross (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : edgeSectorOrderedWeights c n x 2 = 0) :
     Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) ((edgeCycleSector c n).1, x) =

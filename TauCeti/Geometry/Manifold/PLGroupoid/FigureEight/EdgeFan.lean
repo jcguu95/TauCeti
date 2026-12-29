@@ -62,10 +62,13 @@ theorem continuous_edgeFanLinearInverse (n : Fin 6) : Continuous (edgeFanLinearI
   apply continuous_pi
   intro k
   fin_cases k
-  · exact (continuous_const.mul (continuous_apply 0)).sub (continuous_const.mul (continuous_apply 1))
-  · exact (continuous_const.mul (continuous_apply 1)).sub (continuous_const.mul (continuous_apply 0))
+  · exact (continuous_const.mul (continuous_apply 0)).sub (continuous_const.mul (continuous_apply
+    1))
+  · exact (continuous_const.mul (continuous_apply 1)).sub (continuous_const.mul (continuous_apply
+    0))
 
-/-- Each actual sector's transverse plane coordinates have an exact determinant-one linear homeomorphism. -/
+/-- Each actual sector's transverse plane coordinates have an exact determinant-one linear
+homeomorphism. -/
 def edgeFanLinearHomeomorph (n : Fin 6) : (Fin 2 → ℝ) ≃ₜ (Fin 2 → ℝ) where
   toFun := edgeFanLinearMap n
   invFun := edgeFanLinearInverse n

@@ -28,7 +28,6 @@ theorem radialExpandSimplex_other_le_half (x : openCoreTetrahedron) (i j : Fin 4
   rw [radialExpandSimplex_weights, radialExpandCoord_other _ _ hj.le]
   have hr0 := radialExpandScale_pos _ (maxWeight_openCore_lt x)
   have hr1 := radialExpandScale_le_one _ (maxWeight_openCore_lt x)
-  have hj0 := x.val.weights_nonneg j
   nlinarith
 
 /-- Contraction recovers every actual strict-core point after expansion. -/
@@ -95,7 +94,8 @@ theorem radialExpand_radialContract (x : deletedTetrahedron) :
         radialContractCoord_other _ _ (other_weight_lt_half x.val i j (Ne.symm hji) hip).le,
         ← mul_assoc, radialExpandScale_contract_mul _ hm (maxWeight_deleted_lt x), one_mul]
 
-/-- The same native tetrahedron with its strict cutoff is homeomorphic to its deleted-vertex carrier. -/
+/-- The same native tetrahedron with its strict cutoff is homeomorphic to its deleted-vertex
+carrier. -/
 def radialTetrahedronHomeomorph : openCoreTetrahedron ≃ₜ deletedTetrahedron where
   toFun := radialExpand
   invFun := radialContract

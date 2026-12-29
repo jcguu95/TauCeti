@@ -30,9 +30,11 @@ theorem faceNativeIndex_missing (b : Bool) (g : Fin 4) :
 /-- The inverse actual native face state retains the original point's vertex weights. -/
 theorem faceTwoState_inverse_weights (f : Fin 4) (b : Bool)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (k : Fin 4) :
-    ((faceTwoStateSimplexHomeomorph f b).symm x).weights k = x.weights ((faceTwoState f b).2 k) := by
+    ((faceTwoStateSimplexHomeomorph f b).symm x).weights k = x.weights ((faceTwoState f b).2 k) :=
+      by
   have he := (faceTwoStateSimplexHomeomorph f b).apply_symm_apply x
-  have hw := faceStatePoint_weights (faceTwoState f b) ((faceTwoStateSimplexHomeomorph f b).symm x) k
+  have hw := faceStatePoint_weights (faceTwoState f b) ((faceTwoStateSimplexHomeomorph f b).symm x)
+    k
   change ((faceTwoStateSimplexHomeomorph f b) ((faceTwoStateSimplexHomeomorph f b).symm x)).weights
     ((faceTwoState f b).2 k) = _ at hw
   rw [he] at hw

@@ -22,15 +22,18 @@ original body, face, and edge transitions and coherent orientation.
 
 namespace TauCeti.FigureEight
 
-/-- Every genuine original boundary-chart transition belongs to the actual native PL structure groupoid. -/
+/-- Every genuine original boundary-chart transition belongs to the actual native PL structure
+groupoid. -/
 theorem nativeBoundaryTransition_mem_PLGroupoid (a d a' d' : Bool) :
-    nativeBoundaryTransition a d a' d' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeBoundaryTransition a d a' d' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ ×
+      ℝ)) := by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeBoundaryTransition a d a' d', ?_⟩
   have he : (nativeBoundaryTransition a d a' d').symm = nativeBoundaryTransition a' d' a d := by
     simp only [nativeBoundaryTransition, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
-  have hs : (nativeBoundaryTransition a d a' d').target = (nativeBoundaryTransition a' d' a d).source := by
+  have hs : (nativeBoundaryTransition a d a' d').target = (nativeBoundaryTransition a' d' a
+    d).source := by
     rw [← he]
     rfl
   rw [he, hs]

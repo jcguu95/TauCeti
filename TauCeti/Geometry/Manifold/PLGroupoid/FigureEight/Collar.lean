@@ -182,13 +182,13 @@ theorem vertexConeMap_weights_lt_one (i : Fin 4) (t : VertexLevel) (y : LinkTria
     exact t.property.2
   · rw [vertexConeMap_other i t y j hj]
     have hy : y.weights ⟨j, hj⟩ ≤ 1 := by simp
-    have hy0 := y.weights_nonneg ⟨j, hj⟩
     have ht0 := t.property.1
     have ht1 := t.property.2
     nlinarith
 
 /-- The four open vertex cones in either simplex are disjoint before face gluing. -/
-theorem vertexCone_disjoint (i j : Fin 4) (hij : i ≠ j) : Disjoint (vertexCone i) (vertexCone j) := by
+theorem vertexCone_disjoint (i j : Fin 4) (hij : i ≠ j) : Disjoint (vertexCone i) (vertexCone j) :=
+    by
   apply Set.disjoint_left.mpr
   intro x hi hj
   have h := Finset.sum_le_sum_of_subset_of_nonneg
@@ -212,7 +212,8 @@ def vertexConeFaceMap (f i : Fin 4) (x : vertexCone i) : vertexCone (facePerm f 
 
 /-- Truncation of the original radial coordinates commutes with each prescribed affine face map. -/
 theorem vertexConeFaceMap_cutoff (f i : Fin 4) (x : vertexCone i) :
-    boundaryTriangleMap (facePerm f i) (vertexConeTriangle (facePerm f i) (vertexConeFaceMap f i x)) =
+    boundaryTriangleMap (facePerm f i) (vertexConeTriangle (facePerm f i) (vertexConeFaceMap f i x))
+      =
       simplexFaceMap f (boundaryTriangleMap i (vertexConeTriangle i x)) := by
   apply Convexity.StdSimplex.ext
   ext j

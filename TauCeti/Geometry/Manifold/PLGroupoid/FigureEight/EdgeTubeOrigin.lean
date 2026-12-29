@@ -32,8 +32,10 @@ theorem edgeCycleState_origin_exit (c : Fin 2) (n : Fin 6)
 /-- Consecutive actual origin representatives are equal in the unchanged original quotient. -/
 theorem originalQuotient_edgeCycleState_origin_next (c : Fin 2) (n : Fin 6)
     (z : Convexity.StdSimplex ℝ (Fin 4)) (h2 : z.weights 2 = 0) (h3 : z.weights 3 = 0) :
-    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState c n) z) =
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState c (n + 1)) z) := by
+    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState
+      c n) z) =
+      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint
+        (edgeCycleState c (n + 1)) z) := by
   have h := originalQuotient_mk_edgeSectorCross c n (faceStatePoint (edgeCycleState c n) z).2
     (edgeCycleState_origin_exit c n z h2 h3)
   rw [← edgeCycleStateSimplex_next] at h
@@ -42,8 +44,10 @@ theorem originalQuotient_edgeCycleState_origin_next (c : Fin 2) (n : Fin 6)
 /-- All six actual edge-origin states are joined to the first by original face crossings. -/
 theorem originalQuotient_edgeCycleState_origin_zero (c : Fin 2) (n : Fin 6)
     (z : Convexity.StdSimplex ℝ (Fin 4)) (h2 : z.weights 2 = 0) (h3 : z.weights 3 = 0) :
-    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState c n) z) =
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState c 0) z) := by
+    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState
+      c n) z) =
+      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint
+        (edgeCycleState c 0) z) := by
   have hs := fun k => originalQuotient_edgeCycleState_origin_next c k z h2 h3
   have h1 := (hs 0).symm
   have h2' := (hs 1).symm.trans h1

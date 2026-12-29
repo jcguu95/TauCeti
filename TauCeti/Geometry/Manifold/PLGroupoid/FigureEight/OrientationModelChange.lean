@@ -26,7 +26,8 @@ def nativeOrientationAffine : NativeChartIndex → (((ℝ × ℝ) × ℝ) →ᴬ
   | .inl (.face f _ _) => nativeFaceOrientationChange f
   | _ => ContinuousAffineMap.id ℝ _
 
-/-- The actual half-space chart adjustment is exactly the specified original affine real-coordinate change. -/
+/-- The actual half-space chart adjustment is exactly the specified original affine real-coordinate
+change. -/
 theorem nativeOrientationHomeomorph_val (i : NativeChartIndex) (q : NativeHalfSpace) :
     (nativeOrientationHomeomorph i q).val = nativeOrientationAffine i q.val := by
   cases i with
@@ -36,7 +37,8 @@ theorem nativeOrientationHomeomorph_val (i : NativeChartIndex) (q : NativeHalfSp
     | edge _ _ _ _ _ _ _ => rfl
     | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationHomeomorph, nativeOrientationAffine,
-        nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph, nativeTangentialSwapAffine_apply]
+        nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph,
+          nativeTangentialSwapAffine_apply]
   | inr _ => rfl
 
 /-- The original half-space adjustment inverse is the same actual affine involution. -/
@@ -49,7 +51,8 @@ theorem nativeOrientationHomeomorph_symm_val (i : NativeChartIndex) (q : NativeH
     | edge _ _ _ _ _ _ _ => rfl
     | face f _ _ =>
       by_cases hf : f = 3 <;> simp [nativeOrientationHomeomorph, nativeOrientationAffine,
-        nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph, nativeTangentialSwapAffine_apply]
+        nativeFaceOrientationChange, hf, nativeTangentialSwapHomeomorph,
+          nativeTangentialSwapAffine_apply]
   | inr _ => rfl
 
 /-- Each actual real-coordinate adjustment is involutive on the entire native real model. -/
@@ -65,17 +68,22 @@ theorem nativeOrientationAffine_involutive (i : NativeChartIndex) (q : (ℝ × �
         nativeTangentialSwapAffine_apply]
   | inr _ => rfl
 
-/-- The true original quotient chart value after adjustment is the actual half-space coordinate change. -/
+/-- The true original quotient chart value after adjustment is the actual half-space coordinate
+change. -/
 theorem nativeOrientedChart_apply (i : NativeChartIndex) (q : CompactCore) :
     nativeOrientedChart i q = nativeOrientationHomeomorph i (nativeChart i q) := rfl
 
-/-- The true original quotient inverse after adjustment uses the actual inverse half-space change. -/
+/-- The true original quotient inverse after adjustment uses the actual inverse half-space change.
+-/
 theorem nativeOrientedChart_symm_apply (i : NativeChartIndex) (q : NativeHalfSpace) :
-    (nativeOrientedChart i).symm q = (nativeChart i).symm ((nativeOrientationHomeomorph i).symm q) := rfl
+    (nativeOrientedChart i).symm q = (nativeChart i).symm ((nativeOrientationHomeomorph i).symm q)
+      := rfl
 
-/-- The adjusted original target is precisely the inverse image under the genuine coordinate change. -/
+/-- The adjusted original target is precisely the inverse image under the genuine coordinate change.
+-/
 theorem nativeOrientedChart_target (i : NativeChartIndex) :
-    (nativeOrientedChart i).target = (nativeOrientationHomeomorph i).symm ⁻¹' (nativeChart i).target := by
+    (nativeOrientedChart i).target = (nativeOrientationHomeomorph i).symm ⁻¹' (nativeChart i).target
+      := by
   change univ ∩ (nativeOrientationHomeomorph i).symm ⁻¹' (nativeChart i).target = _
   simp
 

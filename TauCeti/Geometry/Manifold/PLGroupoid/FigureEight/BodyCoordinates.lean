@@ -40,7 +40,8 @@ theorem positiveTetrahedron_coordinates_mem (c : Fin 2) (n : Fin 6) (x : positiv
   rw [edgeSectorCoordinates_recover]
   exact x.property (edgeSectorOrder c n k)
 
-/-- The native inverse simplex of a positive plane-region point has positive original vertex weights. -/
+/-- The native inverse simplex of a positive plane-region point has positive original vertex
+weights. -/
 theorem bodyPlaneRegion_simplex_mem (c : Fin 2) (n : Fin 6) (q : bodyPlaneRegion n) :
     edgeSectorSimplex c n ⟨q.val, fun k => (q.property k).le⟩ ∈ positiveTetrahedron := by
   intro i
@@ -50,15 +51,18 @@ theorem bodyPlaneRegion_simplex_mem (c : Fin 2) (n : Fin 6) (q : bodyPlaneRegion
   exact q.property k
 
 /-- The actual native positive simplex is homeomorphic to its open affine coordinate region. -/
-def positiveSimplexPlaneHomeomorph (c : Fin 2) (n : Fin 6) : positiveTetrahedron ≃ₜ bodyPlaneRegion n where
+def positiveSimplexPlaneHomeomorph (c : Fin 2) (n : Fin 6) : positiveTetrahedron ≃ₜ bodyPlaneRegion
+    n where
   toFun x := ⟨edgeSectorCoordinates c n x.val, positiveTetrahedron_coordinates_mem c n x⟩
-  invFun q := ⟨edgeSectorSimplex c n ⟨q.val, fun k => (q.property k).le⟩, bodyPlaneRegion_simplex_mem c n q⟩
+  invFun q := ⟨edgeSectorSimplex c n ⟨q.val, fun k => (q.property k).le⟩,
+    bodyPlaneRegion_simplex_mem c n q⟩
   left_inv x := by
     apply Subtype.ext
     apply edgeSectorCoordinates_injective c n
     exact edgeSectorSimplex_coordinates c n _
   right_inv q := Subtype.ext (edgeSectorSimplex_coordinates c n _)
-  continuous_toFun := ((continuous_edgeSectorCoordinates c n).comp continuous_subtypeVal).subtype_mk _
+  continuous_toFun := ((continuous_edgeSectorCoordinates c n).comp continuous_subtypeVal).subtype_mk
+    _
   continuous_invFun := ((continuous_edgeSectorSimplex c n).comp
     (continuous_subtypeVal.subtype_mk (fun q => fun k => (q.property k).le))).subtype_mk _
 

@@ -47,7 +47,8 @@ theorem isClosedMap_originalQuotient_mk : IsClosedMap
 
 /-- Every actual original face-equivalence fiber is compact in the same native carrier. -/
 theorem isCompact_originalQuotient_fiber (q : OriginalQuotient) : IsCompact
-    ((@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) ⁻¹' {q}) := by
+    ((@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) ⁻¹' {q}) :=
+      by
   obtain ⟨x, rfl⟩ := Quotient.mk_surjective q
   have hs : IsClosed {y : OriginalPieces | Relation.EqvGen OriginalFaceIdentification x y} :=
     isClosed_originalEqvGen.preimage (continuous_const.prodMk continuous_id)
@@ -62,7 +63,8 @@ theorem isCompact_originalQuotient_fiber (q : OriginalQuotient) : IsCompact
   · intro h
     exact (Quotient.sound h).symm
 
-/-- The actual original native face-quotient map is proper, with no Hausdorff quotient assumption. -/
+/-- The actual original native face-quotient map is proper, with no Hausdorff quotient assumption.
+-/
 theorem isProperMap_originalQuotient_mk : IsProperMap
     (@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) :=
   isProperMap_iff_isClosedMap_and_compact_fibers.mpr

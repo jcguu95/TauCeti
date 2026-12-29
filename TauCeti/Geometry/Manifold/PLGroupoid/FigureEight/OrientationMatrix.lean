@@ -29,14 +29,16 @@ def nativeCoordinateLinearEquiv : ((ℝ × ℝ) × ℝ) ≃ₗ[ℝ] (Fin 3 → �
   map_add' q r := by funext i; fin_cases i <;> rfl
   map_smul' c q := by funext i; fin_cases i <;> rfl
 
-/-- The original ordered product vectors are the true inverse images of the standard coordinate basis. -/
+/-- The original ordered product vectors are the true inverse images of the standard coordinate
+basis. -/
 theorem nativeCoordinateLinearEquiv_symm_single (j : Fin 3) :
     nativeCoordinateLinearEquiv.symm (Pi.single j 1) = nativeCoordinateVector j := by
   let v : Fin 3 → ℝ := Pi.single j 1
   change ((v 0, v 1), v 2) = nativeCoordinateVector j
   fin_cases j <;> simp [v, nativeCoordinateVector]
 
-/-- The native affine matrix is precisely the standard matrix of the actual conjugated continuous linear part. -/
+/-- The native affine matrix is precisely the standard matrix of the actual conjugated continuous
+linear part. -/
 theorem nativeAffineMatrix_eq_toMatrix (A : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)) :
     nativeAffineMatrix A = LinearMap.toMatrix'
       (nativeCoordinateLinearEquiv.toLinearMap.comp
@@ -50,11 +52,13 @@ theorem nativeAffineMatrix_eq_toMatrix (A : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((
 /-- Matrices of actual native affine chart compositions multiply in the same ordered model basis. -/
 theorem nativeAffineMatrix_comp (A B : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)) :
     nativeAffineMatrix (A.comp B) = nativeAffineMatrix A * nativeAffineMatrix B := by
-  rw [nativeAffineMatrix_eq_toMatrix, nativeAffineMatrix_eq_toMatrix, nativeAffineMatrix_eq_toMatrix,
+  rw [nativeAffineMatrix_eq_toMatrix, nativeAffineMatrix_eq_toMatrix,
+    nativeAffineMatrix_eq_toMatrix,
     ← LinearMap.toMatrix'_comp]
   congr 1
 
-/-- Determinants of actual native affine chart compositions multiply in the same original coordinates. -/
+/-- Determinants of actual native affine chart compositions multiply in the same original
+coordinates. -/
 theorem nativeAffineDet_comp (A B : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)) :
     nativeAffineDet (A.comp B) = nativeAffineDet A * nativeAffineDet B := by
   simp only [nativeAffineDet, nativeAffineMatrix_comp, Matrix.det_mul]
@@ -71,7 +75,8 @@ theorem nativeAffineMatrix_id :
 theorem nativeAffineDet_id : nativeAffineDet (ContinuousAffineMap.id ℝ ((ℝ × ℝ) × ℝ)) = 1 := by
   simp only [nativeAffineDet, nativeAffineMatrix_id, Matrix.det_one]
 
-/-- Two negative original chart matrices give a positive actual transition whenever the source inverse is exact. -/
+/-- Two negative original chart matrices give a positive actual transition whenever the source
+inverse is exact. -/
 theorem nativeAffineDet_transition_pos (A A' B : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ))
     (hA : nativeAffineDet A < 0) (hA' : nativeAffineDet A' < 0)
     (hAB : A.comp B = ContinuousAffineMap.id ℝ ((ℝ × ℝ) × ℝ)) :

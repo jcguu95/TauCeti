@@ -34,7 +34,8 @@ theorem isPLOn_nativeEdgeToSimple (c : Fin 2) (δ l r : ℝ)
     TauCeti.IsPLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘ nativeEdgeToSimple c δ l r hl hr p j ∘
         (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm)
-      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (nativeEdgeToSimple c δ l r hl hr p j).source ∩
+      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (nativeEdgeToSimple c δ l r hl hr p
+        j).source ∩
         range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
   apply isPLOn_transition_of_affine_inverse_branches
     (nativeInteriorChart (.edge c δ l r hl hr p)) (nativeSimpleChart j)

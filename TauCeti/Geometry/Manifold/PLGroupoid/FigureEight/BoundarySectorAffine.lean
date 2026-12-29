@@ -42,7 +42,8 @@ def boundaryNormalizedPlane (b : Bool) (i : Fin 4) (w : Fin 4 → ℝ) : ℝ × 
 
 /-- The true original-weight source of a native normalized local boundary rectangle. -/
 def boundarySectorSource (b : Bool) (i : Fin 4) (a d : ℝ) : Set (Fin 4 → ℝ) :=
-  {w | w i < 1 ∧ nativeTorusProjection (boundaryNormalizedPlane b i w) ∈ (torusLocalChart a d).source}
+  {w | w i < 1 ∧ nativeTorusProjection (boundaryNormalizedPlane b i w) ∈ (torusLocalChart a
+    d).source}
 
 /-- Original transverse scaling of the actual local torus lift, with the original inward height. -/
 def boundarySectorCoordinates (b : Bool) (i : Fin 4) (a d : ℝ) (w : Fin 4 → ℝ) : (ℝ × ℝ) × ℝ :=
@@ -85,18 +86,20 @@ theorem boundarySectorCoordinates_eq_affine (b : Bool) (i : Fin 4) (a d : ℝ) (
   apply Prod.ext
   · apply Prod.ext
     · dsimp [boundaryNormalizedPlane]
-      field_simp
+      field_simp [hn]
     · dsimp [boundaryNormalizedPlane]
-      field_simp
+      field_simp [hn]
       ring
   · rfl
 
-/-- Every actual native boundary-sector point has one genuine affine original-weight formula near it. -/
+/-- Every actual native boundary-sector point has one genuine affine original-weight formula near
+it. -/
 theorem boundarySectorCoordinates_local_affine (b : Bool) (i : Fin 4) (a d : ℝ)
     (w : Fin 4 → ℝ) (hw : w ∈ boundarySectorSource b i a d) :
     ∃ n m : ℤ, ∃ V : Set (Fin 4 → ℝ), V ∈ 𝓝 w ∧
       EqOn (boundarySectorCoordinates b i a d) (boundarySectorAffine b i n m) V := by
-  obtain ⟨n, m, U, hU, hwU, he⟩ := torusLocalChart_local_affine a d (boundaryNormalizedPlane b i w) hw.2
+  obtain ⟨n, m, U, hU, hwU, he⟩ := torusLocalChart_local_affine a d (boundaryNormalizedPlane b i w)
+    hw.2
   let V := {q : Fin 4 → ℝ | q i < 1} ∩ boundaryNormalizedPlane b i ⁻¹' U
   have hV : V ∈ 𝓝 w := inter_mem
     ((isOpen_lt (continuous_apply i) continuous_const).mem_nhds hw.1)

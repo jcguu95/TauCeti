@@ -22,9 +22,11 @@ Coherent PL orientation remains a separate requirement for the full task.
 
 namespace TauCeti.FigureEight
 
-/-- Every genuine original interior-chart transition belongs to the actual native PL structure groupoid. -/
+/-- Every genuine original interior-chart transition belongs to the actual native PL structure
+groupoid. -/
 theorem nativeInteriorTransition_mem_PLGroupoid (j j' : NativeInteriorIndex) :
-    nativeInteriorTransition j j' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeInteriorTransition j j' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))
+      := by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeInteriorTransition j j', ?_⟩
   have he : (nativeInteriorTransition j j').symm = nativeInteriorTransition j' j := by
@@ -36,13 +38,16 @@ theorem nativeInteriorTransition_mem_PLGroupoid (j j' : NativeInteriorIndex) :
   rw [he, hs]
   exact isPLOn_nativeInteriorTransition j' j
 
-/-- Every actual native boundary-to-interior transition belongs to the original PL structure groupoid. -/
+/-- Every actual native boundary-to-interior transition belongs to the original PL structure
+groupoid. -/
 theorem nativeBoundaryToInterior_mem_PLGroupoid (a d : Bool) (j : NativeInteriorIndex) :
-    nativeBoundaryToInterior a d j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeBoundaryToInterior a d j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))
+      := by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeBoundaryToInterior a d j, ?_⟩
   have he : (nativeBoundaryToInterior a d j).symm = nativeInteriorToBoundary j a d := by
-    simp only [nativeBoundaryToInterior, nativeInteriorToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToInterior, nativeInteriorToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   have hs : (nativeBoundaryToInterior a d j).target = (nativeInteriorToBoundary j a d).source := by
     rw [← he]
@@ -50,17 +55,21 @@ theorem nativeBoundaryToInterior_mem_PLGroupoid (a d : Bool) (j : NativeInterior
   rw [he, hs]
   exact isPLOn_nativeInteriorToBoundary j a d
 
-/-- Every actual native interior-to-boundary transition belongs to the original PL structure groupoid. -/
+/-- Every actual native interior-to-boundary transition belongs to the original PL structure
+groupoid. -/
 theorem nativeInteriorToBoundary_mem_PLGroupoid (j : NativeInteriorIndex) (a d : Bool) :
-    nativeInteriorToBoundary j a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeInteriorToBoundary j a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))
+      := by
   have he : nativeInteriorToBoundary j a d = (nativeBoundaryToInterior a d j).symm := by
-    simp only [nativeBoundaryToInterior, nativeInteriorToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToInterior, nativeInteriorToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   rw [he]
   exact (TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))).symm
     (nativeBoundaryToInterior_mem_PLGroupoid a d j)
 
-/-- Every transition between the complete original native chart family belongs to the actual PL groupoid. -/
+/-- Every transition between the complete original native chart family belongs to the actual PL
+groupoid. -/
 theorem nativeChartTransition_mem_PLGroupoid (i j : NativeChartIndex) :
     (nativeChart i).symm.trans (nativeChart j) ∈
       TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
@@ -74,7 +83,8 @@ theorem nativeChartTransition_mem_PLGroupoid (i j : NativeChartIndex) :
     | inl j => exact nativeBoundaryToInterior_mem_PLGroupoid ab.1 ab.2 j
     | inr cd => exact nativeBoundaryTransition_mem_PLGroupoid ab.1 ab.2 cd.1 cd.2
 
-/-- The complete original compact-core atlas is a PL manifold in the actual three-dimensional half-space model. -/
+/-- The complete original compact-core atlas is a PL manifold in the actual three-dimensional
+half-space model. -/
 instance nativeCoreHasGroupoid : HasGroupoid CompactCore
     (TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
   constructor

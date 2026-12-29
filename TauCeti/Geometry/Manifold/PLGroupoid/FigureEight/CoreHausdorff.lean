@@ -28,7 +28,8 @@ theorem originalEqvGen_mem_truncated {x y : OriginalPieces}
     (h : Relation.EqvGen OriginalFaceIdentification x y) :
     x.2 ∈ truncatedTetrahedron ↔ y.2 ∈ truncatedTetrahedron := by
   have hm := originalEqvGen_maxWeight h
-  have he (z : Convexity.StdSimplex ℝ (Fin 4)) : z ∈ truncatedTetrahedron ↔ maxWeight z ≤ 3 / 4 := by
+  have he (z : Convexity.StdSimplex ℝ (Fin 4)) : z ∈ truncatedTetrahedron ↔ maxWeight z ≤ 3 / 4 :=
+    by
     simp only [truncatedTetrahedron, Set.mem_iInter, Set.mem_ofPred_eq]
     constructor
     · exact maxWeight_le z (3 / 4)
@@ -51,7 +52,7 @@ theorem originalEqvGen_restrict_truncated {x y : OriginalPieces}
     intro hx hy
     exact Relation.EqvGen.rel _ _ (originalFaceIdentification_truncated h hx hy)
   | refl _ =>
-    intro hx hy
+    intro hx _
     exact Relation.EqvGen.refl _
   | symm _ _ _ ih =>
     intro hx hy
@@ -63,7 +64,8 @@ theorem originalEqvGen_restrict_truncated {x y : OriginalPieces}
 
 /-- The actual compact core includes in the same original untruncated prescribed-face quotient. -/
 def coreOriginalInclusion : CompactCore → OriginalQuotient :=
-  Quotient.lift (fun x => Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (x.1, x.2.val))
+  Quotient.lift (fun x => Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (x.1,
+    x.2.val))
     (fun _ _ h => Quotient.sound (eqvGen_faceIdentification_original h))
 
 /-- The same original inclusion is continuous on the actual compact quotient. -/
@@ -71,7 +73,8 @@ theorem continuous_coreOriginalInclusion : Continuous coreOriginalInclusion :=
   (continuous_quot_mk.comp (continuous_fst.prodMk
     (continuous_subtypeVal.comp continuous_snd))).quotient_lift _
 
-/-- No extra point identifications arise by inclusion of the actual compact core in the original quotient. -/
+/-- No extra point identifications arise by inclusion of the actual compact core in the original
+quotient. -/
 theorem coreOriginalInclusion_injective : Function.Injective coreOriginalInclusion := by
   intro x y
   induction x using Quotient.inductionOn with
@@ -86,7 +89,8 @@ theorem coreOriginalInclusion_injective : Function.Injective coreOriginalInclusi
 theorem isClosedEmbedding_coreOriginalInclusion : IsClosedEmbedding coreOriginalInclusion :=
   continuous_coreOriginalInclusion.isClosedEmbedding coreOriginalInclusion_injective
 
-/-- The actual compact core is Hausdorff in its original native prescribed-face quotient topology. -/
+/-- The actual compact core is Hausdorff in its original native prescribed-face quotient topology.
+-/
 instance : T2Space CompactCore := isClosedEmbedding_coreOriginalInclusion.toIsEmbedding.t2Space
 
 end TauCeti.FigureEight

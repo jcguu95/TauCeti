@@ -22,7 +22,8 @@ open Topology Set Filter
 
 namespace TauCeti.FigureEight
 
-/-- PL maps on the traces of a finite original convex-polyhedron cover glue in the actual real three-dimensional model. -/
+/-- PL maps on the traces of a finite original convex-polyhedron cover glue in the actual real
+three-dimensional model. -/
 theorem isPLOn_of_finite_polyhedral_cover {ι : Type*} [Finite ι]
     {f : ((ℝ × ℝ) × ℝ) → ((ℝ × ℝ) × ℝ)} {s : Set ((ℝ × ℝ) × ℝ)}
     (C : ι → Set ((ℝ × ℝ) × ℝ)) (hC : ∀ i, TauCeti.IsConvexPolyhedron (C i))

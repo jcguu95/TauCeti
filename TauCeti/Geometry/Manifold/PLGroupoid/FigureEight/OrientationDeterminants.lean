@@ -22,7 +22,9 @@ namespace TauCeti.FigureEight
 
 /-- The exact original vertex order in every prescribed native edge sector. -/
 theorem edgeSectorOrder_table (c : Fin 2) (n : Fin 6) :
-    edgeSectorOrder c n = ![![![0, 1, 3, 2], ![0, 2, 1, 3], ![3, 1, 2, 0], ![0, 1, 3, 2], ![0, 2, 1, 3], ![3, 1, 2, 0]], ![![0, 3, 2, 1], ![3, 0, 1, 2], ![2, 3, 1, 0], ![1, 2, 3, 0], ![2, 1, 0, 3], ![3, 2, 0, 1]]] c n := by
+    edgeSectorOrder c n = ![![![0, 1, 3, 2], ![0, 2, 1, 3], ![3, 1, 2, 0], ![0, 1, 3, 2], ![0, 2, 1,
+      3], ![3, 1, 2, 0]], ![![0, 3, 2, 1], ![3, 0, 1, 2], ![2, 3, 1, 0], ![1, 2, 3, 0], ![2, 1, 0,
+      3], ![3, 2, 0, 1]]] c n := by
   revert c n
   decide
 
@@ -37,19 +39,23 @@ theorem nativeAffineDet_originalSectorAffine (c : Fin 2) (n : Fin 6) :
 
 /-- The exact original vertex order on both native branches of every inherited face. -/
 theorem faceTwoState_table (f : Fin 4) (b : Bool) (k : Fin 4) :
-    (faceTwoState f b).2 k = (if b then ![![0, 2, 3, 1], ![3, 2, 1, 0], ![3, 1, 0, 2], ![0, 2, 1, 3]] else ![![3, 1, 2, 0], ![0, 3, 2, 1], ![0, 1, 3, 2], ![0, 1, 2, 3]]) f k := by
+    (faceTwoState f b).2 k = (if b then ![![0, 2, 3, 1], ![3, 2, 1, 0], ![3, 1, 0, 2], ![0, 2, 1,
+      3]] else ![![3, 1, 2, 0], ![0, 3, 2, 1], ![0, 1, 3, 2], ![0, 1, 2, 3]]) f k := by
   revert f b k
   decide
 
-/-- Both original inherited-face branches have the same determinant with their actual signed normal. -/
+/-- Both original inherited-face branches have the same determinant with their actual signed normal.
+-/
 theorem nativeAffineDet_originalFaceAffine (f : Fin 4) (b : Bool) :
     nativeAffineDet (originalFaceAffine f b) = if f = 3 then -1 else 1 := by
   simp only [nativeAffineDet, Matrix.det_fin_three, nativeAffineMatrix_apply]
   fin_cases f <;> cases b <;>
     norm_num [nativeCoordinateValues, nativeCoordinateVector, originalFaceAffine,
-      originalWeightsAffine_apply, planeModelAffineMap_apply, nativeFaceCoordinatesCLM, faceTwoState_table]
+      originalWeightsAffine_apply, planeModelAffineMap_apply, nativeFaceCoordinatesCLM,
+        faceTwoState_table]
 
-/-- Every actual original boundary branch has the same negative determinant, for arbitrary integer periods. -/
+/-- Every actual original boundary branch has the same negative determinant, for arbitrary integer
+periods. -/
 theorem nativeAffineDet_originalBoundaryAffine (b : Bool) (i : Fin 4) (n m : ℤ) :
     nativeAffineDet (originalBoundaryAffine b i n m) = -16 := by
   simp only [nativeAffineDet, Matrix.det_fin_three, nativeAffineMatrix_apply]

@@ -24,27 +24,29 @@ namespace TauCeti.FigureEight
 local instance : Nonempty NativeHalfSpace := ⟨⟨0, by norm_num⟩⟩
 
 /-- Extend a genuine open-subspace homeomorphism to its native open partial chart. -/
-def nativeChartFromHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty Y]
+def nativeChartFromHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
-    OpenPartialHomeomorph X Y :=
-  (e.transOpenPartialHomeomorph
+    OpenPartialHomeomorph X Y := by
+  letI : Nonempty Y := ⟨(Classical.arbitrary t).val⟩
+  exact (e.transOpenPartialHomeomorph
     (ht.isOpenEmbedding_subtypeVal.toOpenPartialHomeomorph (Subtype.val : t → Y))).liftOpenEmbedding
       hs.isOpenEmbedding_subtypeVal
 
 /-- The extended native chart has exactly the genuine original open source. -/
-theorem nativeChartFromHomeomorph_source {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty Y]
+theorem nativeChartFromHomeomorph_source {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
     (nativeChartFromHomeomorph hs ht e).source = s := by
   simp [nativeChartFromHomeomorph]
 
 /-- The extended native chart has exactly the genuine original open coordinate image. -/
-theorem nativeChartFromHomeomorph_target {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty Y]
+theorem nativeChartFromHomeomorph_target {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
     (nativeChartFromHomeomorph hs ht e).target = t := by
   simp [nativeChartFromHomeomorph]
 
-/-- On its actual original source the extended native chart agrees with the genuine subspace homeomorphism. -/
-theorem nativeChartFromHomeomorph_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [Nonempty Y]
+/-- On its actual original source the extended native chart agrees with the genuine subspace
+homeomorphism. -/
+theorem nativeChartFromHomeomorph_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) (q : s) :
     nativeChartFromHomeomorph hs ht e q.val = (e q).val := by
   rw [nativeChartFromHomeomorph, OpenPartialHomeomorph.liftOpenEmbedding_apply]
@@ -70,12 +72,14 @@ def coreBoundaryChart (a b : ℝ) : OpenPartialHomeomorph CompactCore NativeHalf
     (coreBoundaryScaledHomeomorph a b)
 
 /-- The actual native boundary chart retains exactly its original open tube source. -/
-theorem coreBoundaryChart_source (a b : ℝ) : (coreBoundaryChart a b).source = CoreBoundaryTube a b := by
+theorem coreBoundaryChart_source (a b : ℝ) : (coreBoundaryChart a b).source = CoreBoundaryTube a b
+    := by
   let : Nonempty (boundaryScaledRegion a b) := boundaryScaledRegion_nonempty a b
   exact nativeChartFromHomeomorph_source _ _ _
 
 /-- The actual native boundary chart retains exactly its genuine open half-space image. -/
-theorem coreBoundaryChart_target (a b : ℝ) : (coreBoundaryChart a b).target = boundaryScaledRegion a b := by
+theorem coreBoundaryChart_target (a b : ℝ) : (coreBoundaryChart a b).target = boundaryScaledRegion a
+    b := by
   let : Nonempty (boundaryScaledRegion a b) := boundaryScaledRegion_nonempty a b
   exact nativeChartFromHomeomorph_target _ _ _
 
@@ -85,7 +89,8 @@ theorem truncation_boundaryChart_cover (q : CompactCore) (hq : q ∈ TruncationL
   obtain ⟨i, j, h⟩ := truncation_boundaryTube_cover q hq
   exact ⟨i, j, by rw [coreBoundaryChart_source]; exact h⟩
 
-/-- On the genuine source, the native boundary chart meets the model frontier exactly at truncation points. -/
+/-- On the genuine source, the native boundary chart meets the model frontier exactly at truncation
+points. -/
 theorem coreBoundaryChart_frontier_iff (a b : ℝ) (q : CompactCore) (hq : q ∈ CoreBoundaryTube a b) :
     TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) (coreBoundaryChart a b q) ∈
       frontier (range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) ↔ q ∈ TruncationLocus := by

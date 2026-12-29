@@ -30,7 +30,8 @@ namespace TauCeti.FigureEight
 theorem nativeCore_isBoundaryPoint_iff (q : CompactCore) :
     (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).IsBoundaryPoint q ↔ q ∈ TruncationLocus := by
   simpa only [ModelWithCorners.IsBoundaryPoint, extChartAt_coe, Function.comp_apply,
-    nativeCore_chartAt] using nativeChart_frontier_iff (nativeChartIndexAt q) q (mem_nativeChart_source q)
+    nativeCore_chartAt] using nativeChart_frontier_iff (nativeChartIndexAt q) q
+      (mem_nativeChart_source q)
 
 /-- The actual preferred-chart model interior is exactly the strict native compact core. -/
 theorem nativeCore_isInteriorPoint_iff (q : CompactCore) :
@@ -38,7 +39,8 @@ theorem nativeCore_isInteriorPoint_iff (q : CompactCore) :
   rw [ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint, nativeCore_isBoundaryPoint_iff]
 
 /-- The actual native model boundary retains the original truncation subspace. -/
-theorem nativeCore_boundary : (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).boundary CompactCore = TruncationLocus := by
+theorem nativeCore_boundary : (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).boundary CompactCore =
+    TruncationLocus := by
   ext q
   exact nativeCore_isBoundaryPoint_iff q
 
@@ -58,18 +60,21 @@ def nativeCoreInteriorHomeomorph :
     (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).interior CompactCore ≃ₜ CoreWithoutTruncation :=
   Homeomorph.setCongr nativeCore_interior
 
-/-- The actual native manifold interior uses precisely the original deleted-ideal-vertex face quotient. -/
+/-- The actual native manifold interior uses precisely the original deleted-ideal-vertex face
+quotient. -/
 def nativeCoreInteriorDeletedHomeomorph :
     (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).interior CompactCore ≃ₜ OriginalDeletedQuotient :=
   nativeCoreInteriorHomeomorph.trans coreWithoutTruncationHomeomorph
 
 /-- The actual native model interior is open in the original compact-core quotient topology. -/
-theorem isOpen_nativeCore_interior : IsOpen ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).interior CompactCore) := by
+theorem isOpen_nativeCore_interior : IsOpen ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).interior
+    CompactCore) := by
   rw [nativeCore_interior]
   exact isOpen_coreWithoutTruncation
 
 /-- The actual native model boundary is closed in the original compact-core quotient topology. -/
-theorem isClosed_nativeCore_boundary : IsClosed ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).boundary CompactCore) := by
+theorem isClosed_nativeCore_boundary : IsClosed ((TauCeti.modelWithCornersHalfSpace (ℝ ×
+    ℝ)).boundary CompactCore) := by
   rw [nativeCore_boundary]
   rw [← range_boundaryLinkInclusion]
   exact isClosedEmbedding_boundaryLinkInclusion.isClosed_range

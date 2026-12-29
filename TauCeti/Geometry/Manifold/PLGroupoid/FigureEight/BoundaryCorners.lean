@@ -78,9 +78,11 @@ theorem boundaryCorner_canonical_false_0 (j : Fin 4) (hj : j ≠ 0) :
   · exact (hj rfl).elim
   · rfl
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 1 0 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2 0 1 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 1 0 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2
+        0 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 1 0 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 0 2 1 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 1 0 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 0
+        2 1 (by decide) (by decide) (by decide)).symm
 
 /-- Actual prescribed corner paths from native triangle false 1 to a fundamental vertex. -/
 theorem boundaryCorner_canonical_false_1 (j : Fin 4) (hj : j ≠ 1) :
@@ -92,9 +94,11 @@ theorem boundaryCorner_canonical_false_1 (j : Fin 4) (hj : j ≠ 1) :
   · rfl
   · exact (hj rfl).elim
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 0 1 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 1 3 0 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 0 1 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 1
+        3 0 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 0 1 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3 1 0 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 0 1 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3
+        1 0 (by decide) (by decide) (by decide)).symm
 
 /-- Actual prescribed corner paths from native triangle false 2 to a fundamental vertex. -/
 theorem boundaryCorner_canonical_false_2 (j : Fin 4) (hj : j ≠ 2) :
@@ -104,11 +108,13 @@ theorem boundaryCorner_canonical_false_2 (j : Fin 4) (hj : j ≠ 2) :
         (tileVertex_ne false _ 0) := by
   fin_cases j
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 1 2 0 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2 1 0 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 1 2 0 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2
+        1 0 (by decide) (by decide) (by decide)).symm
   · rfl
   · exact (hj rfl).elim
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 1 2 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3 2 1 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 1 2 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3
+        2 1 (by decide) (by decide) (by decide)).symm
 
 /-- Actual prescribed corner paths from native triangle false 3 to a fundamental vertex. -/
 theorem boundaryCorner_canonical_false_3 (j : Fin 4) (hj : j ≠ 3) :
@@ -119,9 +125,11 @@ theorem boundaryCorner_canonical_false_3 (j : Fin 4) (hj : j ≠ 3) :
   fin_cases j
   · rfl
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 0 3 1 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3 0 1 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 0 3 1 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3
+        0 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      ((boundaryCorner_glue 0 3 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2 3 0 (by decide) (by decide) (by decide)).symm
+      ((boundaryCorner_glue 0 3 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2
+        3 0 (by decide) (by decide) (by decide)).symm
   · exact (hj rfl).elim
 
 /-- Actual prescribed corner paths from native triangle true 0 to a fundamental vertex. -/
@@ -133,7 +141,9 @@ theorem boundaryCorner_canonical_true_0 (j : Fin 4) (hj : j ≠ 0) :
   fin_cases j
   · exact (hj rfl).elim
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      (((boundaryCorner_glue 3 0 2 (by decide) (by decide) (by decide)).symm).trans (boundaryCorner_glue 1 0 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 2 0 1 (by decide) (by decide) (by decide)).symm
+      (((boundaryCorner_glue 3 0 2 (by decide) (by decide) (by decide)).symm).trans
+        (boundaryCorner_glue 1 0 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue
+        2 0 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
       (boundaryCorner_glue 3 0 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
@@ -147,7 +157,9 @@ theorem boundaryCorner_canonical_true_1 (j : Fin 4) (hj : j ≠ 1) :
         (tileVertex_ne false _ 0) := by
   fin_cases j
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      (((boundaryCorner_glue 2 1 3 (by decide) (by decide) (by decide)).symm).trans (boundaryCorner_glue 0 1 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 3 1 0 (by decide) (by decide) (by decide)).symm
+      (((boundaryCorner_glue 2 1 3 (by decide) (by decide) (by decide)).symm).trans
+        (boundaryCorner_glue 0 1 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue
+        3 1 0 (by decide) (by decide) (by decide)).symm
   · exact (hj rfl).elim
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
       (boundaryCorner_glue 3 2 1 (by decide) (by decide) (by decide)).symm
@@ -164,7 +176,9 @@ theorem boundaryCorner_canonical_true_2 (j : Fin 4) (hj : j ≠ 2) :
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
       (boundaryCorner_glue 3 1 0 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      (((boundaryCorner_glue 3 1 2 (by decide) (by decide) (by decide)).symm).trans (boundaryCorner_glue 0 1 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 1 3 0 (by decide) (by decide) (by decide)).symm
+      (((boundaryCorner_glue 3 1 2 (by decide) (by decide) (by decide)).symm).trans
+        (boundaryCorner_glue 0 1 2 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue
+        1 3 0 (by decide) (by decide) (by decide)).symm
   · exact (hj rfl).elim
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
       (boundaryCorner_glue 1 3 0 (by decide) (by decide) (by decide)).symm
@@ -177,7 +191,9 @@ theorem boundaryCorner_canonical_true_3 (j : Fin 4) (hj : j ≠ 3) :
         (tileVertex_ne false _ 0) := by
   fin_cases j
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
-      (((boundaryCorner_glue 2 0 3 (by decide) (by decide) (by decide)).symm).trans (boundaryCorner_glue 1 0 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue 0 2 1 (by decide) (by decide) (by decide)).symm
+      (((boundaryCorner_glue 2 0 3 (by decide) (by decide) (by decide)).symm).trans
+        (boundaryCorner_glue 1 0 3 (by decide) (by decide) (by decide))).trans (boundaryCorner_glue
+        0 2 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using
       (boundaryCorner_glue 2 0 1 (by decide) (by decide) (by decide)).symm
   · simpa [boundaryCornerRow, tileRow, tileVertex, facePerm] using

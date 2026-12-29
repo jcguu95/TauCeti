@@ -40,7 +40,12 @@ def boundaryHeightModelHomeomorph (a b : ℝ) :
     Ico (0 : ℝ) (1 / 4) × (torusLocalChart a b).target ≃ₜ boundaryModelRegion a b where
   toFun p := ⟨⟨(p.2.val, p.1.val), p.1.property.1⟩, ⟨p.1.property.2, p.2.property⟩⟩
   invFun q := (⟨q.val.val.2, ⟨q.val.property, q.property.1⟩⟩, ⟨q.val.val.1, q.property.2⟩)
-  left_inv p := by apply Prod.ext; apply Subtype.ext; rfl; apply Subtype.ext; rfl
+  left_inv p := by
+    apply Prod.ext
+    · apply Subtype.ext
+      rfl
+    · apply Subtype.ext
+      rfl
   right_inv q := by apply Subtype.ext; apply Subtype.ext; rfl
   continuous_toFun := (((continuous_subtypeVal.comp continuous_snd).prodMk
     (continuous_subtypeVal.comp continuous_fst)).subtype_mk _).subtype_mk _
@@ -54,10 +59,12 @@ def coreBoundaryModelHomeomorph (a b : ℝ) : CoreBoundaryTube a b ≃ₜ bounda
 
 /-- The actual model coordinate retains cutoff minus the original native radius. -/
 theorem coreBoundaryModelHomeomorph_height (a b : ℝ) (q : CoreBoundaryTube a b) :
-    (coreBoundaryModelHomeomorph a b q).val.val.2 = 3 / 4 - originalMaxWeight (coreOriginalInclusion q.val) :=
+    (coreBoundaryModelHomeomorph a b q).val.val.2 = 3 / 4 - originalMaxWeight (coreOriginalInclusion
+      q.val) :=
   coreBoundaryHeightHomeomorph_height a b q
 
-/-- The model frontier of the actual native boundary chart is exactly the genuine truncation locus. -/
+/-- The model frontier of the actual native boundary chart is exactly the genuine truncation locus.
+-/
 theorem coreBoundaryModelHomeomorph_frontier_iff (a b : ℝ) (q : CoreBoundaryTube a b) :
     TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) (coreBoundaryModelHomeomorph a b q).val ∈
       frontier (range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) ↔ q.val ∈ TruncationLocus := by

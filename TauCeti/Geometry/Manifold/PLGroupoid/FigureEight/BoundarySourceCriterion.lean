@@ -22,10 +22,12 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- The normalized original periodic-plane source puts the same high-weight quotient representative in the actual boundary tube. -/
+/-- The normalized original periodic-plane source puts the same high-weight quotient representative
+in the actual boundary tube. -/
 theorem coreBoundaryTube_mk_of_normalized_source (a d : ℝ) (x : Pieces) (i : Fin 4)
     (hi : 1 / 2 < x.2.val.weights i)
-    (hs : nativeTorusProjection (boundaryNormalizedPlane x.1 i x.2.val.weights) ∈ (torusLocalChart a d).source) :
+    (hs : nativeTorusProjection (boundaryNormalizedPlane x.1 i x.2.val.weights) ∈ (torusLocalChart a
+      d).source) :
     Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ CoreBoundaryTube a d := by
   refine ⟨coreConeRepresentative x i hi, ?_, rfl⟩
   change boundaryLinkTorusHomeomorph (coreCollarHomeomorph (coreConeRepresentative x i hi)).2 ∈
@@ -33,11 +35,13 @@ theorem coreBoundaryTube_mk_of_normalized_source (a d : ℝ) (x : Pieces) (i : F
   rw [coreCollarHomeomorph_link_mk, boundaryConeLink_torus]
   exact hs
 
-/-- The actual native boundary tube source has exactly the original normalized torus-chart criterion at every high-weight representative. -/
+/-- The actual native boundary tube source has exactly the original normalized torus-chart criterion
+at every high-weight representative. -/
 theorem coreBoundaryTube_mk_iff (a d : ℝ) (x : Pieces) (i : Fin 4)
     (hi : 1 / 2 < x.2.val.weights i) :
     Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ CoreBoundaryTube a d ↔
-      nativeTorusProjection (boundaryNormalizedPlane x.1 i x.2.val.weights) ∈ (torusLocalChart a d).source := by
+      nativeTorusProjection (boundaryNormalizedPlane x.1 i x.2.val.weights) ∈ (torusLocalChart a
+        d).source := by
   constructor
   · exact fun hq => (coreBoundaryChart_sector_source a d x i hi hq).2
   · exact coreBoundaryTube_mk_of_normalized_source a d x i hi

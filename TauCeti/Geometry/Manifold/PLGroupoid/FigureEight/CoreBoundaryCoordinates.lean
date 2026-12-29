@@ -33,12 +33,18 @@ def coreBoundaryLinkProductHomeomorph (a b : ℝ) :
   toFun p := (p.val.1, ⟨p.val.2, p.property⟩)
   invFun p := ⟨(p.1, p.2.val), p.2.property⟩
   left_inv p := by apply Subtype.ext; rfl
-  right_inv p := by apply Prod.ext; rfl; apply Subtype.ext; rfl
+  right_inv p := by
+    apply Prod.ext
+    · rfl
+    · apply Subtype.ext
+      rfl
   continuous_toFun := (continuous_fst.comp continuous_subtypeVal).prodMk
     ((continuous_snd.comp continuous_subtypeVal).subtype_mk _)
-  continuous_invFun := (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)).subtype_mk _
+  continuous_invFun := (continuous_fst.prodMk (continuous_subtypeVal.comp
+    continuous_snd)).subtype_mk _
 
-/-- Genuine radial and rectangular chart coordinates on an actual open native core boundary source. -/
+/-- Genuine radial and rectangular chart coordinates on an actual open native core boundary source.
+-/
 def coreBoundaryRadialHomeomorph (a b : ℝ) :
     CoreBoundaryTube a b ≃ₜ Ioc (1 / 2 : ℝ) (3 / 4) × (torusLocalChart a b).target :=
   ((coreBoundaryCollarHomeomorph a b).trans (coreBoundaryLinkProductHomeomorph a b)).trans
@@ -46,9 +52,11 @@ def coreBoundaryRadialHomeomorph (a b : ℝ) :
 
 /-- The native boundary-tube radial coordinate is the same original maximum vertex weight. -/
 theorem coreBoundaryRadialHomeomorph_level (a b : ℝ) (q : CoreBoundaryTube a b) :
-    (coreBoundaryRadialHomeomorph a b q).1.val = originalMaxWeight (coreOriginalInclusion q.val) := by
+    (coreBoundaryRadialHomeomorph a b q).1.val = originalMaxWeight (coreOriginalInclusion q.val) :=
+      by
   let x := (coreBoundaryTubeHomeomorph a b).symm q
-  have hx : x.val.val = q.val := congrArg Subtype.val ((coreBoundaryTubeHomeomorph a b).apply_symm_apply q)
+  have hx : x.val.val = q.val := congrArg Subtype.val ((coreBoundaryTubeHomeomorph a
+    b).apply_symm_apply q)
   change (coreCollarHomeomorph x.val).1.val = originalMaxWeight (coreOriginalInclusion q.val)
   rw [coreCollarHomeomorph_level, hx]
 

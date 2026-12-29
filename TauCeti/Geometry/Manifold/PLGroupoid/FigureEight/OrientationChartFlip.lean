@@ -36,8 +36,10 @@ theorem nativeTangentialSwapAffine_apply (q : (ℝ × ℝ) × ℝ) :
     nativeTangentialSwapAffine q = ((q.1.2, q.1.1), q.2) := rfl
 
 /-- The actual tangential exchange reverses the native model orientation. -/
-theorem nativeAffineDet_nativeTangentialSwapAffine : nativeAffineDet nativeTangentialSwapAffine = -1 := by
-  simp only [nativeAffineDet, Matrix.det_fin_three, nativeAffineMatrix_apply, nativeTangentialSwapAffine_apply]
+theorem nativeAffineDet_nativeTangentialSwapAffine : nativeAffineDet nativeTangentialSwapAffine = -1
+    := by
+  simp only [nativeAffineDet, Matrix.det_fin_three, nativeAffineMatrix_apply,
+    nativeTangentialSwapAffine_apply]
   norm_num [nativeCoordinateValues, nativeCoordinateVector]
 
 /-- The actual inherited-face chart adjustment on the common real native model. -/
@@ -48,7 +50,8 @@ def nativeFaceOrientationChange (f : Fin 4) : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] 
 def nativeOrientedFaceAffine (f : Fin 4) (b : Bool) : ((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ) :=
   (nativeFaceOrientationChange f).comp (originalFaceAffine f b)
 
-/-- Both original affine branches of every adjusted inherited-face chart now have determinant minus one. -/
+/-- Both original affine branches of every adjusted inherited-face chart now have determinant minus
+one. -/
 theorem nativeAffineDet_nativeOrientedFaceAffine (f : Fin 4) (b : Bool) :
     nativeAffineDet (nativeOrientedFaceAffine f b) = -1 := by
   rw [nativeOrientedFaceAffine, nativeAffineDet_comp, nativeAffineDet_originalFaceAffine]
@@ -83,15 +86,18 @@ theorem nativeOrientationHomeomorph_height (i : NativeChartIndex) (q : NativeHal
   | inr _ => rfl
 
 /-- The adjusted actual native chart on the same original compact-core quotient. -/
-def nativeOrientedChart (i : NativeChartIndex) : OpenPartialHomeomorph CompactCore NativeHalfSpace :=
+def nativeOrientedChart (i : NativeChartIndex) : OpenPartialHomeomorph CompactCore NativeHalfSpace
+    :=
   (nativeChart i).trans (nativeOrientationHomeomorph i).toOpenPartialHomeomorph
 
 /-- Each adjusted native chart has precisely its original quotient source. -/
-theorem nativeOrientedChart_source (i : NativeChartIndex) : (nativeOrientedChart i).source = (nativeChart i).source := by
+theorem nativeOrientedChart_source (i : NativeChartIndex) : (nativeOrientedChart i).source =
+    (nativeChart i).source := by
   change (nativeChart i).source ∩ (nativeChart i) ⁻¹' univ = (nativeChart i).source
   simp
 
-/-- Every original compact-core point retains its actual chart coverage after orientation adjustment. -/
+/-- Every original compact-core point retains its actual chart coverage after orientation
+adjustment. -/
 theorem nativeOrientedChart_cover (q : CompactCore) : ∃ i, q ∈ (nativeOrientedChart i).source := by
   obtain ⟨i, hi⟩ := nativeChart_cover q
   exact ⟨i, (nativeOrientedChart_source i).symm ▸ hi⟩

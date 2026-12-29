@@ -33,8 +33,10 @@ theorem isOpen_strictBodyPlaneRegion : IsOpen strictBodyPlaneRegion := by
     ext q; simp [strictBodyPlaneRegion]
   rw [he]
   exact isOpen_iInter_of_finite fun k =>
-    (isOpen_lt continuous_const ((continuous_apply k).comp (continuous_edgeSectorRecoveredWeights 0))).inter
-      (isOpen_lt ((continuous_apply k).comp (continuous_edgeSectorRecoveredWeights 0)) continuous_const)
+    (isOpen_lt continuous_const ((continuous_apply k).comp (continuous_edgeSectorRecoveredWeights
+      0))).inter
+      (isOpen_lt ((continuous_apply k).comp (continuous_edgeSectorRecoveredWeights 0))
+        continuous_const)
 
 /-- Flatten the actual nested body cutoff without changing any native coordinate. -/
 def bodyCutoffFlattenHomeomorph : bodyCutoffPlaneRegion 0 ≃ₜ strictBodyPlaneRegion where

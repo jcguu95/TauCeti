@@ -38,7 +38,6 @@ theorem canonical_tileDevelopment_row (b : Bool) (i : Fin 4)
       Ico (tileRow b i : ℝ) ((tileRow b i : ℝ) + 1) := by
   have hs : z.weights 0 + z.weights 1 + z.weights 2 = 1 := by
     simpa only [Fin.sum_univ_three] using z.total_of_fintype
-  have h0 := z.weights_nonneg 0
   have h1 := z.weights_nonneg 1
   have h2 := z.weights_nonneg 2
   rw [tileTriangleMap_tileDevelopment]
@@ -63,7 +62,7 @@ theorem canonical_tileDevelopment_rectangle (b : Bool) (i : Fin 4)
   have hr0 : (0 : ℝ) ≤ (tileRow b i : ℝ) := by positivity
   have hr3 : (tileRow b i : ℝ) ≤ 3 := by
     exact_mod_cast (show (tileRow b i).val ≤ 3 by omega)
-  exact ⟨by linarith [hv.1], by linarith [hv.2]⟩
+  exact ⟨by linarith [hv.1, hr0], by linarith [hv.2]⟩
 
 /-- Distinct half-open integer rows in the four-unit rectangle do not overlap. -/
 theorem tileRow_eq_of_mem_Ico (r s : Fin 4) (v : ℝ)
@@ -129,7 +128,8 @@ theorem canonical_development_bool_eq (b c : Bool) (i j : Fin 4)
     linarith
   · rfl
 
-/-- A canonical original boundary representative is uniquely determined by its native torus image. -/
+/-- A canonical original boundary representative is uniquely determined by its native torus image.
+-/
 theorem canonical_torus_injective (b c : Bool) (i j : Fin 4)
     (x y : Convexity.StdSimplex ℝ (Fin 3))
     (hx : triangleCanonical b x) (hy : triangleCanonical c y)

@@ -97,7 +97,8 @@ theorem isOpen_originalConeEnd : IsOpen OriginalConeEnd := by
   rw [← hq.isCoinducing.isOpen_preimage, ← range_conePiecesOriginal]
   exact isOpenMap_conePiecesOriginal.isOpen_range
 
-/-- The actual native cone pieces are homeomorphic to the original quotient preimage of its cone end. -/
+/-- The actual native cone pieces are homeomorphic to the original quotient preimage of its cone
+end. -/
 def originalConePreimageHomeomorph :
     ((@Quotient.mk' OriginalPieces (Relation.EqvGen.setoid OriginalFaceIdentification)) ⁻¹'
       OriginalConeEnd) ≃ₜ ConePieces :=
@@ -152,7 +153,8 @@ def originalConeQuotientHomeomorph : ConeQuotient ≃ₜ OriginalConeEnd where
         (conePiecesOriginal (originalConePreimageHomeomorph x))
     exact congrArg (Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification)) he.symm
 
-/-- The actual original deleted-vertex cone end is the radial interval times the native boundary link. -/
+/-- The actual original deleted-vertex cone end is the radial interval times the native boundary
+link. -/
 def originalConeEndHomeomorph : OriginalConeEnd ≃ₜ VertexLevel × BoundaryLink :=
   originalConeQuotientHomeomorph.symm.trans coneQuotientHomeomorph
 

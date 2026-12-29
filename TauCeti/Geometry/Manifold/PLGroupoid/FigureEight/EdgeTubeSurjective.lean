@@ -19,7 +19,8 @@ six-orthant plane covering and the native inverse simplex coordinates.
 
 namespace TauCeti.FigureEight
 
-/-- Plane-region points in a native closed orthant satisfy all actual inverse simplex inequalities. -/
+/-- Plane-region points in a native closed orthant satisfy all actual inverse simplex inequalities.
+-/
 theorem edgeTubePlaneRegion_sector_mem (n : Fin 6) (δ l r : ℝ)
     (q : edgeTubePlaneRegion δ l r) (hv : ∀ k, 0 ≤ edgeFanLinearInverse n q.val.2 k) :
     q.val ∈ edgeSectorRegion n := by
@@ -35,15 +36,18 @@ theorem edgeTubePlaneRegion_sector_mem (n : Fin 6) (δ l r : ℝ)
   rw [hg] at h0 h1
   intro k
   fin_cases k
-  · change 0 ≤ (1 - edgeFanLinearInverse n q.val.2 0 - edgeFanLinearInverse n q.val.2 1 + q.val.1) / 2
+  · change 0 ≤ (1 - edgeFanLinearInverse n q.val.2 0 - edgeFanLinearInverse n q.val.2 1 + q.val.1) /
+    2
     linarith
-  · change 0 ≤ (1 - edgeFanLinearInverse n q.val.2 0 - edgeFanLinearInverse n q.val.2 1 - q.val.1) / 2
+  · change 0 ≤ (1 - edgeFanLinearInverse n q.val.2 0 - edgeFanLinearInverse n q.val.2 1 - q.val.1) /
+    2
     linarith
   · exact hv 0
   · exact hv 1
 
 /-- The actual native tube pieces map into their exact open plane region. -/
-def edgeTubePlaneMap (c : Fin 2) (δ l r : ℝ) (x : EdgeTubePieces δ l r) : edgeTubePlaneRegion δ l r :=
+def edgeTubePlaneMap (c : Fin 2) (δ l r : ℝ) (x : EdgeTubePieces δ l r) : edgeTubePlaneRegion δ l r
+    :=
   ⟨edgeTubeCoordinates c δ l r x, edgeTubeCoordinates_mem c δ l r x⟩
 
 /-- Every open plane-region point has an actual native original-simplex tube representative. -/

@@ -57,7 +57,8 @@ theorem coneFaceIdentification_coordinates {x y : ConePieces}
       apply Subtype.ext
       exact simplexFaceMap_weights f x.val i
     change CollarFaceIdentification
-      ((vertexConeInverse i x).1, (false, ⟨i, boundaryTriangleHomeomorph i (vertexConeTriangle i x)⟩))
+      ((vertexConeInverse i x).1, (false, ⟨i, boundaryTriangleHomeomorph i (vertexConeTriangle i
+        x)⟩))
       ((vertexConeInverse (facePerm f i) (vertexConeFaceMap f i x)).1,
         (true, ⟨facePerm f i, boundaryTriangleHomeomorph (facePerm f i)
           (vertexConeTriangle (facePerm f i) (vertexConeFaceMap f i x))⟩))

@@ -25,7 +25,8 @@ namespace TauCeti.FigureEight
 
 /-- Closed affine inequalities for a genuine truncated original representative. -/
 def boundaryInverseCell (b : Bool) (i : Fin 4) (n m : Bool) : Set ((ℝ × ℝ) × ℝ) :=
-  {q | ∀ k, 0 ≤ boundarySectorWeightsAffine b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q k ∧
+  {q | ∀ k, 0 ≤ boundarySectorWeightsAffine b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q
+    k ∧
     boundarySectorWeightsAffine b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q k ≤ 3 / 4}
 
 /-- Each original inverse-weight cell is an actual finite convex polyhedron. -/
@@ -42,7 +43,8 @@ theorem isConvexPolyhedron_boundaryInverseCell (b : Bool) (i : Fin 4) (n m : Boo
   rw [he]
   exact TauCeti.isConvexPolyhedron_setOf_forall g
 
-/-- Every genuine inverse chart point has an original representative in one of the thirty-two affine cells. -/
+/-- Every genuine inverse chart point has an original representative in one of the thirty-two affine
+cells. -/
 theorem coreBoundaryChart_inverse_cell (a d : Bool) (q : NativeHalfSpace)
     (hq : q ∈ (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)).target) :
     ∃ x : Pieces, ∃ i : Fin 4, ∃ n m : Bool,
@@ -65,7 +67,8 @@ theorem coreBoundaryChart_inverse_cell (a d : Bool) (q : NativeHalfSpace)
     (e (Quotient.mk _ x)).val = x.2.val.weights at hw
   rw [he] at hw
   refine ⟨x, i, n, m, hx, ?_, hw⟩
-  change ∀ k, 0 ≤ boundarySectorWeightsAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q.val k ∧ _
+  change ∀ k, 0 ≤ boundarySectorWeightsAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod
+    m) q.val k ∧ _
   rw [hw]
   have ht := x.2.property
   simp only [truncatedTetrahedron, mem_iInter, mem_ofPred_eq] at ht

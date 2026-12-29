@@ -40,20 +40,26 @@ theorem isConvexPolyhedron_nativeOrientedCell (j : NativeChartIndex) (k : Native
 theorem nativeOrientedCell_cover (j : NativeChartIndex) (q : NativeHalfSpace)
     (hq : q ∈ (nativeOrientedChart j).target) : q.val ∈ ⋃ k, nativeOrientedCell j k := by
   rw [nativeOrientedChart_target] at hq
-  obtain ⟨k, hk⟩ := mem_iUnion.mp (nativeOriginalCell_cover j ((nativeOrientationHomeomorph j).symm q) hq)
+  obtain ⟨k, hk⟩ := mem_iUnion.mp (nativeOriginalCell_cover j ((nativeOrientationHomeomorph j).symm
+    q) hq)
   rw [nativeOrientationHomeomorph_symm_val] at hk
   exact mem_iUnion.mpr ⟨k, hk⟩
 
-/-- Every genuine adjusted inverse branch retains the original tetrahedron representative and exact same quotient inverse. -/
+/-- Every genuine adjusted inverse branch retains the original tetrahedron representative and exact
+same quotient inverse. -/
 theorem nativeOrientedChart_inverse_branch (j : NativeChartIndex) (k : NativeOriginalBranch j)
-    (q : NativeHalfSpace) (hq : q ∈ (nativeOrientedChart j).target) (hc : q.val ∈ nativeOrientedCell j k) :
-    ∃ x : Pieces, x.1 = nativeOriginalBool j k ∧ (x.2.val.weights : Fin 4 → ℝ) = nativeOrientedWeights j k q.val ∧
-      Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeOrientedChart j).symm q := by
+    (q : NativeHalfSpace) (hq : q ∈ (nativeOrientedChart j).target) (hc : q.val ∈ nativeOrientedCell
+      j k) :
+    ∃ x : Pieces, x.1 = nativeOriginalBool j k ∧ (x.2.val.weights : Fin 4 → ℝ) =
+      nativeOrientedWeights j k q.val ∧
+      Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeOrientedChart j).symm q :=
+        by
   rw [nativeOrientedChart_target] at hq
   have hc' : ((nativeOrientationHomeomorph j).symm q).val ∈ nativeOriginalCell j k := by
     rw [nativeOrientationHomeomorph_symm_val]
     exact hc
-  obtain ⟨x, hb, hw, hx⟩ := nativeChart_original_inverse_branch j k ((nativeOrientationHomeomorph j).symm q) hq hc'
+  obtain ⟨x, hb, hw, hx⟩ := nativeChart_original_inverse_branch j k ((nativeOrientationHomeomorph
+    j).symm q) hq hc'
   rw [nativeOrientationHomeomorph_symm_val] at hw
   exact ⟨x, hb, hw, hx⟩
 

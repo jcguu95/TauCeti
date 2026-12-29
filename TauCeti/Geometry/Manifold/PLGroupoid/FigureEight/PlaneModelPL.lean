@@ -43,11 +43,14 @@ theorem planeModelHomeomorph_symm_apply (q : (ℝ × ℝ) × ℝ) :
 /-- The actual native common-model homeomorphism is PL on every original coordinate subset. -/
 theorem isPLOn_planeModelHomeomorph (s : Set (ℝ × (Fin 2 → ℝ))) :
     TauCeti.IsPLOn planeModelHomeomorph s :=
-  (TauCeti.isPLOn_continuousAffineMap planeModelAffineMap s).congr (fun q _ => planeModelHomeomorph_apply q)
+  (TauCeti.isPLOn_continuousAffineMap planeModelAffineMap s).congr (fun q _ =>
+    planeModelHomeomorph_apply q)
 
-/-- The actual inverse native common-model homeomorphism is PL on every real model-coordinate subset. -/
+/-- The actual inverse native common-model homeomorphism is PL on every real model-coordinate
+subset. -/
 theorem isPLOn_planeModelHomeomorph_symm (s : Set ((ℝ × ℝ) × ℝ)) :
     TauCeti.IsPLOn planeModelHomeomorph.symm s :=
-  (TauCeti.isPLOn_continuousAffineMap planeModelInverseAffine s).congr (fun q _ => planeModelHomeomorph_symm_apply q)
+  (TauCeti.isPLOn_continuousAffineMap planeModelInverseAffine s).congr (fun q _ =>
+    planeModelHomeomorph_symm_apply q)
 
 end TauCeti.FigureEight

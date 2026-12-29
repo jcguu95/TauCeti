@@ -23,7 +23,8 @@ explicit PL orientation does not impose differentiability at PL corners.
 namespace TauCeti.FigureEight
 
 /-- The complete adjusted native covering atlas on the same original compact core. -/
-@[instance_reducible] def nativeOrientedCoreChartedSpace : ChartedSpace NativeHalfSpace CompactCore where
+@[instance_reducible] def nativeOrientedCoreChartedSpace : ChartedSpace NativeHalfSpace CompactCore
+    where
   atlas := Set.range nativeOrientedChart
   chartAt q := nativeOrientedChart (nativeChartIndexAt q)
   mem_chart_source q := by
@@ -38,7 +39,8 @@ theorem nativeOrientedCore_atlas :
 
 /-- Every actual adjusted transition belongs to the genuine original PL structure groupoid. -/
 theorem nativeOrientedTransition_mem_PLGroupoid (i j : NativeChartIndex) :
-    nativeOrientedTransition i j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeOrientedTransition i j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeOrientedTransition i j, ?_⟩
   have he : (nativeOrientedTransition i j).symm = nativeOrientedTransition j i := by
@@ -50,7 +52,8 @@ theorem nativeOrientedTransition_mem_PLGroupoid (i j : NativeChartIndex) :
   rw [he, hs]
   exact isPLOn_nativeOrientedTransition j i
 
-/-- The same original compact core with the adjusted covering atlas is a PL manifold in its actual three-dimensional half-space model. -/
+/-- The same original compact core with the adjusted covering atlas is a PL manifold in its actual
+three-dimensional half-space model. -/
 theorem nativeOrientedCoreHasGroupoid :
     letI := nativeOrientedCoreChartedSpace
     HasGroupoid CompactCore (TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
@@ -59,7 +62,8 @@ theorem nativeOrientedCoreHasGroupoid :
   rintro _ _ ⟨i, rfl⟩ ⟨j, rfl⟩
   exact nativeOrientedTransition_mem_PLGroupoid i j
 
-/-- Every pair in the actual adjusted covering atlas has positive PL compatibility on precisely its true model source. -/
+/-- Every pair in the actual adjusted covering atlas has positive PL compatibility on precisely its
+true model source. -/
 theorem nativeOrientedAtlas_positive (e e' : OpenPartialHomeomorph CompactCore NativeHalfSpace)
     (he : e ∈ Set.range nativeOrientedChart) (he' : e' ∈ Set.range nativeOrientedChart) :
     IsPositivePLOn

@@ -46,7 +46,8 @@ def nativeOriginalBool : (j : NativeChartIndex) → NativeOriginalBranch j → B
 def nativeOriginalWeights : (j : NativeChartIndex) → NativeOriginalBranch j →
     (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))
   | .inl j, k => nativeInteriorWeights j k
-  | .inr _, k => boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod k.2.2.2)
+  | .inr _, k => boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1)
+    (nativeBoundaryPeriod k.2.2.2)
 
 /-- Every full original native inverse cell is an actual convex polyhedron. -/
 theorem isConvexPolyhedron_nativeOriginalCell (j : NativeChartIndex) (k : NativeOriginalBranch j) :
@@ -55,7 +56,8 @@ theorem isConvexPolyhedron_nativeOriginalCell (j : NativeChartIndex) (k : Native
   · exact isConvexPolyhedron_nativeInteriorCell _ k
   · exact isConvexPolyhedron_boundaryInverseCell _ _ _ _
 
-/-- Every actual target of the full original native atlas is covered by its genuine inverse cells. -/
+/-- Every actual target of the full original native atlas is covered by its genuine inverse cells.
+-/
 theorem nativeOriginalCell_cover (j : NativeChartIndex) (q : NativeHalfSpace)
     (hq : q ∈ (nativeChart j).target) : q.val ∈ ⋃ k, nativeOriginalCell j k := by
   cases j with
@@ -65,10 +67,12 @@ theorem nativeOriginalCell_cover (j : NativeChartIndex) (q : NativeHalfSpace)
     obtain ⟨x, i, n, m, _, hc, _⟩ := coreBoundaryChart_inverse_cell a d q hq
     exact mem_iUnion.mpr ⟨(x.1, i, n, m), hc⟩
 
-/-- Every genuine complete native inverse branch recovers its exact original quotient point and original weights. -/
+/-- Every genuine complete native inverse branch recovers its exact original quotient point and
+original weights. -/
 theorem nativeChart_original_inverse_branch (j : NativeChartIndex) (k : NativeOriginalBranch j)
     (q : NativeHalfSpace) (hq : q ∈ (nativeChart j).target) (hc : q.val ∈ nativeOriginalCell j k) :
-    ∃ x : Pieces, x.1 = nativeOriginalBool j k ∧ (x.2.val.weights : Fin 4 → ℝ) = nativeOriginalWeights j k q.val ∧
+    ∃ x : Pieces, x.1 = nativeOriginalBool j k ∧ (x.2.val.weights : Fin 4 → ℝ) =
+      nativeOriginalWeights j k q.val ∧
       Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeChart j).symm q := by
   cases j with
   | inl j => exact nativeInteriorChart_inverse_branch j k q hq hc

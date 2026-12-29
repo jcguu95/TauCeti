@@ -70,7 +70,8 @@ theorem radial_face_coordinates_iff (f : Fin 4) (x y : openCoreTetrahedron) :
     rw [hy]
     exact simplexFaceMap_weights f x.val i
 
-/-- The actual radial piece homeomorphism carries precisely the original generating face relation. -/
+/-- The actual radial piece homeomorphism carries precisely the original generating face relation.
+-/
 theorem radialPiecesHomeomorph_face_iff (x y : CoreOpenPieces) :
     CoreOpenFaceIdentification x y ↔
       DeletedFaceIdentification (radialPiecesHomeomorph x) (radialPiecesHomeomorph y) := by

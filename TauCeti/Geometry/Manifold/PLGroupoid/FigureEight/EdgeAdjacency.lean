@@ -18,7 +18,8 @@ native sector, with the actual missing-face vertex recorded in either direction.
 
 namespace TauCeti.FigureEight
 
-/-- Every allowed forward native state crossing is one of the two actual adjacent sector crossings. -/
+/-- Every allowed forward native state crossing is one of the two actual adjacent sector crossings.
+-/
 theorem edgeCycleState_forward_adjacent (c : Fin 2) (n : Fin 6) (f : Fin 4)
     (hb : (edgeCycleState c n).1 = false)
     (hf : f = (edgeCycleState c n).2 2 ∨ f = (edgeCycleState c n).2 3) :
@@ -28,7 +29,8 @@ theorem edgeCycleState_forward_adjacent (c : Fin 2) (n : Fin 6) (f : Fin 4)
   revert c n f
   decide
 
-/-- Every allowed backward native state crossing is one of the two actual adjacent sector crossings. -/
+/-- Every allowed backward native state crossing is one of the two actual adjacent sector crossings.
+-/
 theorem edgeCycleState_backward_adjacent (c : Fin 2) (n : Fin 6) (f : Fin 4)
     (hb : (edgeCycleState c n).1 = true)
     (hf : targetFace f = (edgeCycleState c n).2 2 ∨ targetFace f = (edgeCycleState c n).2 3) :

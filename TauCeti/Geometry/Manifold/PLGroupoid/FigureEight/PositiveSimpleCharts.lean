@@ -30,11 +30,13 @@ def nativeSimpleIndex : NativeSimpleIndex → NativeChartIndex
   | .face f δ p => .inl (.face f δ p)
 
 /-- The selected full native chart is the same actual original body or face chart. -/
-theorem nativeChart_nativeSimpleIndex (j : NativeSimpleIndex) : nativeChart (nativeSimpleIndex j) = nativeSimpleChart j := by
+theorem nativeChart_nativeSimpleIndex (j : NativeSimpleIndex) : nativeChart (nativeSimpleIndex j) =
+    nativeSimpleChart j := by
   cases j <;> rfl
 
 /-- Original adjusted body or face affine forward weights. -/
-def nativeOrientedSimpleForward (j : NativeSimpleIndex) (b : Bool) : (Fin 4 → ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ) :=
+def nativeOrientedSimpleForward (j : NativeSimpleIndex) (b : Bool) : (Fin 4 → ℝ) →ᴬ[ℝ] ((ℝ × ℝ) × ℝ)
+    :=
   (nativeOrientationAffine (nativeSimpleIndex j)).comp (nativeSimpleForward j b)
 
 /-- The actual original affine orientation branch of a body or face forward formula. -/
@@ -42,7 +44,8 @@ def nativeSimpleOrientationBranch : NativeSimpleIndex → Bool → NativeOrienta
   | .body _ _, _ => .sector 0 0
   | .face f _ _, b => .face f b
 
-/-- The adjusted original target forward formula in independent coordinates is the certified original affine branch. -/
+/-- The adjusted original target forward formula in independent coordinates is the certified
+original affine branch. -/
 theorem nativeOrientedSimpleForward_comp_weights (j : NativeSimpleIndex) (b : Bool) :
     (nativeOrientedSimpleForward j b).comp originalWeightsAffine =
       nativeOrientationForward (nativeSimpleOrientationBranch j b) := by
@@ -50,9 +53,11 @@ theorem nativeOrientedSimpleForward_comp_weights (j : NativeSimpleIndex) (b : Bo
   intro q
   cases j <;> rfl
 
-/-- Every true adjusted source representative retains the original adjusted affine body or face forward formula. -/
+/-- Every true adjusted source representative retains the original adjusted affine body or face
+forward formula. -/
 theorem nativeOrientedSimpleChart_source_mk (j : NativeSimpleIndex) (x : Pieces)
-    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeOrientedChart (nativeSimpleIndex j)).source) :
+    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeOrientedChart
+      (nativeSimpleIndex j)).source) :
     (nativeOrientedChart (nativeSimpleIndex j) (Quotient.mk _ x)).val =
       nativeOrientedSimpleForward j x.1 x.2.val.weights := by
   rw [nativeOrientedChart_source, nativeChart_nativeSimpleIndex] at hx
@@ -60,7 +65,8 @@ theorem nativeOrientedSimpleChart_source_mk (j : NativeSimpleIndex) (x : Pieces)
     nativeSimpleChart_source_mk j x hx]
   rfl
 
-/-- Each actual full inverse branch followed by a true adjusted body or face branch is the certified original affine transition. -/
+/-- Each actual full inverse branch followed by a true adjusted body or face branch is the certified
+original affine transition. -/
 theorem nativeOrientedSimpleForward_comp_inverse (i : NativeChartIndex) (k : NativeOriginalBranch i)
     (j : NativeSimpleIndex) :
     (nativeOrientedSimpleForward j (nativeOriginalBool i k)).comp (nativeOrientedWeights i k) =
@@ -73,8 +79,10 @@ theorem nativeOrientedSimpleForward_comp_inverse (i : NativeChartIndex) (k : Nat
   exact congrArg (fun A => A (nativeOrientationInverse (nativeOriginalOrientationBranch i k) q))
     (nativeOrientedSimpleForward_comp_weights j (nativeOriginalBool i k))
 
-/-- Every actual adjusted native transition to a body or inherited-face chart is positive PL on its true model source. -/
-theorem isPositivePLOn_nativeOrientedTransition_to_simple (i : NativeChartIndex) (j : NativeSimpleIndex) :
+/-- Every actual adjusted native transition to a body or inherited-face chart is positive PL on its
+true model source. -/
+theorem isPositivePLOn_nativeOrientedTransition_to_simple (i : NativeChartIndex) (j :
+    NativeSimpleIndex) :
     IsPositivePLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘
         ((nativeOrientedChart i).symm.trans (nativeOrientedChart (nativeSimpleIndex j))) ∘
@@ -83,7 +91,8 @@ theorem isPositivePLOn_nativeOrientedTransition_to_simple (i : NativeChartIndex)
         ((nativeOrientedChart i).symm.trans (nativeOrientedChart (nativeSimpleIndex j))).source ∩
           range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
   apply isPositivePLOn_transition_of_affine_inverse_branches (nativeOrientedChart i)
-    (nativeOrientedChart (nativeSimpleIndex j)) (nativeOrientedCell i) (isConvexPolyhedron_nativeOrientedCell i)
+    (nativeOrientedChart (nativeSimpleIndex j)) (nativeOrientedCell i)
+      (isConvexPolyhedron_nativeOrientedCell i)
     _ (nativeOriginalBool i) (nativeOrientedWeights i) (nativeOrientedChart_inverse_branch i)
     (nativeOrientedSimpleForward j) (nativeOrientedSimpleChart_source_mk j)
   · intro k

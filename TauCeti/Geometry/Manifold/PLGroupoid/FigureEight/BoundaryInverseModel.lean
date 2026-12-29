@@ -23,7 +23,8 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- The genuine native affine original-weight recovery is a right inverse on all real model coordinates. -/
+/-- The genuine native affine original-weight recovery is a right inverse on all real model
+coordinates. -/
 theorem boundarySectorWeightsAffine_right_inv (b : Bool) (i : Fin 4) (n m : ℤ) (q : (ℝ × ℝ) × ℝ) :
     boundarySectorAffine b i n m (boundarySectorWeightsAffine b i n m q) = q := by
   have he := boundarySectorWeightsAffine_coordinates b i n m q
@@ -44,7 +45,8 @@ def boundaryInverseSimplex (b : Bool) (i : Fin 4) (n m : Bool) (q : boundaryInve
     (boundarySectorWeightsAffine b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q.val)
   nonneg k := (q.property k).1
   total := by
-    simpa [Finsupp.sum_fintype] using boundarySectorWeightsAffine_total b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) q.val
+    simpa [Finsupp.sum_fintype] using boundarySectorWeightsAffine_total b i (nativeBoundaryPeriod n)
+      (nativeBoundaryPeriod m) q.val
 
 /-- The reconstructed native simplex retains exactly the original affine recovered weights. -/
 theorem boundaryInverseSimplex_weights (b : Bool) (i : Fin 4) (n m : Bool)
@@ -55,11 +57,13 @@ theorem boundaryInverseSimplex_weights (b : Bool) (i : Fin 4) (n m : Bool)
 
 /-- Every reconstructed original simplex lies in the actual native truncation polyhedron. -/
 theorem boundaryInverseSimplex_mem (b : Bool) (i : Fin 4) (n m : Bool)
-    (q : boundaryInverseCell b i n m) : boundaryInverseSimplex b i n m q ∈ truncatedTetrahedron := by
+    (q : boundaryInverseCell b i n m) : boundaryInverseSimplex b i n m q ∈ truncatedTetrahedron :=
+      by
   simp only [truncatedTetrahedron, mem_iInter, mem_ofPred_eq]
   exact fun k => (q.property k).2
 
-/-- The original affine development of each actual reconstructed simplex returns the same native model point. -/
+/-- The original affine development of each actual reconstructed simplex returns the same native
+model point. -/
 theorem boundaryInverseSimplex_coordinates (b : Bool) (i : Fin 4) (n m : Bool)
     (q : boundaryInverseCell b i n m) :
     boundarySectorAffine b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m)

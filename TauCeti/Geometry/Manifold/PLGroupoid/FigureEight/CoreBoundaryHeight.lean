@@ -38,7 +38,8 @@ def coreBoundaryHeightHomeomorph (a b : ℝ) :
 
 /-- The actual native inward height is cutoff minus the same original maximum weight. -/
 theorem coreBoundaryHeightHomeomorph_height (a b : ℝ) (q : CoreBoundaryTube a b) :
-    (coreBoundaryHeightHomeomorph a b q).1.val = 3 / 4 - originalMaxWeight (coreOriginalInclusion q.val) := by
+    (coreBoundaryHeightHomeomorph a b q).1.val = 3 / 4 - originalMaxWeight (coreOriginalInclusion
+      q.val) := by
   change 3 / 4 - (coreBoundaryRadialHomeomorph a b q).1.val = _
   rw [coreBoundaryRadialHomeomorph_level]
 

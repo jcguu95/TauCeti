@@ -49,7 +49,8 @@ def edgeCycleStateSimplexHomeomorph (c : Fin 2) (n : Fin 6) :
   continuous_toFun := Convexity.StdSimplex.continuous_map ℝ _
   continuous_invFun := Convexity.StdSimplex.continuous_map ℝ _
 
-/-- Native cycle states recover the exact original ordered simplex weight in each actual sector slot. -/
+/-- Native cycle states recover the exact original ordered simplex weight in each actual sector
+slot. -/
 theorem edgeCycleState_orderedWeights (c : Fin 2) (n : Fin 6)
     (z : Convexity.StdSimplex ℝ (Fin 4)) (k : Fin 4) :
     edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 k =
@@ -62,7 +63,8 @@ theorem edgeCycleState_orderedWeights (c : Fin 2) (n : Fin 6)
   rw [← hp]
   exact faceStatePoint_weights (edgeCycleState c n) z _
 
-/-- An actual native tube point forces a positive transverse bound, including empty parameter choices. -/
+/-- An actual native tube point forces a positive transverse bound, including empty parameter
+choices. -/
 theorem edgeBaseTube_radius_pos (δ l r : ℝ) (z : edgeBaseTube δ l r) : 0 < δ :=
   lt_of_le_of_lt (add_nonneg (z.val.weights_nonneg 2) (z.val.weights_nonneg 3)) z.property.2.2.1
 
@@ -76,7 +78,8 @@ theorem edgeBaseTube_radius_lt_half (δ l r : ℝ) (z : edgeBaseTube δ l r) : �
   have h3 := z.val.weights_nonneg 3
   linarith
 
-/-- Native tube endpoints are nonzero, so the original zero set contains only transverse vertices. -/
+/-- Native tube endpoints are nonzero, so the original zero set contains only transverse vertices.
+-/
 theorem edgeBaseTube_zeroVertices (δ l r : ℝ) (z : edgeBaseTube δ l r) :
     zeroVertices z.val ⊆ {2, 3} := by
   have hδ := edgeBaseTube_radius_pos δ l r z
@@ -92,7 +95,8 @@ theorem edgeCycleState_physicalEdge (c : Fin 2) (n : Fin 6) :
   revert c n
   decide
 
-/-- The actual high-weight vertices of a native tube are precisely its original ordered endpoints. -/
+/-- The actual high-weight vertices of a native tube are precisely its original ordered endpoints.
+-/
 theorem edgeCycleState_highVertices (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
     (z : edgeBaseTube δ l r) (i : Fin 4) :
     δ < (faceStatePoint (edgeCycleState c n) z.val).2.weights i ↔

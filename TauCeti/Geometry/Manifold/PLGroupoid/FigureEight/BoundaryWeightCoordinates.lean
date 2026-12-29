@@ -25,19 +25,22 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- The two original developments, high vertex weight and total weight as continuous linear coordinates. -/
+/-- The two original developments, high vertex weight and total weight as continuous linear
+coordinates. -/
 def boundaryWeightCoordinatesCLM (b : Bool) (i : Fin 4) :
     (Fin 4 → ℝ) →L[ℝ] (((ℝ × ℝ) × ℝ) × ℝ) :=
   (((boundaryDevelopmentCLM b i 0).prod (boundaryDevelopmentCLM b i 1)).prod
     (ContinuousLinearMap.proj i)).prod (∑ j : Fin 4, ContinuousLinearMap.proj j)
 
-/-- The actual continuous linear boundary-weight coordinates retain the original four real formulas. -/
+/-- The actual continuous linear boundary-weight coordinates retain the original four real formulas.
+-/
 theorem boundaryWeightCoordinatesCLM_apply (b : Bool) (i : Fin 4) (w : Fin 4 → ℝ) :
     boundaryWeightCoordinatesCLM b i w =
       (((boundaryDevelopmentCLM b i 0 w, boundaryDevelopmentCLM b i 1 w), w i), ∑ j, w j) := by
   simp [boundaryWeightCoordinatesCLM, Fin.sum_univ_four]
 
-/-- Each of the actual eight original boundary triangles gives independent native weight coordinates. -/
+/-- Each of the actual eight original boundary triangles gives independent native weight
+coordinates. -/
 theorem boundaryWeightCoordinatesCLM_injective (b : Bool) (i : Fin 4) :
     Function.Injective (boundaryWeightCoordinatesCLM b i) := by
   intro x y h
@@ -61,13 +64,15 @@ theorem boundaryWeightCoordinatesCLM_injective (b : Bool) (i : Fin 4) :
     · exact hx2
     · exact hx3
 
-/-- The actual original boundary-weight map is a continuous linear equivalence in real dimension four. -/
+/-- The actual original boundary-weight map is a continuous linear equivalence in real dimension
+four. -/
 def boundaryWeightCoordinatesEquiv (b : Bool) (i : Fin 4) :
     (Fin 4 → ℝ) ≃L[ℝ] (((ℝ × ℝ) × ℝ) × ℝ) :=
   ((boundaryWeightCoordinatesCLM b i).toLinearMap.linearEquivOfInjective
     (boundaryWeightCoordinatesCLM_injective b i) (by simp)).toContinuousLinearEquiv
 
-/-- The actual continuous linear equivalence has exactly the original native boundary-weight coordinates. -/
+/-- The actual continuous linear equivalence has exactly the original native boundary-weight
+coordinates. -/
 theorem boundaryWeightCoordinatesEquiv_apply (b : Bool) (i : Fin 4) (w : Fin 4 → ℝ) :
     boundaryWeightCoordinatesEquiv b i w = boundaryWeightCoordinatesCLM b i w := rfl
 

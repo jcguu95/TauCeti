@@ -25,14 +25,17 @@ namespace TauCeti.FigureEight
 
 /-- Boundary chart adjustment is the identity on each exact original rectangle chart. -/
 theorem nativeOrientedChart_boundary (a d : Bool) :
-    nativeOrientedChart (.inr (a, d)) = coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d) := by
+    nativeOrientedChart (.inr (a, d)) = coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut
+      d) := by
   simp [nativeOrientedChart, nativeChart, nativeOrientationHomeomorph]
 
 /-- The exact transition between two actual adjusted original native charts. -/
-def nativeOrientedTransition (i j : NativeChartIndex) : OpenPartialHomeomorph NativeHalfSpace NativeHalfSpace :=
+def nativeOrientedTransition (i j : NativeChartIndex) : OpenPartialHomeomorph NativeHalfSpace
+    NativeHalfSpace :=
   (nativeOrientedChart i).symm.trans (nativeOrientedChart j)
 
-/-- Every true transition of the complete original adjusted atlas is positive PL in the actual native real model. -/
+/-- Every true transition of the complete original adjusted atlas is positive PL in the actual
+native real model. -/
 theorem isPositivePLOn_nativeOrientedTransition (i j : NativeChartIndex) :
     IsPositivePLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘ nativeOrientedTransition i j ∘
@@ -44,14 +47,16 @@ theorem isPositivePLOn_nativeOrientedTransition (i j : NativeChartIndex) :
     cases j with
     | body b p => exact isPositivePLOn_nativeOrientedTransition_to_simple i (.body b p)
     | face f δ p => exact isPositivePLOn_nativeOrientedTransition_to_simple i (.face f δ p)
-    | edge c δ l r hl hr p => exact isPositivePLOn_nativeOrientedTransition_to_edge i c δ l r hl hr p
+    | edge c δ l r hl hr p => exact isPositivePLOn_nativeOrientedTransition_to_edge i c δ l r hl hr
+      p
   | inr ad =>
     obtain ⟨a, d⟩ := ad
     dsimp only [nativeOrientedTransition]
     rw [nativeOrientedChart_boundary]
     exact isPositivePLOn_nativeOrientedToBoundary i a d
 
-/-- Forgetting determinant certificates gives actual PL compatibility on the same original true source. -/
+/-- Forgetting determinant certificates gives actual PL compatibility on the same original true
+source. -/
 theorem isPLOn_nativeOrientedTransition (i j : NativeChartIndex) :
     TauCeti.IsPLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘ nativeOrientedTransition i j ∘
@@ -60,7 +65,8 @@ theorem isPLOn_nativeOrientedTransition (i j : NativeChartIndex) :
         range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) :=
   (isPositivePLOn_nativeOrientedTransition i j).isPLOn
 
-/-- Each actual adjusted chart meets the model frontier at precisely the original truncation locus on its true source. -/
+/-- Each actual adjusted chart meets the model frontier at precisely the original truncation locus
+on its true source. -/
 theorem nativeOrientedChart_frontier_iff (i : NativeChartIndex) (q : CompactCore)
     (hq : q ∈ (nativeOrientedChart i).source) :
     TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) (nativeOrientedChart i q) ∈

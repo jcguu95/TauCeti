@@ -22,7 +22,8 @@ open Set
 namespace TauCeti.FigureEight
 
 /-- The transition between two of the existing original body or face charts. -/
-def nativeSimpleTransition (j j' : NativeSimpleIndex) : OpenPartialHomeomorph NativeHalfSpace NativeHalfSpace :=
+def nativeSimpleTransition (j j' : NativeSimpleIndex) : OpenPartialHomeomorph NativeHalfSpace
+    NativeHalfSpace :=
   (nativeSimpleChart j).symm.trans (nativeSimpleChart j')
 
 /-- Every actual body/face transition is PL on its true real model source. -/
@@ -39,8 +40,10 @@ theorem isPLOn_nativeSimpleTransition (j j' : NativeSimpleIndex) :
   rintro q ⟨r, _, rfl⟩
   exact nativeSimpleCell_cover j r.val
 
-/-- The genuine transition from an existing native boundary rectangle to an original body or face chart. -/
-def nativeBoundaryToSimple (a d : Bool) (j : NativeSimpleIndex) : OpenPartialHomeomorph NativeHalfSpace NativeHalfSpace :=
+/-- The genuine transition from an existing native boundary rectangle to an original body or face
+chart. -/
+def nativeBoundaryToSimple (a d : Bool) (j : NativeSimpleIndex) : OpenPartialHomeomorph
+    NativeHalfSpace NativeHalfSpace :=
   (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)).symm.trans (nativeSimpleChart j)
 
 /-- Every actual boundary-to-body/face transition is PL on its true real model source. -/
@@ -53,7 +56,8 @@ theorem isPLOn_nativeBoundaryToSimple (a d : Bool) (j : NativeSimpleIndex) :
   let C : (Bool × Fin 4 × Bool × Bool) → Set ((ℝ × ℝ) × ℝ) := fun k =>
     boundaryInverseCell k.1 k.2.1 k.2.2.1 k.2.2.2
   let W : (Bool × Fin 4 × Bool × Bool) → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ)) := fun k =>
-    boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod k.2.2.2)
+    boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod
+      k.2.2.2)
   apply isPLOn_transition_of_affine_inverse_branches
     (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)) (nativeSimpleChart j)
     C (fun k => isConvexPolyhedron_boundaryInverseCell _ _ _ _) _ (fun k => k.1) W _

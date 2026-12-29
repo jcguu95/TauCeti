@@ -108,7 +108,8 @@ theorem conePiecesOriginal_injective : Function.Injective conePiecesOriginal := 
 theorem isOpenMap_conePiecesOriginal : IsOpenMap conePiecesOriginal :=
   IsOpenMap.id.prodMap isOpenMap_coneSigmaInclusion
 
-/-- The actual original cone pieces form an open embedded subspace before taking the face quotient. -/
+/-- The actual original cone pieces form an open embedded subspace before taking the face quotient.
+-/
 theorem isOpenEmbedding_conePiecesOriginal : IsOpenEmbedding conePiecesOriginal :=
   IsOpenEmbedding.of_continuous_injective_isOpenMap continuous_conePiecesOriginal
     conePiecesOriginal_injective isOpenMap_conePiecesOriginal

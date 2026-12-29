@@ -43,13 +43,15 @@ def edgeSectorCrossSimplex (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) : Convexity.StdSimplex ℝ (Fin 4) :=
   x.map (edgeSectorCrossPermutation c n)
 
-/-- Each prescribed exit crossing transports the native simplex weights by its actual permutation. -/
+/-- Each prescribed exit crossing transports the native simplex weights by its actual permutation.
+-/
 theorem edgeSectorCrossSimplex_weights (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (i : Fin 4) :
     (edgeSectorCrossSimplex c n x).weights (edgeSectorCrossPermutation c n i) = x.weights i :=
   Finsupp.mapDomain_apply_of_injective (edgeSectorCrossPermutation c n).injective x.weights i
 
-/-- The actual next sector retains ordered endpoint weights and swaps entry and exit face weights. -/
+/-- The actual next sector retains ordered endpoint weights and swaps entry and exit face weights.
+-/
 theorem edgeSectorCrossSimplex_orderedWeights (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (k : Fin 4) :
     edgeSectorOrderedWeights c (n + 1) (edgeSectorCrossSimplex c n x) k =
@@ -69,8 +71,10 @@ theorem edgeSectorCrossSimplex_coordinates (c : Fin 2) (n : Fin 6)
         edgeSectorOrderedWeights c (n + 1) (edgeSectorCrossSimplex c n x) 1
     rw [edgeSectorCrossSimplex_orderedWeights, edgeSectorCrossSimplex_orderedWeights]
     rfl
-  · change edgeFanLinearMap n ![edgeSectorOrderedWeights c n x 2, edgeSectorOrderedWeights c n x 3] =
-      edgeFanLinearMap (n + 1) ![edgeSectorOrderedWeights c (n + 1) (edgeSectorCrossSimplex c n x) 2,
+  · change edgeFanLinearMap n ![edgeSectorOrderedWeights c n x 2, edgeSectorOrderedWeights c n x 3]
+    =
+      edgeFanLinearMap (n + 1) ![edgeSectorOrderedWeights c (n + 1) (edgeSectorCrossSimplex c n x)
+        2,
         edgeSectorOrderedWeights c (n + 1) (edgeSectorCrossSimplex c n x) 3]
     rw [edgeSectorCrossSimplex_orderedWeights, edgeSectorCrossSimplex_orderedWeights]
     simp only [Equiv.swap_apply_left, Equiv.swap_apply_right, onFace]

@@ -21,7 +21,8 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- Any genuine original affine inverse cover gives PL transitions to every existing native interior chart. -/
+/-- Any genuine original affine inverse cover gives PL transitions to every existing native interior
+chart. -/
 theorem isPLOn_transition_to_interior_of_affine_inverse_branches {ι : Type*} [Finite ι]
     (e : OpenPartialHomeomorph CompactCore NativeHalfSpace)
     (C : ι → Set ((ℝ × ℝ) × ℝ)) (hC : ∀ i, TauCeti.IsConvexPolyhedron (C i))
@@ -34,20 +35,25 @@ theorem isPLOn_transition_to_interior_of_affine_inverse_branches {ι : Type*} [F
     TauCeti.IsPLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘ (e.symm.trans (nativeInteriorChart j)) ∘
         (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm)
-      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (e.symm.trans (nativeInteriorChart j)).source ∩
+      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (e.symm.trans (nativeInteriorChart
+        j)).source ∩
         range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
   cases j with
   | body b p =>
-    exact isPLOn_transition_of_affine_inverse_branches e (nativeInteriorChart (.body b p)) C hC hcover B W hbranch
+    exact isPLOn_transition_of_affine_inverse_branches e (nativeInteriorChart (.body b p)) C hC
+      hcover B W hbranch
       (nativeSimpleForward (.body b p)) (nativeSimpleChart_source_mk (.body b p))
   | face f δ p =>
-    exact isPLOn_transition_of_affine_inverse_branches e (nativeInteriorChart (.face f δ p)) C hC hcover B W hbranch
+    exact isPLOn_transition_of_affine_inverse_branches e (nativeInteriorChart (.face f δ p)) C hC
+      hcover B W hbranch
       (nativeSimpleForward (.face f δ p)) (nativeSimpleChart_source_mk (.face f δ p))
   | edge c δ l r hl hr p =>
-    exact isPLOn_transition_to_edge_of_affine_inverse_branches e C hC hcover B W hbranch c δ l r hl hr p
+    exact isPLOn_transition_to_edge_of_affine_inverse_branches e C hC hcover B W hbranch c δ l r hl
+      hr p
 
 /-- The transition between two of the existing original interior charts. -/
-def nativeInteriorTransition (j j' : NativeInteriorIndex) : OpenPartialHomeomorph NativeHalfSpace NativeHalfSpace :=
+def nativeInteriorTransition (j j' : NativeInteriorIndex) : OpenPartialHomeomorph NativeHalfSpace
+    NativeHalfSpace :=
   (nativeInteriorChart j).symm.trans (nativeInteriorChart j')
 
 /-- Every actual interior transition is PL on its true real model source. -/
@@ -64,8 +70,10 @@ theorem isPLOn_nativeInteriorTransition (j j' : NativeInteriorIndex) :
   rintro q ⟨r, _, rfl⟩
   exact nativeInteriorCell_cover j r.val
 
-/-- The genuine transition from an existing native boundary rectangle to an original interior chart. -/
-def nativeBoundaryToInterior (a d : Bool) (j : NativeInteriorIndex) : OpenPartialHomeomorph NativeHalfSpace NativeHalfSpace :=
+/-- The genuine transition from an existing native boundary rectangle to an original interior chart.
+-/
+def nativeBoundaryToInterior (a d : Bool) (j : NativeInteriorIndex) : OpenPartialHomeomorph
+    NativeHalfSpace NativeHalfSpace :=
   (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)).symm.trans (nativeInteriorChart j)
 
 /-- Every actual boundary-to-interior transition is PL on its true real model source. -/
@@ -73,12 +81,14 @@ theorem isPLOn_nativeBoundaryToInterior (a d : Bool) (j : NativeInteriorIndex) :
     TauCeti.IsPLOn
       (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ) ∘ nativeBoundaryToInterior a d j ∘
         (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm)
-      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (nativeBoundaryToInterior a d j).source ∩
+      ((TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)).symm ⁻¹' (nativeBoundaryToInterior a d j).source
+        ∩
         range (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))) := by
   let C : (Bool × Fin 4 × Bool × Bool) → Set ((ℝ × ℝ) × ℝ) := fun k =>
     boundaryInverseCell k.1 k.2.1 k.2.2.1 k.2.2.2
   let W : (Bool × Fin 4 × Bool × Bool) → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ)) := fun k =>
-    boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod k.2.2.2)
+    boundarySectorWeightsAffine k.1 k.2.1 (nativeBoundaryPeriod k.2.2.1) (nativeBoundaryPeriod
+      k.2.2.2)
   apply isPLOn_transition_to_interior_of_affine_inverse_branches
     (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d))
     C (fun k => isConvexPolyhedron_boundaryInverseCell _ _ _ _) _ (fun k => k.1) W _

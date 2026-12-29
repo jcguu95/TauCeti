@@ -32,9 +32,11 @@ theorem isOpen_positiveTetrahedron : IsOpen positiveTetrahedron := by
   exact isOpen_iInter_of_finite fun i =>
     isOpen_lt continuous_const (Convexity.StdSimplex.continuous_weights_apply ℝ i)
 
-/-- Every prescribed original face gluing preserves the actual positive-weight interior predicate. -/
+/-- Every prescribed original face gluing preserves the actual positive-weight interior predicate.
+-/
 theorem originalFaceIdentification_positive {x y : OriginalPieces}
-    (h : OriginalFaceIdentification x y) : x.2 ∈ positiveTetrahedron ↔ y.2 ∈ positiveTetrahedron := by
+    (h : OriginalFaceIdentification x y) : x.2 ∈ positiveTetrahedron ↔ y.2 ∈ positiveTetrahedron :=
+      by
   cases h with
   | glue f _ _ onFace coordinates =>
     constructor

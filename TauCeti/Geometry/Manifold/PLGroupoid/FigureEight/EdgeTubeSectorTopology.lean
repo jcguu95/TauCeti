@@ -43,8 +43,10 @@ def edgeTubeSectorInverse (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
 /-- The actual native sector inverse has exactly the specified plane coordinates. -/
 theorem edgeTubeSectorInverse_coordinates (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
     (q : edgeTubePlaneSector n δ l r) :
-    edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) (edgeTubeSectorInverse c n δ l r q)).2 = q.val.val := by
-  have he := (edgeCycleStateSimplexHomeomorph c n).apply_symm_apply (edgeSectorSimplex c n ⟨q.val.val, q.property⟩)
+    edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) (edgeTubeSectorInverse c n δ l r
+      q)).2 = q.val.val := by
+  have he := (edgeCycleStateSimplexHomeomorph c n).apply_symm_apply (edgeSectorSimplex c n
+    ⟨q.val.val, q.property⟩)
   change (faceStatePoint (edgeCycleState c n) (edgeTubeSectorInverse c n δ l r q)).2 = _ at he
   rw [he]
   exact edgeSectorSimplex_coordinates c n _
@@ -77,7 +79,8 @@ def edgeTubeSectorHomeomorph (c : Fin 2) (n : Fin 6) (δ l r : ℝ) :
     exact edgeTubeSectorInverse_coordinates c n δ l r _
   right_inv q := Subtype.ext (Subtype.ext (edgeTubeSectorInverse_coordinates c n δ l r q))
   continuous_toFun := (((continuous_edgeSectorCoordinates c n).comp
-    ((edgeCycleStateSimplexHomeomorph c n).continuous.comp continuous_subtypeVal)).subtype_mk _).subtype_mk _
+    ((edgeCycleStateSimplexHomeomorph c n).continuous.comp continuous_subtypeVal)).subtype_mk
+      _).subtype_mk _
   continuous_invFun := (continuous_edgeTubeSectorInverse c n δ l r).subtype_mk _
 
 /-- Projection of one actual tube onto the whole plane region is a closed map. -/

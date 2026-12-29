@@ -21,7 +21,8 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- The actual high-weight vertices of a native tube are precisely its original ordered endpoints. -/
+/-- The actual high-weight vertices of a native tube are precisely its original ordered endpoints.
+-/
 theorem edgeCycleState_closedHighVertices (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
     (z : edgeBaseTube δ l r) (i : Fin 4) :
     δ ≤ (faceStatePoint (edgeCycleState c n) z.val).2.weights i ↔
@@ -37,7 +38,8 @@ theorem edgeCycleState_closedHighVertices (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
   fin_cases k <;> norm_num <;> linarith
 
 
-/-- Within an actual edge orbit, the original tetrahedron tag and physical endpoint pair identify its unique sector. -/
+/-- Within an actual edge orbit, the original tetrahedron tag and physical endpoint pair identify
+its unique sector. -/
 theorem edgeCycleState_unique (c : Fin 2) (n m : Fin 6)
     (hb : (edgeCycleState c n).1 = (edgeCycleState c m).1)
     (hs : ({(edgeCycleState c n).2 0, (edgeCycleState c n).2 1} : Finset (Fin 4)) ⊆
@@ -53,11 +55,14 @@ def nativeEdgeForwardCell (c : Fin 2) (n : Fin 6) (δ : ℝ) : Set (Fin 4 → �
 theorem isConvexPolyhedron_nativeEdgeForwardCell (c : Fin 2) (n : Fin 6) (δ : ℝ) :
     TauCeti.IsConvexPolyhedron (nativeEdgeForwardCell c n δ) := by
   exact (TauCeti.isConvexPolyhedron_setOf_apply_le_apply (ContinuousAffineMap.const ℝ _ δ)
-    (ContinuousLinearMap.proj ((edgeCycleState c n).2 0) : (Fin 4 → ℝ) →L[ℝ] ℝ).toContinuousAffineMap).inter
+    (ContinuousLinearMap.proj ((edgeCycleState c n).2 0) : (Fin 4 → ℝ) →L[ℝ]
+      ℝ).toContinuousAffineMap).inter
     (TauCeti.isConvexPolyhedron_setOf_apply_le_apply (ContinuousAffineMap.const ℝ _ δ)
-      (ContinuousLinearMap.proj ((edgeCycleState c n).2 1) : (Fin 4 → ℝ) →L[ℝ] ℝ).toContinuousAffineMap)
+      (ContinuousLinearMap.proj ((edgeCycleState c n).2 1) : (Fin 4 → ℝ) →L[ℝ]
+        ℝ).toContinuousAffineMap)
 
-/-- A genuine original representative in the actual edge source has the affine formula of any matching closed original endpoint branch. -/
+/-- A genuine original representative in the actual edge source has the affine formula of any
+matching closed original endpoint branch. -/
 theorem nativeEdgeChart_source_forward_branch (c : Fin 2) (δ l r : ℝ)
     (hl : -(1 / 2) < l) (hr : r < 1 / 2) (p : CoreEdgeTube c δ l r)
     (x : Pieces) (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈

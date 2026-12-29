@@ -69,7 +69,8 @@ def nativeSectorCoordinatesCLM (c : Fin 2) (n : Fin 6) : (Fin 4 → ℝ) →L[�
       p (edgeSectorOrder c n 2), p (edgeSectorOrder c n 3)]))
 
 /-- The actual continuous linear native sector map retains the original simplex chart. -/
-theorem nativeSectorCoordinatesCLM_apply (c : Fin 2) (n : Fin 6) (x : Convexity.StdSimplex ℝ (Fin 4)) :
+theorem nativeSectorCoordinatesCLM_apply (c : Fin 2) (n : Fin 6) (x : Convexity.StdSimplex ℝ (Fin
+    4)) :
     nativeSectorCoordinatesCLM c n x.weights = edgeSectorCoordinates c n x := by
   apply Prod.ext
   · rfl

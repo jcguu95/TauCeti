@@ -98,7 +98,8 @@ theorem continuous_tileTriangleInverse (b : Bool) (i : Fin 4) :
   · exact (hc ((tileRow true i : ℝ) + 1)).sub h1
   · exact (hc 1).sub h0
 
-/-- Each actual original truncation face is homeomorphic to its specified closed fundamental tile. -/
+/-- Each actual original truncation face is homeomorphic to its specified closed fundamental tile.
+-/
 def tileDevelopmentHomeomorph (b : Bool) (i : Fin 4) : truncationFace i ≃ₜ tileTriangle b i where
   toFun x := ⟨tileDevelopment b i x.val.weights, tileDevelopment_mem b i x⟩
   invFun z := tileTriangleMap b i (tileTriangleInverse b i z)

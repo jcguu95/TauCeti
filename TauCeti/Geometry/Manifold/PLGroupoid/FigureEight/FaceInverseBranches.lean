@@ -27,11 +27,13 @@ def nativeFaceInverseCell (b : Bool) : Set ((ℝ × ℝ) × ℝ) :=
   if b then {q | q.2 ≤ 2} else {q | 2 ≤ q.2}
 
 /-- Each original signed face inverse cell is an actual affine half-space. -/
-theorem isConvexPolyhedron_nativeFaceInverseCell (b : Bool) : TauCeti.IsConvexPolyhedron (nativeFaceInverseCell b) := by
+theorem isConvexPolyhedron_nativeFaceInverseCell (b : Bool) : TauCeti.IsConvexPolyhedron
+    (nativeFaceInverseCell b) := by
   cases b
   · exact TauCeti.isConvexPolyhedron_setOf_apply_le_apply (ContinuousAffineMap.const ℝ _ 2)
       (ContinuousLinearMap.snd ℝ (ℝ × ℝ) ℝ).toContinuousAffineMap
-  · exact TauCeti.isConvexPolyhedron_setOf_apply_le_apply (ContinuousLinearMap.snd ℝ (ℝ × ℝ) ℝ).toContinuousAffineMap
+  · exact TauCeti.isConvexPolyhedron_setOf_apply_le_apply (ContinuousLinearMap.snd ℝ (ℝ × ℝ)
+    ℝ).toContinuousAffineMap
       (ContinuousAffineMap.const ℝ _ 2)
 
 /-- Both actual original signed face cells cover all real model coordinates. -/
@@ -40,7 +42,8 @@ theorem nativeFaceInverseCell_cover (q : (ℝ × ℝ) × ℝ) : q ∈ ⋃ b, nat
   · exact mem_iUnion.mpr ⟨true, h⟩
   · exact mem_iUnion.mpr ⟨false, h⟩
 
-/-- Every original signed face inverse branch in the actual target reconstructs the genuine quotient inverse and original affine weights. -/
+/-- Every original signed face inverse branch in the actual target reconstructs the genuine quotient
+inverse and original affine weights. -/
 theorem nativeFaceChart_inverse_branch (f : Fin 4) (δ : ℝ)
     (p : CoreFaceTube f δ) (q : NativeHalfSpace)
     (hq : q ∈ (nativeInteriorChart (.face f δ p)).target) (b : Bool)
@@ -51,7 +54,8 @@ theorem nativeFaceChart_inverse_branch (f : Fin 4) (δ : ℝ)
       nativeFaceWeightsAffine f b q.val = (faceTubePiecesOriginal f δ z).2.weights := by
   let e := nativeInteriorChart (.face f δ p)
   have ht : planeModelHomeomorph.symm q.val ∈ faceTubePlaneRegion δ := by
-    simpa only [nativeInteriorChart_target, nativeInteriorTarget, planeModelRegion, mem_ofPred_eq] using hq
+    simpa only [nativeInteriorChart_target, nativeInteriorTarget, planeModelRegion, mem_ofPred_eq]
+      using hq
   let t : faceTubePlaneRegion δ := ⟨planeModelHomeomorph.symm q.val, ht⟩
   have hb : if b then t.val.1 ≤ 0 else 0 ≤ t.val.1 := by
     change if b then q.val.2 - 2 ≤ 0 else 0 ≤ q.val.2 - 2
@@ -67,7 +71,8 @@ theorem nativeFaceChart_inverse_branch (f : Fin 4) (δ : ℝ)
   have hreal : planeModelHomeomorph (faceTubeCoordinates δ z) = q.val := by
     rw [hz]
     exact planeModelHomeomorph.apply_symm_apply q.val
-  have hchart : e (Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (faceCorePiece f δ z)) = q := by
+  have hchart : e (Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (faceCorePiece f δ z)) =
+    q := by
     apply Subtype.ext
     exact (nativeFaceChart_mk f δ p z).trans hreal
   have hleft := e.left_inv (by
@@ -75,6 +80,7 @@ theorem nativeFaceChart_inverse_branch (f : Fin 4) (δ : ℝ)
     exact (coreFaceRepresentative f δ z).property)
   refine ⟨z, rfl, ?_, ?_⟩
   · exact ((congrArg e.symm hchart).symm.trans hleft).symm
-  · exact (congrArg (nativeFaceWeightsAffine f b) hreal).symm.trans (nativeFaceWeightsAffine_mk f δ z)
+  · exact (congrArg (nativeFaceWeightsAffine f b) hreal).symm.trans (nativeFaceWeightsAffine_mk f δ
+    z)
 
 end TauCeti.FigureEight

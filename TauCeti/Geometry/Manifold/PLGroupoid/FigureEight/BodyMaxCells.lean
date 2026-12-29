@@ -26,7 +26,8 @@ def nativeBodyMaxCell (i : Fin 4) : Set ((ℝ × ℝ) × ℝ) :=
   {q | ∀ j, nativeSectorWeightsAffine 0 0 q j ≤ nativeSectorWeightsAffine 0 0 q i}
 
 /-- Each original body maximum-weight cell is an actual finite convex polyhedron. -/
-theorem isConvexPolyhedron_nativeBodyMaxCell (i : Fin 4) : TauCeti.IsConvexPolyhedron (nativeBodyMaxCell i) := by
+theorem isConvexPolyhedron_nativeBodyMaxCell (i : Fin 4) : TauCeti.IsConvexPolyhedron
+    (nativeBodyMaxCell i) := by
   let A : Fin 4 → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ℝ) := fun k =>
     (ContinuousLinearMap.proj k).toContinuousAffineMap.comp (nativeSectorWeightsAffine 0 0)
   have he : nativeBodyMaxCell i = {q | ∀ j, (A j - A i) q ≤ 0} := by
@@ -37,13 +38,16 @@ theorem isConvexPolyhedron_nativeBodyMaxCell (i : Fin 4) : TauCeti.IsConvexPolyh
 
 /-- The four genuine original body maximum-weight cells cover every real model point. -/
 theorem nativeBodyMaxCell_cover (q : (ℝ × ℝ) × ℝ) : q ∈ ⋃ i, nativeBodyMaxCell i := by
-  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun k : Fin 4 => nativeSectorWeightsAffine 0 0 q k) (by simp)
+  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun k : Fin 4 =>
+    nativeSectorWeightsAffine 0 0 q k) (by simp)
   exact mem_iUnion.mpr ⟨i, fun j => hi j (Finset.mem_univ j)⟩
 
-/-- On the actual body-to-boundary source, an original maximum-weight cell has the genuine high vertex of the same inverse simplex. -/
+/-- On the actual body-to-boundary source, an original maximum-weight cell has the genuine high
+vertex of the same inverse simplex. -/
 theorem nativeBodyMaxCell_inverse_high (a d b : Bool) (p : CoreBody b) (q : NativeHalfSpace)
     (hq : q ∈ (nativeInteriorChart (.body b p)).target)
-    (hs : (nativeInteriorChart (.body b p)).symm q ∈ (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)).source)
+    (hs : (nativeInteriorChart (.body b p)).symm q ∈ (coreBoundaryChart (torusHorizontalCut a)
+      (torusVerticalCut d)).source)
     (i : Fin 4) (hc : q.val ∈ nativeBodyMaxCell i) :
     ∃ x : truncatedTetrahedron, Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (b, x) =
         (nativeInteriorChart (.body b p)).symm q ∧

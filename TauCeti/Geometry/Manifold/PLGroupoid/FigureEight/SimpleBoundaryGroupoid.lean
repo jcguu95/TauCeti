@@ -21,9 +21,11 @@ separate requirements for the full native atlas.
 
 namespace TauCeti.FigureEight
 
-/-- Every genuine original body/face-chart transition belongs to the actual native PL structure groupoid. -/
+/-- Every genuine original body/face-chart transition belongs to the actual native PL structure
+groupoid. -/
 theorem nativeSimpleTransition_mem_PLGroupoid (j j' : NativeSimpleIndex) :
-    nativeSimpleTransition j j' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeSimpleTransition j j' ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeSimpleTransition j j', ?_⟩
   have he : (nativeSimpleTransition j j').symm = nativeSimpleTransition j' j := by
@@ -35,13 +37,16 @@ theorem nativeSimpleTransition_mem_PLGroupoid (j j' : NativeSimpleIndex) :
   rw [he, hs]
   exact isPLOn_nativeSimpleTransition j' j
 
-/-- Every actual native boundary-to-body/face transition belongs to the original PL structure groupoid. -/
+/-- Every actual native boundary-to-body/face transition belongs to the original PL structure
+groupoid. -/
 theorem nativeBoundaryToSimple_mem_PLGroupoid (a d : Bool) (j : NativeSimpleIndex) :
-    nativeBoundaryToSimple a d j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeBoundaryToSimple a d j ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   rw [TauCeti.mem_PLGroupoid_iff]
   refine ⟨isPLOn_nativeBoundaryToSimple a d j, ?_⟩
   have he : (nativeBoundaryToSimple a d j).symm = nativeSimpleToBoundary j a d := by
-    simp only [nativeBoundaryToSimple, nativeSimpleToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToSimple, nativeSimpleToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   have hs : (nativeBoundaryToSimple a d j).target = (nativeSimpleToBoundary j a d).source := by
     rw [← he]
@@ -49,11 +54,14 @@ theorem nativeBoundaryToSimple_mem_PLGroupoid (a d : Bool) (j : NativeSimpleInde
   rw [he, hs]
   exact isPLOn_nativeSimpleToBoundary j a d
 
-/-- Every actual native body/face-to-boundary transition belongs to the original PL structure groupoid. -/
+/-- Every actual native body/face-to-boundary transition belongs to the original PL structure
+groupoid. -/
 theorem nativeSimpleToBoundary_mem_PLGroupoid (j : NativeSimpleIndex) (a d : Bool) :
-    nativeSimpleToBoundary j a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) := by
+    nativeSimpleToBoundary j a d ∈ TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ)) :=
+      by
   have he : nativeSimpleToBoundary j a d = (nativeBoundaryToSimple a d j).symm := by
-    simp only [nativeBoundaryToSimple, nativeSimpleToBoundary, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
+    simp only [nativeBoundaryToSimple, nativeSimpleToBoundary,
+      OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
       OpenPartialHomeomorph.symm_symm]
   rw [he]
   exact (TauCeti.PLGroupoid (TauCeti.modelWithCornersHalfSpace (ℝ × ℝ))).symm

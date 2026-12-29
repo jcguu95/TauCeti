@@ -77,7 +77,6 @@ theorem maxWeight_radialExpandSimplex_of_half_lt (x : openCoreTetrahedron)
       rw [radialExpandSimplex_weights, radialExpandCoord_other _ _ hj.le]
       have hr0 := radialExpandScale_pos _ (maxWeight_openCore_lt x)
       have hr1 := radialExpandScale_le_one _ (maxWeight_openCore_lt x)
-      have hj0 := x.val.weights_nonneg j
       nlinarith
   · rw [← he]
     exact weight_le_maxWeight (radialExpandSimplex x) i
@@ -94,7 +93,8 @@ theorem maxWeight_radialExpandSimplex_lt_one (x : openCoreTetrahedron) :
 /-- The actual expansion takes a strict-core point into the original deleted-vertex carrier. -/
 def radialExpand (x : openCoreTetrahedron) : deletedTetrahedron :=
   ⟨radialExpandSimplex x, fun i =>
-    (weight_le_maxWeight (radialExpandSimplex x) i).trans_lt (maxWeight_radialExpandSimplex_lt_one x)⟩
+    (weight_le_maxWeight (radialExpandSimplex x) i).trans_lt (maxWeight_radialExpandSimplex_lt_one
+      x)⟩
 
 /-- The radial expansion is continuous as a map into the original native simplex. -/
 theorem continuous_radialExpandSimplex : Continuous radialExpandSimplex := by

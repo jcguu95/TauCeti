@@ -58,13 +58,15 @@ def edgeSectorSimplex (c : Fin 2) (n : Fin 6) (z : edgeSectorRegion n) :
 /-- The inverse actual simplex has precisely the recovered ordered native sector weights. -/
 @[simp] theorem edgeSectorSimplex_orderedWeights (c : Fin 2) (n : Fin 6)
     (z : edgeSectorRegion n) (k : Fin 4) :
-    edgeSectorOrderedWeights c n (edgeSectorSimplex c n z) k = edgeSectorRecoveredWeights n z.val k := by
+    edgeSectorOrderedWeights c n (edgeSectorSimplex c n z) k = edgeSectorRecoveredWeights n z.val k
+      := by
   change (edgeSectorSimplex c n z).weights (edgeSectorOrder c n k) = _
   rw [edgeSectorSimplex_weights]
   have hp : edgeSectorOrder c n k = edgeSectorPermutation c n k := rfl
   rw [hp, Equiv.symm_apply_apply]
 
-/-- Original longitudinal and transverse coordinates recover every point of the exact affine image. -/
+/-- Original longitudinal and transverse coordinates recover every point of the exact affine image.
+-/
 theorem edgeSectorSimplex_coordinates (c : Fin 2) (n : Fin 6) (z : edgeSectorRegion n) :
     edgeSectorCoordinates c n (edgeSectorSimplex c n z) = z.val := by
   apply Prod.ext
@@ -112,7 +114,8 @@ theorem continuous_edgeSectorRecoveredWeights (n : Fin 6) :
   · exact hv 1
 
 /-- The inverse coordinates are continuous in the actual native standard simplex topology. -/
-theorem continuous_edgeSectorSimplex (c : Fin 2) (n : Fin 6) : Continuous (edgeSectorSimplex c n) := by
+theorem continuous_edgeSectorSimplex (c : Fin 2) (n : Fin 6) : Continuous (edgeSectorSimplex c n) :=
+    by
   apply (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin 4)).continuous_iff.mpr
   apply continuous_pi
   intro i

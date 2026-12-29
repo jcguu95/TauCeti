@@ -19,10 +19,12 @@ two original tetrahedra, using exactly the same prescribed face states.
 
 namespace TauCeti.FigureEight
 
-/-- The actual native reconstructed simplex has exactly the desired signed coordinates in its closed half-space. -/
+/-- The actual native reconstructed simplex has exactly the desired signed coordinates in its closed
+half-space. -/
 theorem faceTubePlaneSimplex_coordinates (δ : ℝ) (b : Bool) (q : faceTubePlaneRegion δ)
     (hb : if b then q.val.1 ≤ 0 else 0 ≤ q.val.1) :
-    faceTubeCoordinates δ ⟨b, ⟨faceTubePlaneSimplex δ q, faceTubePlaneSimplex_mem δ q⟩⟩ = q.val := by
+    faceTubeCoordinates δ ⟨b, ⟨faceTubePlaneSimplex δ q, faceTubePlaneSimplex_mem δ q⟩⟩ = q.val :=
+      by
   apply Prod.ext
   · cases b
     · change (faceTubePlaneSimplex δ q).weights 3 = q.val.1
@@ -33,7 +35,8 @@ theorem faceTubePlaneSimplex_coordinates (δ : ℝ) (b : Bool) (q : faceTubePlan
       change -|q.val.1| = q.val.1
       rw [abs_of_nonpos hb, neg_neg]
   · funext k
-    fin_cases k <;> simp [faceTubeCoordinates, faceTubePlaneSimplex_weights, faceTubeRecoveredWeights]
+    fin_cases k <;> simp [faceTubeCoordinates, faceTubePlaneSimplex_weights,
+      faceTubeRecoveredWeights]
 
 /-- The actual native signed face-tube pieces map into their exact open plane region. -/
 def faceTubePlaneMap (δ : ℝ) (x : FaceTubePieces δ) : faceTubePlaneRegion δ :=
@@ -48,8 +51,10 @@ theorem faceTubePlaneMap_surjective (δ : ℝ) : Function.Surjective (faceTubePl
   · exact ⟨⟨false, ⟨faceTubePlaneSimplex δ q, faceTubePlaneSimplex_mem δ q⟩⟩,
       Subtype.ext (faceTubePlaneSimplex_coordinates δ false q (le_of_not_gt hq))⟩
 
-/-- The exact coordinate image of all actual native face-tube pieces is the explicit open plane region. -/
-theorem range_faceTubeCoordinates (δ : ℝ) : Set.range (faceTubeCoordinates δ) = faceTubePlaneRegion δ := by
+/-- The exact coordinate image of all actual native face-tube pieces is the explicit open plane
+region. -/
+theorem range_faceTubeCoordinates (δ : ℝ) : Set.range (faceTubeCoordinates δ) = faceTubePlaneRegion
+    δ := by
   ext q
   constructor
   · rintro ⟨x, rfl⟩
@@ -62,11 +67,14 @@ theorem range_faceTubeCoordinates (δ : ℝ) : Set.range (faceTubeCoordinates δ
 theorem continuous_faceTubePlaneMap (δ : ℝ) : Continuous (faceTubePlaneMap δ) :=
   (continuous_faceTubeCoordinates δ).subtype_mk _
 
-/-- The unchanged original-kernel face-tube quotient projects onto its actual signed plane region. -/
-def faceTubeQuotientPlaneMap (f : Fin 4) (δ : ℝ) (q : FaceTubeQuotient f δ) : faceTubePlaneRegion δ :=
+/-- The unchanged original-kernel face-tube quotient projects onto its actual signed plane region.
+-/
+def faceTubeQuotientPlaneMap (f : Fin 4) (δ : ℝ) (q : FaceTubeQuotient f δ) : faceTubePlaneRegion δ
+    :=
   ⟨faceTubeQuotientCoordinates f δ q, faceTubeQuotientCoordinates_mem f δ q⟩
 
-/-- The unchanged original-kernel face-tube quotient reaches every point of its actual signed open plane region. -/
+/-- The unchanged original-kernel face-tube quotient reaches every point of its actual signed open
+plane region. -/
 theorem faceTubeQuotientPlaneMap_surjective (f : Fin 4) (δ : ℝ) :
     Function.Surjective (faceTubeQuotientPlaneMap f δ) := by
   intro q

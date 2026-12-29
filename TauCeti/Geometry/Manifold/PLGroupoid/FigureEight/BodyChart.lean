@@ -19,8 +19,10 @@ source; all coordinates are computed from the same native simplex weights.
 
 namespace TauCeti.FigureEight
 
-/-- Forgetting the fixed tetrahedron tag identifies an actual body stratum with its native positive simplex. -/
-def originalBodyPiecesSimplexHomeomorph (b : Bool) : originalBodyPieces b ≃ₜ positiveTetrahedron where
+/-- Forgetting the fixed tetrahedron tag identifies an actual body stratum with its native positive
+simplex. -/
+def originalBodyPiecesSimplexHomeomorph (b : Bool) : originalBodyPieces b ≃ₜ positiveTetrahedron
+    where
   toFun x := ⟨x.val.2, x.property.2⟩
   invFun x := ⟨(b, x.val), Set.mem_singleton b, x.property⟩
   left_inv x := by
@@ -32,7 +34,8 @@ def originalBodyPiecesSimplexHomeomorph (b : Bool) : originalBodyPieces b ≃ₜ
   continuous_toFun := (continuous_snd.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun := (continuous_const.prodMk continuous_subtypeVal).subtype_mk _
 
-/-- A genuine native affine coordinate chart on one actual open body image in the unchanged original quotient. -/
+/-- A genuine native affine coordinate chart on one actual open body image in the unchanged original
+quotient. -/
 def originalBodyPlaneHomeomorph (b : Bool) : OriginalBody b ≃ₜ bodyPlaneRegion 0 :=
   (originalBodyHomeomorph b).symm.trans
     ((originalBodyPiecesSimplexHomeomorph b).trans (positiveSimplexPlaneHomeomorph 0 0))

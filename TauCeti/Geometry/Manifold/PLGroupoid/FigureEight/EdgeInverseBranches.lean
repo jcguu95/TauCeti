@@ -51,7 +51,8 @@ theorem nativeEdgeInverseCell_cover (q : (ℝ × ℝ) × ℝ) : q ∈ ⋃ n, nat
   rw [edgeFanInverseCLM_apply, ← planeModelHomeomorph_symm_apply, ← hfan, edgeFanLinear_left_inv]
   exact v.property k
 
-/-- Every original edge inverse sector in the actual target reconstructs the same quotient inverse and original affine weights. -/
+/-- Every original edge inverse sector in the actual target reconstructs the same quotient inverse
+and original affine weights. -/
 theorem nativeEdgeChart_inverse_branch (c : Fin 2) (δ l r : ℝ)
     (hl : -(1 / 2) < l) (hr : r < 1 / 2) (p : CoreEdgeTube c δ l r)
     (q : NativeHalfSpace) (hq : q ∈ (nativeInteriorChart (.edge c δ l r hl hr p)).target)
@@ -62,7 +63,8 @@ theorem nativeEdgeChart_inverse_branch (c : Fin 2) (δ l r : ℝ)
       nativeSectorWeightsAffine c n q.val = (edgeTubePiecesOriginal c δ l r z).2.weights := by
   let e := nativeInteriorChart (.edge c δ l r hl hr p)
   have ht : planeModelHomeomorph.symm q.val ∈ edgeTubePlaneRegion δ l r := by
-    simpa only [nativeInteriorChart_target, nativeInteriorTarget, planeModelRegion, mem_ofPred_eq] using hq
+    simpa only [nativeInteriorChart_target, nativeInteriorTarget, planeModelRegion, mem_ofPred_eq]
+      using hq
   let t : edgeTubePlaneRegion δ l r := ⟨planeModelHomeomorph.symm q.val, ht⟩
   have hv : ∀ k, 0 ≤ edgeFanLinearInverse n t.val.2 k := by
     intro k
@@ -71,12 +73,14 @@ theorem nativeEdgeChart_inverse_branch (c : Fin 2) (δ l r : ℝ)
     rw [edgeFanInverseCLM_apply, ← planeModelHomeomorph_symm_apply] at h
     exact h
   let ts : edgeTubePlaneSector n δ l r := ⟨t, edgeTubePlaneRegion_sector_mem n δ l r t hv⟩
-  let z : EdgeTubePieces δ l r := ⟨n, edgeTubeSectorInverse c n δ l r ts, edgeTubeSectorInverse_mem c n δ l r ts⟩
+  let z : EdgeTubePieces δ l r := ⟨n, edgeTubeSectorInverse c n δ l r ts, edgeTubeSectorInverse_mem
+    c n δ l r ts⟩
   have hz : edgeTubeCoordinates c δ l r z = t.val := edgeTubeSectorInverse_coordinates c n δ l r ts
   have hreal : planeModelHomeomorph (edgeTubeCoordinates c δ l r z) = q.val := by
     rw [hz]
     exact planeModelHomeomorph.apply_symm_apply q.val
-  have hchart : e (Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (edgeCorePiece c δ l r hl hr z)) = q := by
+  have hchart : e (Quotient.mk (Relation.EqvGen.setoid FaceIdentification) (edgeCorePiece c δ l r hl
+    hr z)) = q := by
     apply Subtype.ext
     exact (nativeEdgeChart_mk c δ l r hl hr p z).trans hreal
   have hleft := e.left_inv (by

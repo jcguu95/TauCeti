@@ -45,7 +45,8 @@ theorem tileVertexLink_surjective (b : Bool) (i : Fin 4) :
   decide
 
 /-- The ordered standard triangle parametrizes the original native truncation face. -/
-def tileTriangleMap (b : Bool) (i : Fin 4) (z : Convexity.StdSimplex ℝ (Fin 3)) : truncationFace i :=
+def tileTriangleMap (b : Bool) (i : Fin 4) (z : Convexity.StdSimplex ℝ (Fin 3)) : truncationFace i
+    :=
   boundaryTriangleHomeomorph i (z.map (tileVertexLink b i))
 
 /-- Ordered triangle parametrizations are continuous in the original native topology. -/

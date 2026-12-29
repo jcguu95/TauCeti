@@ -39,7 +39,8 @@ theorem edgeTube_face_transverse (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
   · left; rw [← ht', Equiv.apply_symm_apply]
   · right; rw [← ht', Equiv.apply_symm_apply]
 
-/-- Every forward original face generator transports an actual native tube to an adjacent actual sector. -/
+/-- Every forward original face generator transports an actual native tube to an adjacent actual
+sector. -/
 theorem edgeTube_forward_adjacent (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
     (z : edgeBaseTube δ l r) (f : Fin 4) (a b : Convexity.StdSimplex ℝ (Fin 4))
     (onFace : a.weights f = 0) (coordinates : ∀ i, b.weights (facePerm f i) = a.weights i)
@@ -97,7 +98,8 @@ theorem edgeCycleState_face_coordinates (c : Fin 2) (n m : Fin 6)
 theorem originalFaceIdentification_edgeTube_coordinates (c : Fin 2) (δ l r : ℝ)
     {a b : OriginalPieces} (h : OriginalFaceIdentification a b) :
     ∀ x y : EdgeTubePieces δ l r, edgeTubePiecesOriginal c δ l r x = a →
-      edgeTubePiecesOriginal c δ l r y = b → edgeTubeCoordinates c δ l r x = edgeTubeCoordinates c δ l r y := by
+      edgeTubePiecesOriginal c δ l r y = b → edgeTubeCoordinates c δ l r x = edgeTubeCoordinates c δ
+        l r y := by
   cases h with
   | glue f a b onFace coordinates =>
     rintro ⟨n, z⟩ ⟨m, w⟩ hx hy

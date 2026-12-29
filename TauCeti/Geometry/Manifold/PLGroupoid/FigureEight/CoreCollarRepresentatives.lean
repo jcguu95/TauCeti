@@ -38,7 +38,8 @@ theorem coreCollarHomeomorph_original_link (q : CoreCollarLocus) :
     (coreCollarHomeomorph q).2 = (originalConeEndHomeomorph (coreCollarOriginalCone q)).2 := rfl
 
 /-- The actual native collar representative of a simplex with one high original vertex weight. -/
-def coreConeRepresentative (x : Pieces) (i : Fin 4) (hi : 1 / 2 < x.2.val.weights i) : CoreCollarLocus :=
+def coreConeRepresentative (x : Pieces) (i : Fin 4) (hi : 1 / 2 < x.2.val.weights i) :
+    CoreCollarLocus :=
   ⟨Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x, by
     change 1 / 2 < maxWeight x.2.val
     exact hi.trans_le (weight_le_maxWeight x.2.val i)⟩
@@ -55,20 +56,25 @@ def boundaryConeLink (b : Bool) (i : Fin 4) (x : vertexCone i) : BoundaryLink :=
   Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification)
     (b, ⟨i, boundaryTriangleHomeomorph i (vertexConeTriangle i x)⟩)
 
-/-- The original cone quotient homeomorphism has exactly its actual normalized native link on representatives. -/
+/-- The original cone quotient homeomorphism has exactly its actual normalized native link on
+representatives. -/
 theorem coneQuotientHomeomorph_link_mk (b : Bool) (i : Fin 4) (x : vertexCone i) :
-    (coneQuotientHomeomorph (Quotient.mk (Relation.EqvGen.setoid ConeFaceIdentification) (b, ⟨i, x⟩))).2 =
+    (coneQuotientHomeomorph (Quotient.mk (Relation.EqvGen.setoid ConeFaceIdentification) (b, ⟨i,
+      x⟩))).2 =
       boundaryConeLink b i x := rfl
 
-/-- The native core collar and the original cone quotient retain exactly the same original representative. -/
+/-- The native core collar and the original cone quotient retain exactly the same original
+representative. -/
 theorem coreCollarOriginalCone_mk (x : Pieces) (i : Fin 4) (hi : 1 / 2 < x.2.val.weights i) :
     coreCollarOriginalCone (coreConeRepresentative x i hi) =
       originalConeQuotientHomeomorph
-        (Quotient.mk (Relation.EqvGen.setoid ConeFaceIdentification) (x.1, ⟨i, coreConeSimplex x i hi⟩)) := by
+        (Quotient.mk (Relation.EqvGen.setoid ConeFaceIdentification) (x.1, ⟨i, coreConeSimplex x i
+          hi⟩)) := by
   apply Subtype.ext
   rfl
 
-/-- The actual native collar link at every high-weight representative is its original normalized cutoff triangle. -/
+/-- The actual native collar link at every high-weight representative is its original normalized
+cutoff triangle. -/
 theorem coreCollarHomeomorph_link_mk (x : Pieces) (i : Fin 4) (hi : 1 / 2 < x.2.val.weights i) :
     (coreCollarHomeomorph (coreConeRepresentative x i hi)).2 =
       boundaryConeLink x.1 i (coreConeSimplex x i hi) := by
@@ -89,11 +95,13 @@ theorem boundaryConeLink_torus (b : Bool) (i : Fin 4) (x : vertexCone i) :
     rw [boundaryDevelopmentCLM_apply, boundaryDevelopment_vertexCone_scale b i x a]
     field_simp [hn]
   apply Prod.ext
-  · change ((boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights 0 : ℝ) :
+  · change ((boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights 0 : ℝ)
+    :
       AddCircle (1 : ℝ)) = _
     rw [he]
     rfl
-  · change ((boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights 1 : ℝ) :
+  · change ((boundaryDevelopment b i (boundaryTriangleMap i (vertexConeTriangle i x)).weights 1 : ℝ)
+    :
       AddCircle (4 : ℝ)) = _
     rw [he]
     rfl

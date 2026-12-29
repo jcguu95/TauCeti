@@ -31,7 +31,8 @@ def torusLocalChart (a b : ℝ) : OpenPartialHomeomorph BoundaryTorus (ℝ × �
 
 /-- The actual native torus chart excludes precisely the two chosen quotient cuts. -/
 theorem torusLocalChart_source (a b : ℝ) :
-    (torusLocalChart a b).source = {q | q.1 ≠ (a : AddCircle (1 : ℝ)) ∧ q.2 ≠ (b : AddCircle (4 : ℝ))} := by
+    (torusLocalChart a b).source = {q | q.1 ≠ (a : AddCircle (1 : ℝ)) ∧ q.2 ≠ (b : AddCircle (4 :
+      ℝ))} := by
   ext q
   simp [torusLocalChart]
 

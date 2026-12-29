@@ -84,7 +84,8 @@ def planeModelRegion (U : Set (ℝ × (Fin 2 → ℝ))) : Set NativeHalfSpace :=
   {q | planeModelHomeomorph.symm q.val ∈ U}
 
 /-- Actual native open plane regions give open coordinate images in the same half-space. -/
-theorem isOpen_planeModelRegion (U : Set (ℝ × (Fin 2 → ℝ))) (hU : IsOpen U) : IsOpen (planeModelRegion U) :=
+theorem isOpen_planeModelRegion (U : Set (ℝ × (Fin 2 → ℝ))) (hU : IsOpen U) : IsOpen
+    (planeModelRegion U) :=
   hU.preimage (planeModelHomeomorph.symm.continuous.comp continuous_subtypeVal)
 
 /-- Bounded native interior coordinates give a genuine half-space subspace homeomorphism. -/
@@ -97,7 +98,8 @@ def planeModelSubspaceHomeomorph (U : Set (ℝ × (Fin 2 → ℝ)))
   invFun q := ⟨planeModelHomeomorph.symm q.val.val, q.property⟩
   left_inv q := Subtype.ext (planeModelHomeomorph.symm_apply_apply q.val)
   right_inv q := Subtype.ext (Subtype.ext (planeModelHomeomorph.apply_symm_apply q.val.val))
-  continuous_toFun := ((planeModelHomeomorph.continuous.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+  continuous_toFun := ((planeModelHomeomorph.continuous.comp continuous_subtypeVal).subtype_mk
+    _).subtype_mk _
   continuous_invFun := (planeModelHomeomorph.symm.continuous.comp
     (continuous_subtypeVal.comp continuous_subtypeVal)).subtype_mk _
 

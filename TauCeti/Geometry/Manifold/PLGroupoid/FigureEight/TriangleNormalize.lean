@@ -60,7 +60,8 @@ theorem facePerm_missing (f : Fin 4) : facePerm f f = targetFace f := by
 /-- The inverse prescribed affine map transports a target simplex weight back to the source. -/
 theorem simplexInverseFaceMap_weights (f : Fin 4) (x : Convexity.StdSimplex ℝ (Fin 4))
     (k : Fin 4) : (x.map (facePerm f).symm).weights k = x.weights (facePerm f k) := by
-  simpa only [Convexity.StdSimplex.map, Equiv.symm_apply_apply] using Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective
+  simpa only [Convexity.StdSimplex.map, Equiv.symm_apply_apply] using
+    Finsupp.mapDomain_apply_of_injective (facePerm f).symm.injective
     x.weights (facePerm f k)
 
 /-- The inverse of a prescribed original face map on its actual native truncation triangle. -/
@@ -141,7 +142,8 @@ theorem orderedBoundaryPiece_true_normalize (i : Fin 4)
     refine ⟨b, k, v, hv, ?_⟩
     have hw : tileTriangleMap false j y = w := (tileTriangleHomeomorph false j).apply_symm_apply w
     have hg := boundaryInverseFaceMap_glue f i x hx
-    change Quotient.mk _ (orderedBoundaryPiece true i z) = Quotient.mk _ (orderedBoundaryPiece b k v)
+    change Quotient.mk _ (orderedBoundaryPiece true i z) = Quotient.mk _ (orderedBoundaryPiece b k
+      v)
     apply hg.trans
     simpa only [orderedBoundaryPiece, hw] using he
 
@@ -155,7 +157,8 @@ theorem orderedBoundaryPiece_normalize (b : Bool) (i : Fin 4)
   · exact orderedBoundaryPiece_false_normalize i z
   · exact orderedBoundaryPiece_true_normalize i z
 
-/-- Every actual boundary equivalence class has a canonical original native triangle representative. -/
+/-- Every actual boundary equivalence class has a canonical original native triangle representative.
+-/
 theorem boundaryPiece_normalize (x : BoundaryPieces) :
     ∃ (b : Bool) (i : Fin 4) (z : Convexity.StdSimplex ℝ (Fin 3)), triangleCanonical b z ∧
       Quotient.mk (Relation.EqvGen.setoid BoundaryFaceIdentification) x =

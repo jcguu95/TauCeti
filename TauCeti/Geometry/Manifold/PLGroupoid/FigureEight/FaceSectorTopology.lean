@@ -29,7 +29,8 @@ theorem isClosed_faceTubePlaneSector (b : Bool) (δ : ℝ) : IsClosed (faceTubeP
   · exact isClosed_le continuous_const (continuous_fst.comp continuous_subtypeVal)
   · exact isClosed_le (continuous_fst.comp continuous_subtypeVal) continuous_const
 
-/-- Each actual native face-tube piece is homeomorphic to its closed half-space in the true open plane region. -/
+/-- Each actual native face-tube piece is homeomorphic to its closed half-space in the true open
+plane region. -/
 def faceTubeSectorHomeomorph (b : Bool) (δ : ℝ) :
     faceBaseTube δ ≃ₜ faceTubePlaneSector b δ where
   toFun z := ⟨faceTubePlaneMap δ ⟨b, z⟩, by
@@ -49,9 +50,11 @@ def faceTubeSectorHomeomorph (b : Bool) (δ : ℝ) :
     (continuous_sigmaMk (σ := fun _ : Bool => faceBaseTube δ) (i := b))).subtype_mk _
   continuous_invFun := ((continuous_faceTubePlaneSimplex δ).comp continuous_subtypeVal).subtype_mk _
 
-/-- Each actual native face-tube projection is a closed map into the whole signed open plane region. -/
+/-- Each actual native face-tube projection is a closed map into the whole signed open plane region.
+-/
 theorem isClosedMap_faceTubeSector (b : Bool) (δ : ℝ) :
     IsClosedMap (fun z : faceBaseTube δ => (faceTubeSectorHomeomorph b δ z).val) :=
-  (isClosed_faceTubePlaneSector b δ).isClosedMap_subtypeVal.comp (faceTubeSectorHomeomorph b δ).isClosedMap
+  (isClosed_faceTubePlaneSector b δ).isClosedMap_subtypeVal.comp (faceTubeSectorHomeomorph b
+    δ).isClosedMap
 
 end TauCeti.FigureEight

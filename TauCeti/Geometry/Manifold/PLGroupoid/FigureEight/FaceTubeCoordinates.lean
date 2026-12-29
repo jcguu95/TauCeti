@@ -43,7 +43,8 @@ theorem faceTubeCoordinates_recover (δ : ℝ) (x : FaceTubePieces δ) :
   fin_cases k
   · rfl
   · rfl
-  · change 1 - |(faceTubeCoordinates δ x).1| - x.2.val.weights 0 - x.2.val.weights 1 = x.2.val.weights 2
+  · change 1 - |(faceTubeCoordinates δ x).1| - x.2.val.weights 0 - x.2.val.weights 1 =
+    x.2.val.weights 2
     rw [faceTubeCoordinates_radius]
     linarith
   · exact faceTubeCoordinates_radius δ x
@@ -60,13 +61,15 @@ theorem faceTubeCoordinates_base_eq (δ : ℝ) {x y : FaceTubePieces δ}
 
 /-- Every full original face path retains the actual native ordered base simplex of a face tube. -/
 theorem originalEqvGen_faceTube_base_eq (f : Fin 4) (δ : ℝ) (x y : FaceTubePieces δ)
-    (h : Relation.EqvGen OriginalFaceIdentification (faceTubePiecesOriginal f δ x) (faceTubePiecesOriginal f δ y)) :
+    (h : Relation.EqvGen OriginalFaceIdentification (faceTubePiecesOriginal f δ x)
+      (faceTubePiecesOriginal f δ y)) :
     x.2 = y.2 := by
   obtain ⟨b, hb⟩ := originalEqvGen_faceTwoStates f x.2.val (faceBaseTube_zeroVertices δ x.2) x.1 _ h
   have he : (⟨b, x.2⟩ : FaceTubePieces δ) = y := faceTubePiecesOriginal_injective f δ hb
   rw [← he]
 
-/-- A nonzero missing weight makes an actual native face-tube point a positive original simplex interior point. -/
+/-- A nonzero missing weight makes an actual native face-tube point a positive original simplex
+interior point. -/
 theorem faceTube_missing_ne_zero_positive (f : Fin 4) (δ : ℝ) (x : FaceTubePieces δ)
     (hx : x.2.val.weights 3 ≠ 0) : (faceTubePiecesOriginal f δ x).2 ∈ positiveTetrahedron := by
   have hδ : 0 < δ := lt_of_le_of_lt (x.2.val.weights_nonneg 3) x.2.property.2
@@ -84,9 +87,11 @@ theorem faceTube_missing_ne_zero_positive (f : Fin 4) (δ : ℝ) (x : FaceTubePi
   · exact h2
   · exact h3
 
-/-- The actual signed normal and tangential coordinates are unchanged along every original face path. -/
+/-- The actual signed normal and tangential coordinates are unchanged along every original face
+path. -/
 theorem originalEqvGen_faceTube_coordinates (f : Fin 4) (δ : ℝ) (x y : FaceTubePieces δ)
-    (h : Relation.EqvGen OriginalFaceIdentification (faceTubePiecesOriginal f δ x) (faceTubePiecesOriginal f δ y)) :
+    (h : Relation.EqvGen OriginalFaceIdentification (faceTubePiecesOriginal f δ x)
+      (faceTubePiecesOriginal f δ y)) :
     faceTubeCoordinates δ x = faceTubeCoordinates δ y := by
   by_cases hx : x.2.val.weights 3 = 0
   · have he := originalEqvGen_faceTube_base_eq f δ x y h
@@ -115,8 +120,10 @@ def faceTubeQuotientCoordinates (f : Fin 4) (δ : ℝ) :
     FaceTubeQuotient f δ → ℝ × (Fin 2 → ℝ) := Quotient.lift (faceTubeCoordinates δ)
       (fun x y h => originalEqvGen_faceTube_coordinates f δ x y ((faceTubeSetoid_iff f δ x y).mp h))
 
-/-- The actual native signed coordinates are continuous in their original-kernel quotient topology. -/
+/-- The actual native signed coordinates are continuous in their original-kernel quotient topology.
+-/
 theorem continuous_faceTubeQuotientCoordinates (f : Fin 4) (δ : ℝ) :
-    Continuous (faceTubeQuotientCoordinates f δ) := (continuous_faceTubeCoordinates δ).quotient_lift _
+    Continuous (faceTubeQuotientCoordinates f δ) := (continuous_faceTubeCoordinates δ).quotient_lift
+      _
 
 end TauCeti.FigureEight

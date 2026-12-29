@@ -73,7 +73,8 @@ theorem isPositivePiecewiseAffineOn_affine
 /-- Every original adjusted affine branch transition has an actual positive finite decomposition. -/
 theorem isPositivePiecewiseAffineOn_original_transition (i j : NativeOrientationBranch)
     (s : Set ((ℝ × ℝ) × ℝ)) :
-    IsPositivePiecewiseAffineOn ((nativeOrientationForward j).comp (nativeOrientationInverse i)) s :=
+    IsPositivePiecewiseAffineOn ((nativeOrientationForward j).comp (nativeOrientationInverse i)) s
+      :=
   isPositivePiecewiseAffineOn_affine _ s (nativeOrientationTransition_det_pos i j)
 
 end TauCeti.FigureEight

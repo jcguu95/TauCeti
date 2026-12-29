@@ -46,7 +46,8 @@ def radiusCutoffDeleted (c : ℝ) (hc : c < 1) (x : radiusCutoffTetrahedron c) :
 theorem continuous_radiusCutoffDeleted (c : ℝ) (hc : c < 1) :
     Continuous (radiusCutoffDeleted c hc) := continuous_subtypeVal.subtype_mk _
 
-/-- The compact native cutoff map uses precisely the same original face quotient and deleted target. -/
+/-- The compact native cutoff map uses precisely the same original face quotient and deleted target.
+-/
 def radiusCutoffOriginalMap (c : ℝ) (hc : c < 1)
     (x : Bool × radiusCutoffTetrahedron c) : OriginalDeletedQuotient :=
   deletedQuotientHomeomorph (Quotient.mk (Relation.EqvGen.setoid DeletedFaceIdentification)
@@ -75,16 +76,19 @@ theorem range_radiusCutoffOriginalMap (c : ℝ) (hc : c < 1) :
     apply Subtype.ext
     exact hx
 
-/-- Every original radius cutoff strictly below the ideal vertex is genuinely compact in the actual deleted quotient. -/
-theorem isCompact_originalCompactCutoff (c : ℝ) (hc : c < 1) : IsCompact (OriginalCompactCutoff c) := by
+/-- Every original radius cutoff strictly below the ideal vertex is genuinely compact in the actual
+deleted quotient. -/
+theorem isCompact_originalCompactCutoff (c : ℝ) (hc : c < 1) : IsCompact (OriginalCompactCutoff c)
+    := by
   rw [← range_radiusCutoffOriginalMap c hc]
   exact isCompact_range (continuous_radiusCutoffOriginalMap c hc)
 
-/-- The actual compact cutoffs are cofinal among compact subsets of the same original deleted quotient. -/
+/-- The actual compact cutoffs are cofinal among compact subsets of the same original deleted
+quotient. -/
 theorem originalCompactCutoff_cofinal (K : Set OriginalDeletedQuotient) (hK : IsCompact K) :
     ∃ c : ℝ, 1 / 2 < c ∧ c < 1 ∧ K ⊆ OriginalCompactCutoff c := by
   by_cases hn : K.Nonempty
-  · obtain ⟨x, hx, hm⟩ := hK.exists_isMaxOn hn
+  · obtain ⟨x, _, hm⟩ := hK.exists_isMaxOn hn
       (continuous_originalMaxWeight.comp continuous_subtypeVal).continuousOn
     obtain ⟨c, hc0, hc1⟩ := exists_between (max_lt (by norm_num : (1 / 2 : ℝ) < 1)
       (originalMaxWeight_deleted_lt x))

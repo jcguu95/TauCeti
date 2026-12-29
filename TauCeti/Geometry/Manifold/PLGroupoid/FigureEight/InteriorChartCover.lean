@@ -27,7 +27,8 @@ def HasNativeInteriorChart (q : CompactCore) : Prop :=
   (∃ c : Fin 2, ∃ δ l r : ℝ, 0 < δ ∧ δ < 3 / 4 ∧ -(1 / 2) < l ∧ r < 1 / 2 ∧
     q ∈ CoreEdgeTube c δ l r)
 
-/-- Every actual strict-cutoff native representative lies in one of its genuine open plane charts. -/
+/-- Every actual strict-cutoff native representative lies in one of its genuine open plane charts.
+-/
 theorem strictRepresentative_chart_cover (x : Pieces) (hcut : x.2.val ∈ openCoreTetrahedron) :
     HasNativeInteriorChart (Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x) := by
   have hlo := truncatedTetrahedron_support_two_le x.2
@@ -41,7 +42,8 @@ theorem strictRepresentative_chart_cover (x : Pieces) (hcut : x.2.val ∈ openCo
   · exact Or.inr (Or.inl (coreSupportThree_chart_cover x hcut hc))
   · exact Or.inl ⟨x.1, coreSupportFour_chart_cover x hcut hc⟩
 
-/-- Every point of the actual strict native compact core has a genuine open body, face, or edge plane chart. -/
+/-- Every point of the actual strict native compact core has a genuine open body, face, or edge
+plane chart. -/
 theorem coreWithoutTruncation_chart_cover (q : CompactCore) (hq : q ∉ TruncationLocus) :
     HasNativeInteriorChart q := by
   revert hq

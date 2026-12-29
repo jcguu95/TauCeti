@@ -28,7 +28,8 @@ namespace TauCeti.FigureEight
   simp [maxWeight]
 
 /-- The original inclusion of the actual core has precisely the common native cutoff bound. -/
-theorem originalMaxWeight_core_le (x : CompactCore) : originalMaxWeight (coreOriginalInclusion x) ≤ 3 / 4 := by
+theorem originalMaxWeight_core_le (x : CompactCore) : originalMaxWeight (coreOriginalInclusion x) ≤
+    3 / 4 := by
   induction x using Quotient.inductionOn with
   | h x =>
     change maxWeight x.2.val ≤ 3 / 4
@@ -51,7 +52,8 @@ theorem range_coreOriginalInclusion : Set.range coreOriginalInclusion =
       exact ⟨Quotient.mk _ (truncatedRepresentative x hx), rfl⟩
 
 /-- The actual core avoids the original unique ideal vertex. -/
-theorem coreOriginalInclusion_ne_idealVertex (x : CompactCore) : coreOriginalInclusion x ≠ idealVertex := by
+theorem coreOriginalInclusion_ne_idealVertex (x : CompactCore) : coreOriginalInclusion x ≠
+    idealVertex := by
   intro h
   have hb := originalMaxWeight_core_le x
   rw [h, originalMaxWeight_idealVertex] at hb
@@ -65,7 +67,8 @@ def coreOriginalCutoffMap (x : CompactCore) : OriginalCompactCutoff (3 / 4) :=
 theorem coreOriginalCutoffMap_bijective : Function.Bijective coreOriginalCutoffMap := by
   constructor
   · intro x y h
-    exact coreOriginalInclusion_injective (congrArg (fun q : OriginalCompactCutoff (3 / 4) => q.val.val) h)
+    exact coreOriginalInclusion_injective (congrArg (fun q : OriginalCompactCutoff (3 / 4) =>
+      q.val.val) h)
   · intro q
     have hr : q.val.val ∈ Set.range coreOriginalInclusion := by
       rw [range_coreOriginalInclusion]
@@ -79,10 +82,12 @@ theorem continuous_coreOriginalCutoffMap : Continuous coreOriginalCutoffMap :=
 
 /-- The same native core is homeomorphic to the actual original compact radius cutoff. -/
 def coreOriginalCutoffHomeomorph : CompactCore ≃ₜ OriginalCompactCutoff (3 / 4) :=
-  (Equiv.ofBijective coreOriginalCutoffMap coreOriginalCutoffMap_bijective).toHomeomorphOfContinuousClosed
+  (Equiv.ofBijective coreOriginalCutoffMap
+    coreOriginalCutoffMap_bijective).toHomeomorphOfContinuousClosed
     continuous_coreOriginalCutoffMap continuous_coreOriginalCutoffMap.isClosedMap
 
-/-- The actual cutoff locus in the native core is precisely the original radius level three quarters. -/
+/-- The actual cutoff locus in the native core is precisely the original radius level three
+quarters. -/
 theorem mem_TruncationLocus_iff_originalMaxWeight (q : CompactCore) :
     q ∈ TruncationLocus ↔ originalMaxWeight (coreOriginalInclusion q) = 3 / 4 := by
   induction q using Quotient.inductionOn with
@@ -98,7 +103,8 @@ theorem mem_TruncationLocus_iff_originalMaxWeight (q : CompactCore) :
       obtain ⟨i, hi⟩ := maxWeight_eq_weight x.2.val
       exact ⟨i, hi.symm.trans hm⟩
 
-/-- The actual eight-triangle quotient is a closed embedded subspace of the same native compact core. -/
+/-- The actual eight-triangle quotient is a closed embedded subspace of the same native compact
+core. -/
 theorem isClosedEmbedding_boundaryLinkInclusion : IsClosedEmbedding boundaryLinkInclusion :=
   continuous_boundaryLinkInclusion.isClosedEmbedding boundaryLinkInclusion_injective
 
@@ -107,7 +113,8 @@ def boundaryLinkTruncationHomeomorph : BoundaryLink ≃ₜ TruncationLocus :=
   isClosedEmbedding_boundaryLinkInclusion.toIsEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr range_boundaryLinkInclusion)
 
-/-- The actual cutoff locus in the same native compact core is the explicitly developed native torus. -/
+/-- The actual cutoff locus in the same native compact core is the explicitly developed native
+torus. -/
 def truncationTorusHomeomorph : TruncationLocus ≃ₜ BoundaryTorus :=
   boundaryLinkTruncationHomeomorph.symm.trans boundaryLinkTorusHomeomorph
 

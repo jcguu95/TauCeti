@@ -26,13 +26,17 @@ namespace TauCeti.FigureEight
 /-- The two actual integer period branches required by the four original native rectangles. -/
 def nativeBoundaryPeriod (b : Bool) : ℤ := if b then 1 else 0
 
-/-- An original developed point in the fixed lattice bounds uses only periods zero or one in each native rectangle. -/
+/-- An original developed point in the fixed lattice bounds uses only periods zero or one in each
+native rectangle. -/
 theorem torusLocalChart_finite_periods (i j : Bool) (u : ℝ × ℝ)
     (hu : 0 ≤ u.1 ∧ u.1 ≤ 1 ∧ -2 ≤ u.2 ∧ u.2 ≤ 3)
-    (hs : nativeTorusProjection u ∈ (torusLocalChart (torusHorizontalCut i) (torusVerticalCut j)).source) :
-    ∃ n m : Bool, torusLocalChart (torusHorizontalCut i) (torusVerticalCut j) (nativeTorusProjection u) =
+    (hs : nativeTorusProjection u ∈ (torusLocalChart (torusHorizontalCut i) (torusVerticalCut
+      j)).source) :
+    ∃ n m : Bool, torusLocalChart (torusHorizontalCut i) (torusVerticalCut j) (nativeTorusProjection
+      u) =
       torusPeriodAffine (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) u := by
-  obtain ⟨n, m, hn, hm⟩ := torusLocalChart_period_shift (torusHorizontalCut i) (torusVerticalCut j) u hs
+  obtain ⟨n, m, hn, hm⟩ := torusLocalChart_period_shift (torusHorizontalCut i) (torusVerticalCut j)
+    u hs
   have ht := (torusLocalChart (torusHorizontalCut i) (torusVerticalCut j)).map_source hs
   rw [torusLocalChart_target] at ht
   dsimp only [nativeTorusProjection] at ht
@@ -56,20 +60,26 @@ theorem torusLocalChart_finite_periods (i j : Bool) (u : ℝ × ℝ)
   · exact ⟨true, false, Prod.ext hn hm⟩
   · exact ⟨true, true, Prod.ext hn hm⟩
 
-/-- Every original representative in one of the four actual native boundary charts has a finite genuine affine formula and inverse. -/
+/-- Every original representative in one of the four actual native boundary charts has a finite
+genuine affine formula and inverse. -/
 theorem nativeBoundaryChart_affine_representative (a d : Bool) (x : Pieces)
     (hq : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈
       CoreBoundaryTube (torusHorizontalCut a) (torusVerticalCut d)) :
     ∃ i : Fin 4, ∃ n m : Bool, 1 / 2 < x.2.val.weights i ∧
       (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d) (Quotient.mk _ x)).val =
-        boundarySectorAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights ∧
+        boundarySectorAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights
+          ∧
       boundarySectorWeightsAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m)
-        (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d) (Quotient.mk _ x)).val = x.2.val.weights := by
-  obtain ⟨i, hi, hs, hc⟩ := coreBoundaryChart_representative_exists (torusHorizontalCut a) (torusVerticalCut d) x hq
-  obtain ⟨n, m, he⟩ := torusLocalChart_finite_periods a d (boundaryNormalizedPlane x.1 i x.2.val.weights)
+        (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d) (Quotient.mk _ x)).val =
+          x.2.val.weights := by
+  obtain ⟨i, hi, hs, hc⟩ := coreBoundaryChart_representative_exists (torusHorizontalCut a)
+    (torusVerticalCut d) x hq
+  obtain ⟨n, m, he⟩ := torusLocalChart_finite_periods a d (boundaryNormalizedPlane x.1 i
+    x.2.val.weights)
     (boundaryNormalizedPlane_bounds x.1 i (coreConeSimplex x i hi)) hs.2
   have hA : (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d) (Quotient.mk _ x)).val =
-      boundarySectorAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights :=
+      boundarySectorAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights
+        :=
     hc.trans (boundarySectorCoordinates_eq_affine x.1 i (torusHorizontalCut a) (torusVerticalCut d)
       (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights hs.1 he)
   refine ⟨i, n, m, hi, hA, ?_⟩

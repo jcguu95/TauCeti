@@ -5,7 +5,7 @@ Authors: Jin-Cheng Guu
 -/
 module
 
-public import TauCeti.Geometry.Manifold.PLGroupoid.FigureEight.SimpleChartTransitions
+public import TauCeti.Geometry.Manifold.PLGroupoid.FigureEight.FinitePolyhedralGluing
 
 /-!
 # Original affine maximum-weight polyhedra
@@ -26,7 +26,8 @@ def nativeWeightMaxCell (W : (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))
   {q | ∀ j, W q j ≤ W q i}
 
 /-- Each original affine maximum-weight cell is an actual finite convex polyhedron. -/
-theorem isConvexPolyhedron_nativeWeightMaxCell (W : (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))) (i : Fin 4) : TauCeti.IsConvexPolyhedron (nativeWeightMaxCell W i) := by
+theorem isConvexPolyhedron_nativeWeightMaxCell (W : (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))) (i : Fin 4) :
+    TauCeti.IsConvexPolyhedron (nativeWeightMaxCell W i) := by
   let A : Fin 4 → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] ℝ) := fun k =>
     (ContinuousLinearMap.proj k).toContinuousAffineMap.comp (W)
   have he : nativeWeightMaxCell W i = {q | ∀ j, (A j - A i) q ≤ 0} := by
@@ -36,7 +37,8 @@ theorem isConvexPolyhedron_nativeWeightMaxCell (W : (((ℝ × ℝ) × ℝ) →�
   exact TauCeti.isConvexPolyhedron_setOf_forall _
 
 /-- The four genuine original affine maximum-weight cells cover every real model point. -/
-theorem nativeWeightMaxCell_cover (W : (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))) (q : (ℝ × ℝ) × ℝ) : q ∈ ⋃ i, nativeWeightMaxCell W i := by
+theorem nativeWeightMaxCell_cover (W : (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))) (q : (ℝ × ℝ) × ℝ) : q ∈ ⋃
+    i, nativeWeightMaxCell W i := by
   obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun k : Fin 4 => W q k) (by simp)
   exact mem_iUnion.mpr ⟨i, fun j => hi j (Finset.mem_univ j)⟩
 

@@ -37,7 +37,8 @@ abbrev OriginalQuotient := Quotient (Relation.EqvGen.setoid OriginalFaceIdentifi
 theorem originalQuotient_mk_faceMap (f : Fin 4) (x : Convexity.StdSimplex ℝ (Fin 4))
     (hx : x.weights f = 0) :
     Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (false, x) =
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (true, simplexFaceMap f x) := by
+      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (true, simplexFaceMap f x) :=
+        by
   exact Quotient.sound (Relation.EqvGen.rel _ _
     (OriginalFaceIdentification.glue f x (simplexFaceMap f x) hx (simplexFaceMap_weights f x)))
 
@@ -51,7 +52,8 @@ def idealVertex : OriginalQuotient :=
 
 /-- The prescribed affine simplex face map transports its original vertices. -/
 @[simp] theorem simplexFaceMap_single (f i : Fin 4) :
-    simplexFaceMap f (Convexity.StdSimplex.single i) = Convexity.StdSimplex.single (facePerm f i) := by
+    simplexFaceMap f (Convexity.StdSimplex.single i) = Convexity.StdSimplex.single (facePerm f i) :=
+      by
   simp [simplexFaceMap]
 
 /-- Every vertex on an inherited face is identified with its prescribed image vertex. -/

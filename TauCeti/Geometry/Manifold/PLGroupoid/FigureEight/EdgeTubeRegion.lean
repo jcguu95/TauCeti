@@ -28,18 +28,22 @@ theorem edgeCycleStateCoordinates_first (c : Fin 2) (n : Fin 6)
     edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 1 = _
   rw [edgeCycleState_orderedWeights, edgeCycleState_orderedWeights]
   have ho : (1 : Equiv.Perm (Fin 4)).symm = 1 := inv_one
-  by_cases hn : n.val % 2 = 0 <;> norm_num [edgeStateParity, hn, ho, Equiv.Perm.one_apply, Equiv.swap_apply_def]
+  by_cases hn : n.val % 2 = 0 <;> norm_num [edgeStateParity, hn, ho, Equiv.Perm.one_apply,
+    Equiv.swap_apply_def]
 
-/-- Actual native state coordinates retain the original two transverse weights as their plane gauge. -/
+/-- Actual native state coordinates retain the original two transverse weights as their plane gauge.
+-/
 theorem edgeCycleStateCoordinates_radius (c : Fin 2) (n : Fin 6)
     (z : Convexity.StdSimplex ℝ (Fin 4)) :
     edgeFanGauge (edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2).2 =
       z.weights 2 + z.weights 3 := by
   rw [edgeSectorCoordinates_radius, edgeCycleState_orderedWeights, edgeCycleState_orderedWeights]
   have ho : (1 : Equiv.Perm (Fin 4)).symm = 1 := inv_one
-  by_cases hn : n.val % 2 = 0 <;> norm_num [edgeStateParity, hn, ho, Equiv.Perm.one_apply, Equiv.swap_apply_def]; ring
+  by_cases hn : n.val % 2 = 0 <;> norm_num [edgeStateParity, hn, ho, Equiv.Perm.one_apply,
+    Equiv.swap_apply_def]; ring
 
-/-- Native state longitudinal and plane coordinates recover the exact two original endpoint weights. -/
+/-- Native state longitudinal and plane coordinates recover the exact two original endpoint weights.
+-/
 theorem edgeCycleStateCoordinates_endpoints (c : Fin 2) (n : Fin 6)
     (z : Convexity.StdSimplex ℝ (Fin 4)) :
     let q := edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2
@@ -56,21 +60,26 @@ def edgeTubePlaneRegion (δ l r : ℝ) : Set (ℝ × (Fin 2 → ℝ)) :=
   {q | δ < (1 - edgeFanGauge q.2 + q.1) / 2 ∧ δ < (1 - edgeFanGauge q.2 - q.1) / 2 ∧
     edgeFanGauge q.2 < δ ∧ l < q.1 ∧ q.1 < r}
 
-/-- The exact native edge-tube coordinate region is open in the actual three-dimensional coordinate space. -/
+/-- The exact native edge-tube coordinate region is open in the actual three-dimensional coordinate
+space. -/
 theorem isOpen_edgeTubePlaneRegion (δ l r : ℝ) : IsOpen (edgeTubePlaneRegion δ l r) := by
-  have hg := continuous_edgeFanGauge.comp (continuous_snd : Continuous (fun q : ℝ × (Fin 2 → ℝ) => q.2))
+  have hg := continuous_edgeFanGauge.comp (continuous_snd : Continuous (fun q : ℝ × (Fin 2 → ℝ) =>
+    q.2))
   have h0 : Continuous (fun q : ℝ × (Fin 2 → ℝ) => (1 - edgeFanGauge q.2 + q.1) / 2) :=
     ((continuous_const.sub hg).add continuous_fst).div_const 2
   have h1 : Continuous (fun q : ℝ × (Fin 2 → ℝ) => (1 - edgeFanGauge q.2 - q.1) / 2) :=
     ((continuous_const.sub hg).sub continuous_fst).div_const 2
   exact (isOpen_lt continuous_const h0).inter
     ((isOpen_lt continuous_const h1).inter ((isOpen_lt hg continuous_const).inter
-      ((isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_fst continuous_const))))
+      ((isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_fst
+        continuous_const))))
 
-/-- Native tube membership is exactly membership of its actual coordinates in the open plane region. -/
+/-- Native tube membership is exactly membership of its actual coordinates in the open plane region.
+-/
 theorem edgeCycleStateCoordinates_mem_iff (c : Fin 2) (n : Fin 6) (δ l r : ℝ)
     (z : Convexity.StdSimplex ℝ (Fin 4)) :
-    edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2 ∈ edgeTubePlaneRegion δ l r ↔
+    edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2 ∈ edgeTubePlaneRegion δ l r
+      ↔
       z ∈ edgeBaseTube δ l r := by
   obtain ⟨h0, h1⟩ := edgeCycleStateCoordinates_endpoints c n z
   change (δ < _ ∧ δ < _ ∧ _ < δ ∧ l < _ ∧ _ < r) ↔ _
@@ -84,7 +93,8 @@ theorem edgeTubeCoordinates_mem (c : Fin 2) (δ l r : ℝ) (x : EdgeTubePieces �
 
 /-- The unchanged original tube quotient coordinates lie in their actual open plane region. -/
 theorem edgeTubeQuotientCoordinates_mem (c : Fin 2) (δ l r : ℝ)
-    (q : EdgeTubeQuotient c δ l r) : edgeTubeQuotientCoordinates c δ l r q ∈ edgeTubePlaneRegion δ l r := by
+    (q : EdgeTubeQuotient c δ l r) : edgeTubeQuotientCoordinates c δ l r q ∈ edgeTubePlaneRegion δ l
+      r := by
   induction q using Quotient.inductionOn with
   | h x => exact edgeTubeCoordinates_mem c δ l r x
 

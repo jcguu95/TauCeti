@@ -41,7 +41,8 @@ theorem faceOrigin_chart_cover (z : Convexity.StdSimplex ℝ (Fin 4)) (hz3 : z.w
 theorem originalFacePoint_chart_cover (b : Bool) (g : Fin 4) (x : Convexity.StdSimplex ℝ (Fin 4))
     (hg : x.weights g = 0) (hx : ∀ i, i ≠ g → 0 < x.weights i) (hcut : x ∈ openCoreTetrahedron) :
     ∃ f : Fin 4, ∃ δ : ℝ, 0 < δ ∧ δ < 3 / 4 ∧
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (b, x) ∈ OriginalFaceTube f δ := by
+      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (b, x) ∈ OriginalFaceTube f δ
+        := by
   obtain ⟨f, z, he, hz3, hz⟩ := facePoint_native_state b g x hg hx
   have hzc : z ∈ openCoreTetrahedron := by
     intro k
@@ -49,10 +50,12 @@ theorem originalFacePoint_chart_cover (b : Bool) (g : Fin 4) (x : Convexity.StdS
     exact hcut _
   obtain ⟨δ, hδ0, hδ, ht⟩ := faceOrigin_chart_cover z hz3 hz hzc
   refine ⟨f, δ, hδ0, hδ, ?_⟩
-  exact ⟨⟨b, ⟨z, ht⟩⟩, congrArg (Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification)) he⟩
+  exact ⟨⟨b, ⟨z, ht⟩⟩, congrArg (Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification))
+    he⟩
 
 /-- Three supported original vertices determine the unique missing physical-face vertex. -/
-theorem supportThree_missing (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : x.weights.support.card = 3) :
+theorem supportThree_missing (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : x.weights.support.card = 3)
+    :
     ∃ g : Fin 4, x.weights g = 0 ∧ ∀ i, i ≠ g → 0 < x.weights i := by
   have hc : (Finset.univ \ x.weights.support).card = 1 := by
     rw [Finset.card_sdiff, Finset.inter_univ, hx]
@@ -70,11 +73,13 @@ theorem supportThree_missing (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : x.weig
     exact hi (Finset.mem_singleton.mp him)
   exact lt_of_le_of_ne (x.weights_nonneg i) (Finsupp.mem_support_iff.mp his).symm
 
-/-- Every native strict-cutoff point supported on three vertices lies in a valid actual open face chart. -/
+/-- Every native strict-cutoff point supported on three vertices lies in a valid actual open face
+chart. -/
 theorem originalSupportThree_chart_cover (b : Bool) (x : Convexity.StdSimplex ℝ (Fin 4))
     (hcut : x ∈ openCoreTetrahedron) (hx : x.weights.support.card = 3) :
     ∃ f : Fin 4, ∃ δ : ℝ, 0 < δ ∧ δ < 3 / 4 ∧
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (b, x) ∈ OriginalFaceTube f δ := by
+      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (b, x) ∈ OriginalFaceTube f δ
+        := by
   obtain ⟨g, hg, hpos⟩ := supportThree_missing x hx
   exact originalFacePoint_chart_cover b g x hg hpos hcut
 

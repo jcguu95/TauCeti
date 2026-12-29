@@ -39,7 +39,8 @@ theorem faceTwoState_mem (f : Fin 4) (b : Bool) : faceTwoState f b ∈ faceTwoSt
 theorem faceTwoState_false_missing (f : Fin 4) : (faceTwoState f false).2 3 = f := by
   simp [faceTwoState, faceTubeOrder]
 
-/-- Every admissible forward crossing of an actual native face state stays in the same two states. -/
+/-- Every admissible forward crossing of an actual native face state stays in the same two states.
+-/
 theorem faceTwoState_forward (f g : Fin 4) (b : Bool) (hb : (faceTwoState f b).1 = false)
     (hg : g = (faceTwoState f b).2 3) :
     ∃ d : Bool, (faceTwoState f d).1 = true ∧
@@ -47,7 +48,8 @@ theorem faceTwoState_forward (f g : Fin 4) (b : Bool) (hb : (faceTwoState f b).1
   revert f g b
   decide
 
-/-- Every admissible backward crossing of an actual native face state stays in the same two states. -/
+/-- Every admissible backward crossing of an actual native face state stays in the same two states.
+-/
 theorem faceTwoState_backward (f g : Fin 4) (b : Bool) (hb : (faceTwoState f b).1 = true)
     (hg : targetFace g = (faceTwoState f b).2 3) :
     ∃ d : Bool, (faceTwoState f d).1 = false ∧
@@ -101,7 +103,8 @@ theorem faceStateEqvGen_twoFamily (f : Fin 4) (R : Finset (Fin 4)) (hR : R ⊆ {
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ihab ihbd => exact ihab.trans ihbd
 
-/-- Every actual original path from a native face state ends in one of its same two actual states. -/
+/-- Every actual original path from a native face state ends in one of its same two actual states.
+-/
 theorem originalEqvGen_faceTwoStates (f : Fin 4) (z : Convexity.StdSimplex ℝ (Fin 4))
     (hz : zeroVertices z ⊆ {3}) (b : Bool) (y : OriginalPieces)
     (h : Relation.EqvGen OriginalFaceIdentification (faceStatePoint (faceTwoState f b) z) y) :

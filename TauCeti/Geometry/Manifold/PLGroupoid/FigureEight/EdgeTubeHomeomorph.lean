@@ -50,7 +50,8 @@ theorem isQuotientMap_edgeTubePlaneMap (c : Fin 2) (δ l r : ℝ) :
   (isClosedMap_edgeTubePlaneMap c δ l r).isQuotientMap (continuous_edgeTubePlaneMap c δ l r)
     (edgeTubePlaneMap_surjective c δ l r)
 
-/-- The unchanged original-kernel tube quotient maps bijectively onto the actual open plane image. -/
+/-- The unchanged original-kernel tube quotient maps bijectively onto the actual open plane image.
+-/
 theorem edgeTubeQuotientPlaneMap_bijective (c : Fin 2) (δ l r : ℝ) :
     Function.Bijective (edgeTubeQuotientPlaneMap c δ l r) := by
   constructor
@@ -58,7 +59,8 @@ theorem edgeTubeQuotientPlaneMap_bijective (c : Fin 2) (δ l r : ℝ) :
     exact edgeTubeQuotientCoordinates_injective c δ l r (congrArg Subtype.val h)
   · exact edgeTubeQuotientPlaneMap_surjective c δ l r
 
-/-- The actual original-kernel tube quotient is homeomorphic to its exact open plane coordinate region. -/
+/-- The actual original-kernel tube quotient is homeomorphic to its exact open plane coordinate
+region. -/
 def edgeTubeQuotientHomeomorph (c : Fin 2) (δ l r : ℝ) :
     EdgeTubeQuotient c δ l r ≃ₜ edgeTubePlaneRegion δ l r where
   toEquiv := Equiv.ofBijective (edgeTubeQuotientPlaneMap c δ l r)
@@ -68,7 +70,8 @@ def edgeTubeQuotientHomeomorph (c : Fin 2) (δ l r : ℝ) :
     let e := Equiv.ofBijective (edgeTubeQuotientPlaneMap c δ l r)
       (edgeTubeQuotientPlaneMap_bijective c δ l r)
     apply (isQuotientMap_edgeTubePlaneMap c δ l r).continuous_iff.mpr
-    have hc : Continuous (fun x : EdgeTubePieces δ l r => Quotient.mk (edgeTubeSetoid c δ l r) x) := continuous_quot_mk
+    have hc : Continuous (fun x : EdgeTubePieces δ l r => Quotient.mk (edgeTubeSetoid c δ l r) x) :=
+      continuous_quot_mk
     convert hc using 1
     funext x
     apply e.injective

@@ -100,7 +100,8 @@ theorem faceStateIdentification_edgeFamily (c : Fin 2) (R : Finset (Fin 4))
   cases h with
   | glue f e onFace => exact edgeStateFamily_face c f e (hR onFace)
 
-/-- All native finite-state paths retain the prescribed edge-cycle family when endpoints are nonzero. -/
+/-- All native finite-state paths retain the prescribed edge-cycle family when endpoints are
+nonzero. -/
 theorem faceStateEqvGen_edgeFamily (c : Fin 2) (R : Finset (Fin 4))
     (hR : R ⊆ {2, 3}) {a b : FaceState}
     (h : Relation.EqvGen (FaceStateIdentification R) a b) :
@@ -111,7 +112,8 @@ theorem faceStateEqvGen_edgeFamily (c : Fin 2) (R : Finset (Fin 4))
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ihab ihbd => exact ihab.trans ihbd
 
-/-- Every original native face path from an actual edge-sector state ends in the same six-state family. -/
+/-- Every original native face path from an actual edge-sector state ends in the same six-state
+family. -/
 theorem originalEqvGen_edgeStates (c : Fin 2) (z : Convexity.StdSimplex ℝ (Fin 4))
     (hz : zeroVertices z ⊆ {2, 3}) (n : Fin 6) (y : OriginalPieces)
     (h : Relation.EqvGen OriginalFaceIdentification (faceStatePoint (edgeCycleState c n) z) y) :

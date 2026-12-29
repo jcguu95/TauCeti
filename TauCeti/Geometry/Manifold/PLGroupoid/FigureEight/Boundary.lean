@@ -70,7 +70,8 @@ def boundaryTriangleInverse (i : Fin 4) (x : truncationFace i) : LinkTriangle i 
   total := by
     have h := Finset.sum_erase_add Finset.univ (fun j => x.val.weights j)
       (Finset.mem_univ i)
-    have heq := Finset.sum_subtype (F := inferInstance) (p := fun j : Fin 4 => j ≠ i) (Finset.univ.erase i)
+    have heq := Finset.sum_subtype (F := inferInstance) (p := fun j : Fin 4 => j ≠ i)
+      (Finset.univ.erase i)
       (by intro j; simp [ne_comm]) (fun j => x.val.weights j)
     rw [heq, Convexity.StdSimplex.total_of_fintype, x.property] at h
     have hs : ∑ j : {j : Fin 4 // j ≠ i}, x.val.weights j.val = 1 / 4 := by

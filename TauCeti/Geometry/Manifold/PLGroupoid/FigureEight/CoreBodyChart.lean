@@ -27,7 +27,8 @@ def CoreBody (b : Bool) : Set CompactCore :=
 
 /-- The actual native compact-core body source is open. -/
 theorem isOpen_coreBody (b : Bool) : IsOpen (CoreBody b) :=
-  ((isOpen_originalBody b).preimage continuous_coreOriginalInclusion).inter isOpen_coreWithoutTruncation
+  ((isOpen_originalBody b).preimage continuous_coreOriginalInclusion).inter
+    isOpen_coreWithoutTruncation
 
 /-- The original core inclusion on the actual strict body chart source. -/
 def coreBodyMap (b : Bool) (q : CoreBody b) : OriginalBodyCutoff b :=
@@ -38,7 +39,8 @@ def coreBodyMap (b : Bool) (q : CoreBody b) : OriginalBodyCutoff b :=
 theorem coreBodyMap_bijective (b : Bool) : Function.Bijective (coreBodyMap b) := by
   constructor
   · intro x y h
-    exact Subtype.ext (coreOriginalInclusion_injective (congrArg (fun q : OriginalBodyCutoff b => q.val.val) h))
+    exact Subtype.ext (coreOriginalInclusion_injective (congrArg (fun q : OriginalBodyCutoff b =>
+      q.val.val) h))
   · intro q
     have hr : q.val.val ∈ Set.range coreOriginalInclusion := by
       rw [range_coreOriginalInclusion]
@@ -56,7 +58,8 @@ theorem coreBodyMap_bijective (b : Bool) : Function.Bijective (coreBodyMap b) :=
 theorem continuous_coreBodyMap (b : Bool) : Continuous (coreBodyMap b) :=
   ((continuous_coreOriginalInclusion.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
 
-/-- The original inclusion identifies the actual compact-core body source with its original strict body cutoff. -/
+/-- The original inclusion identifies the actual compact-core body source with its original strict
+body cutoff. -/
 def coreBodyHomeomorph (b : Bool) : CoreBody b ≃ₜ OriginalBodyCutoff b where
   toEquiv := Equiv.ofBijective (coreBodyMap b) (coreBodyMap_bijective b)
   continuous_toFun := continuous_coreBodyMap b
@@ -66,7 +69,8 @@ def coreBodyHomeomorph (b : Bool) : CoreBody b ≃ₜ OriginalBodyCutoff b where
       apply isClosedEmbedding_coreOriginalInclusion.toIsEmbedding.continuous_iff.mpr
       have he (q : OriginalBodyCutoff b) : coreOriginalInclusion (e.symm q).val = q.val.val :=
         congrArg (fun q : OriginalBodyCutoff b => q.val.val) (e.apply_symm_apply q)
-      convert (continuous_subtypeVal.comp continuous_subtypeVal : Continuous (fun q : OriginalBodyCutoff b => q.val.val)) using 1
+      convert (continuous_subtypeVal.comp continuous_subtypeVal : Continuous (fun q :
+        OriginalBodyCutoff b => q.val.val)) using 1
       funext q
       exact he q
     change Continuous (fun q => (⟨(e.symm q).val, (e.symm q).property⟩ : CoreBody b))
@@ -77,17 +81,21 @@ def coreBodyPlaneHomeomorph (b : Bool) : CoreBody b ≃ₜ bodyCutoffPlaneRegion
   (coreBodyHomeomorph b).trans (originalBodyCutoffPlaneHomeomorph b)
 
 /-- Each positive native strict-core representative is covered by its actual core body chart. -/
-theorem coreBody_chart_cover (x : Pieces) (hx : x.2.val ∈ positiveTetrahedron) (hcut : x.2.val ∈ openCoreTetrahedron) :
+theorem coreBody_chart_cover (x : Pieces) (hx : x.2.val ∈ positiveTetrahedron) (hcut : x.2.val ∈
+    openCoreTetrahedron) :
     Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ CoreBody x.1 := by
   constructor
-  · change Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (x.1, x.2.val) ∈ OriginalBody x.1
+  · change Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (x.1, x.2.val) ∈
+    OriginalBody x.1
     exact (originalQuotient_mk_mem_body_iff x.1 _).mpr ⟨Set.mem_singleton _, hx⟩
   · exact (quotient_mk_not_mem_TruncationLocus_iff x).mpr hcut
 
 /-- Full four-vertex support gives exactly the native positive-weight interior condition. -/
-theorem supportFour_positive (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : x.weights.support.card = 4) :
+theorem supportFour_positive (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : x.weights.support.card = 4)
+    :
     x ∈ positiveTetrahedron := by
-  have hs : x.weights.support = Finset.univ := Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [hx])
+  have hs : x.weights.support = Finset.univ := Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+    (by simp [hx])
   intro i
   have hi : i ∈ x.weights.support := by rw [hs]; exact Finset.mem_univ i
   exact lt_of_le_of_ne (x.weights_nonneg i) (Finsupp.mem_support_iff.mp hi).symm

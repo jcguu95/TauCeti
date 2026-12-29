@@ -154,7 +154,7 @@ theorem originalEqvGen_restrict_deleted {x y : OriginalPieces}
     intro hx hy
     exact Relation.EqvGen.rel _ _ h
   | refl _ =>
-    intro hx hy
+    intro hx _
     exact Relation.EqvGen.refl _
   | symm _ _ _ ih =>
     intro hx hy
@@ -175,7 +175,8 @@ theorem deletedQuotientInclusion_injective : Function.Injective deletedQuotientI
       exact Quotient.sound (originalEqvGen_restrict_deleted (Quotient.exact h)
         x.2.property y.2.property)
 
-/-- The actual image of the deleted-piece quotient is the original quotient minus its ideal vertex. -/
+/-- The actual image of the deleted-piece quotient is the original quotient minus its ideal vertex.
+-/
 theorem range_deletedQuotientInclusion : Set.range deletedQuotientInclusion =
     {q : OriginalQuotient | q ≠ idealVertex} := by
   ext q

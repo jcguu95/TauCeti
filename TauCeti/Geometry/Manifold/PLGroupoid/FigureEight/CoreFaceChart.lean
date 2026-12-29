@@ -38,13 +38,15 @@ theorem originalFaceTube_radius_lt (f : Fin 4) (δ : ℝ) (q : OriginalFaceTube 
   exact maxWeight_lt _ _ (faceTwoState_mem_openCore f b δ z)
 
 /-- The actual inherited-face tube source in the same native compact core. -/
-def CoreFaceTube (f : Fin 4) (δ : ℝ) : Set CompactCore := coreOriginalInclusion ⁻¹' OriginalFaceTube f δ
+def CoreFaceTube (f : Fin 4) (δ : ℝ) : Set CompactCore := coreOriginalInclusion ⁻¹' OriginalFaceTube
+    f δ
 
 /-- The actual native compact-core face-tube source is open. -/
 theorem isOpen_coreFaceTube (f : Fin 4) (δ : ℝ) : IsOpen (CoreFaceTube f δ) :=
   (isOpen_originalFaceTube f δ).preimage continuous_coreOriginalInclusion
 
-/-- The original core inclusion maps the actual core face-tube source to the same original face tube. -/
+/-- The original core inclusion maps the actual core face-tube source to the same original face
+tube. -/
 def coreFaceTubeMap (f : Fin 4) (δ : ℝ) (q : CoreFaceTube f δ) : OriginalFaceTube f δ :=
   ⟨coreOriginalInclusion q.val, q.property⟩
 
@@ -66,7 +68,8 @@ theorem coreFaceTubeMap_bijective (f : Fin 4) (δ : ℝ) :
 theorem continuous_coreFaceTubeMap (f : Fin 4) (δ : ℝ) : Continuous (coreFaceTubeMap f δ) :=
   (continuous_coreOriginalInclusion.comp continuous_subtypeVal).subtype_mk _
 
-/-- The original native inclusion is a homeomorphism between the actual core and original face-tube sources. -/
+/-- The original native inclusion is a homeomorphism between the actual core and original face-tube
+sources. -/
 def coreFaceTubeHomeomorph (f : Fin 4) (δ : ℝ) :
     CoreFaceTube f δ ≃ₜ OriginalFaceTube f δ where
   toEquiv := Equiv.ofBijective (coreFaceTubeMap f δ) (coreFaceTubeMap_bijective f δ)

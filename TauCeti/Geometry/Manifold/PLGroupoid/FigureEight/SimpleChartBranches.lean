@@ -21,7 +21,8 @@ open Set
 
 namespace TauCeti.FigureEight
 
-/-- Select an original native body or inherited-face chart, retaining all original parameters and source point. -/
+/-- Select an original native body or inherited-face chart, retaining all original parameters and
+source point. -/
 inductive NativeSimpleIndex where
   | body (b : Bool) (p : CoreBody b)
   | face (f : Fin 4) (δ : ℝ) (p : CoreFaceTube f δ)
@@ -52,7 +53,8 @@ def nativeSimpleBranchBool : (j : NativeSimpleIndex) → NativeSimpleBranch j �
   | .face _ _ _, b => b
 
 /-- Genuine continuous affine original vertex weights on each actual selected inverse branch. -/
-def nativeSimpleWeights : (j : NativeSimpleIndex) → NativeSimpleBranch j → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))
+def nativeSimpleWeights : (j : NativeSimpleIndex) → NativeSimpleBranch j → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin
+    4 → ℝ))
   | .body _ _, _ => nativeSectorWeightsAffine 0 0
   | .face f _ _, b => nativeFaceWeightsAffine f b
 
@@ -75,10 +77,13 @@ theorem nativeSimpleCell_cover (j : NativeSimpleIndex) (q : (ℝ × ℝ) × ℝ)
   · exact mem_iUnion.mpr ⟨PUnit.unit, mem_univ q⟩
   · exact nativeFaceInverseCell_cover q
 
-/-- Every original branch in the actual target represents the same quotient inverse chart and exact original affine weights. -/
-theorem nativeSimpleChart_inverse_branch (j : NativeSimpleIndex) (i : NativeSimpleBranch j) (q : NativeHalfSpace)
+/-- Every original branch in the actual target represents the same quotient inverse chart and exact
+original affine weights. -/
+theorem nativeSimpleChart_inverse_branch (j : NativeSimpleIndex) (i : NativeSimpleBranch j) (q :
+    NativeHalfSpace)
     (hq : q ∈ (nativeSimpleChart j).target) (hc : q.val ∈ nativeSimpleCell j i) :
-    ∃ x : Pieces, x.1 = nativeSimpleBranchBool j i ∧ (x.2.val.weights : Fin 4 → ℝ) = nativeSimpleWeights j i q.val ∧
+    ∃ x : Pieces, x.1 = nativeSimpleBranchBool j i ∧ (x.2.val.weights : Fin 4 → ℝ) =
+      nativeSimpleWeights j i q.val ∧
       Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeSimpleChart j).symm q := by
   cases j with
   | body b p =>
@@ -89,9 +94,11 @@ theorem nativeSimpleChart_inverse_branch (j : NativeSimpleIndex) (i : NativeSimp
     refine ⟨faceCorePiece f δ z, ?_, hw.symm, hx⟩
     exact hz
 
-/-- Every actual source representative uses precisely the selected chart's original affine forward formula. -/
+/-- Every actual source representative uses precisely the selected chart's original affine forward
+formula. -/
 theorem nativeSimpleChart_source_mk (j : NativeSimpleIndex) (x : Pieces)
-    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeSimpleChart j).source) :
+    (hx : Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x ∈ (nativeSimpleChart j).source)
+      :
     (nativeSimpleChart j (Quotient.mk _ x)).val = nativeSimpleForward j x.1 x.2.val.weights := by
   cases j with
   | body b p =>

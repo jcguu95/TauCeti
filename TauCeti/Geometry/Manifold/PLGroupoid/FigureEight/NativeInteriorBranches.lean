@@ -46,13 +46,16 @@ def nativeInteriorBranchBool : (j : NativeInteriorIndex) → NativeInteriorBranc
   | .edge c _ _ _ _ _ _, n => (edgeCycleState c n).1
 
 /-- Exact original affine inverse weights on every native interior branch. -/
-def nativeInteriorWeights : (j : NativeInteriorIndex) → NativeInteriorBranch j → (((ℝ × ℝ) × ℝ) →ᴬ[ℝ] (Fin 4 → ℝ))
+def nativeInteriorWeights : (j : NativeInteriorIndex) → NativeInteriorBranch j → (((ℝ × ℝ) × ℝ)
+    →ᴬ[ℝ] (Fin 4 → ℝ))
   | .body _ _, _ => nativeSectorWeightsAffine 0 0
   | .face f _ _, b => nativeFaceWeightsAffine f b
   | .edge c _ _ _ _ _ _, n => nativeSectorWeightsAffine c n
 
-/-- Every original inverse cell of the complete native interior atlas is a genuine convex polyhedron. -/
-theorem isConvexPolyhedron_nativeInteriorCell (j : NativeInteriorIndex) (i : NativeInteriorBranch j) :
+/-- Every original inverse cell of the complete native interior atlas is a genuine convex
+polyhedron. -/
+theorem isConvexPolyhedron_nativeInteriorCell (j : NativeInteriorIndex) (i : NativeInteriorBranch j)
+    :
     TauCeti.IsConvexPolyhedron (nativeInteriorCell j i) := by
   cases j
   · exact TauCeti.isConvexPolyhedron_univ
@@ -67,11 +70,15 @@ theorem nativeInteriorCell_cover (j : NativeInteriorIndex) (q : (ℝ × ℝ) × 
   · exact nativeFaceInverseCell_cover q
   · exact nativeEdgeInverseCell_cover q
 
-/-- Every genuine original inverse branch represents the actual native quotient inverse chart with its exact original affine weights. -/
-theorem nativeInteriorChart_inverse_branch (j : NativeInteriorIndex) (i : NativeInteriorBranch j) (q : NativeHalfSpace)
+/-- Every genuine original inverse branch represents the actual native quotient inverse chart with
+its exact original affine weights. -/
+theorem nativeInteriorChart_inverse_branch (j : NativeInteriorIndex) (i : NativeInteriorBranch j) (q
+    : NativeHalfSpace)
     (hq : q ∈ (nativeInteriorChart j).target) (hc : q.val ∈ nativeInteriorCell j i) :
-    ∃ x : Pieces, x.1 = nativeInteriorBranchBool j i ∧ (x.2.val.weights : Fin 4 → ℝ) = nativeInteriorWeights j i q.val ∧
-      Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeInteriorChart j).symm q := by
+    ∃ x : Pieces, x.1 = nativeInteriorBranchBool j i ∧ (x.2.val.weights : Fin 4 → ℝ) =
+      nativeInteriorWeights j i q.val ∧
+      Quotient.mk (Relation.EqvGen.setoid FaceIdentification) x = (nativeInteriorChart j).symm q :=
+        by
   cases j with
   | body b p =>
     exact nativeSimpleChart_inverse_branch (.body b p) i q hq hc

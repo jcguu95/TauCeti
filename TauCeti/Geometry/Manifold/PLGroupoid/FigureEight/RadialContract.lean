@@ -67,7 +67,8 @@ def radialContractSimplex (x : deletedTetrahedron) : Convexity.StdSimplex ℝ (F
 
 /-- The actual contraction retains the specified original barycentric formula. -/
 @[simp] theorem radialContractSimplex_weights (x : deletedTetrahedron) (i : Fin 4) :
-    (radialContractSimplex x).weights i = radialContractCoord (maxWeight x.val) (x.val.weights i) := by
+    (radialContractSimplex x).weights i = radialContractCoord (maxWeight x.val) (x.val.weights i) :=
+      by
   simp [radialContractSimplex]
 
 /-- Outside the original vertex cones the native contraction is the identity. -/
@@ -116,7 +117,8 @@ theorem maxWeight_radialContractSimplex_of_half_lt (x : deletedTetrahedron)
   · rw [← he]
     exact weight_le_maxWeight (radialContractSimplex x) i
 
-/-- The actual contraction returns all four weights strictly below the original truncation cutoff. -/
+/-- The actual contraction returns all four weights strictly below the original truncation cutoff.
+-/
 theorem maxWeight_radialContractSimplex_lt_cutoff (x : deletedTetrahedron) :
     maxWeight (radialContractSimplex x) < 3 / 4 := by
   by_cases hx : maxWeight x.val ≤ 1 / 2
@@ -125,7 +127,8 @@ theorem maxWeight_radialContractSimplex_lt_cutoff (x : deletedTetrahedron) :
   · rw [maxWeight_radialContractSimplex_of_half_lt x (lt_of_not_ge hx)]
     linarith [maxWeight_deleted_lt x]
 
-/-- The contraction maps the same original deleted tetrahedron to the strict compact-core carrier. -/
+/-- The contraction maps the same original deleted tetrahedron to the strict compact-core carrier.
+-/
 def radialContract (x : deletedTetrahedron) : openCoreTetrahedron :=
   ⟨radialContractSimplex x, fun i => (weight_le_maxWeight (radialContractSimplex x) i).trans_lt
     (maxWeight_radialContractSimplex_lt_cutoff x)⟩

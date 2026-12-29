@@ -22,7 +22,8 @@ open Topology
 
 namespace TauCeti.FigureEight
 
-/-- The actual signed face-tube projection image is the union of its two native closed-sector images. -/
+/-- The actual signed face-tube projection image is the union of its two native closed-sector
+images. -/
 theorem faceTubePlaneMap_image (δ : ℝ) (K : Set (FaceTubePieces δ)) :
     faceTubePlaneMap δ '' K = ⋃ b : Bool,
       (fun z : faceBaseTube δ => (faceTubeSectorHomeomorph b δ z).val) ''
@@ -44,11 +45,14 @@ theorem isClosedMap_faceTubePlaneMap (δ : ℝ) : IsClosedMap (faceTubePlaneMap 
   exact isClosedMap_faceTubeSector b δ _ (hK.preimage
     (continuous_sigmaMk (σ := fun _ : Bool => faceBaseTube δ) (i := b)))
 
-/-- The actual native signed face-tube projection has the quotient topology of its true open plane image. -/
+/-- The actual native signed face-tube projection has the quotient topology of its true open plane
+image. -/
 theorem isQuotientMap_faceTubePlaneMap (δ : ℝ) : IsQuotientMap (faceTubePlaneMap δ) :=
-  (isClosedMap_faceTubePlaneMap δ).isQuotientMap (continuous_faceTubePlaneMap δ) (faceTubePlaneMap_surjective δ)
+  (isClosedMap_faceTubePlaneMap δ).isQuotientMap (continuous_faceTubePlaneMap δ)
+    (faceTubePlaneMap_surjective δ)
 
-/-- The unchanged original-kernel face-tube quotient maps bijectively onto the true signed open plane image. -/
+/-- The unchanged original-kernel face-tube quotient maps bijectively onto the true signed open
+plane image. -/
 theorem faceTubeQuotientPlaneMap_bijective (f : Fin 4) (δ : ℝ) :
     Function.Bijective (faceTubeQuotientPlaneMap f δ) := by
   constructor
@@ -56,15 +60,19 @@ theorem faceTubeQuotientPlaneMap_bijective (f : Fin 4) (δ : ℝ) :
     exact faceTubeQuotientCoordinates_injective f δ (congrArg Subtype.val h)
   · exact faceTubeQuotientPlaneMap_surjective f δ
 
-/-- The actual original-kernel face-tube quotient is homeomorphic to its exact signed open coordinate image. -/
+/-- The actual original-kernel face-tube quotient is homeomorphic to its exact signed open
+coordinate image. -/
 def faceTubeQuotientHomeomorph (f : Fin 4) (δ : ℝ) :
     FaceTubeQuotient f δ ≃ₜ faceTubePlaneRegion δ where
-  toEquiv := Equiv.ofBijective (faceTubeQuotientPlaneMap f δ) (faceTubeQuotientPlaneMap_bijective f δ)
+  toEquiv := Equiv.ofBijective (faceTubeQuotientPlaneMap f δ) (faceTubeQuotientPlaneMap_bijective f
+    δ)
   continuous_toFun := (continuous_faceTubeQuotientCoordinates f δ).subtype_mk _
   continuous_invFun := by
-    let e := Equiv.ofBijective (faceTubeQuotientPlaneMap f δ) (faceTubeQuotientPlaneMap_bijective f δ)
+    let e := Equiv.ofBijective (faceTubeQuotientPlaneMap f δ) (faceTubeQuotientPlaneMap_bijective f
+      δ)
     apply (isQuotientMap_faceTubePlaneMap δ).continuous_iff.mpr
-    have hc : Continuous (fun x : FaceTubePieces δ => Quotient.mk (faceTubeSetoid f δ) x) := continuous_quot_mk
+    have hc : Continuous (fun x : FaceTubePieces δ => Quotient.mk (faceTubeSetoid f δ) x) :=
+      continuous_quot_mk
     convert hc using 1
     funext x
     apply e.injective

@@ -35,12 +35,14 @@ theorem faceStatePoint_weights (a : FaceState) (x : Convexity.StdSimplex ℝ (Fi
 theorem continuous_faceStatePoint (a : FaceState) : Continuous (faceStatePoint a) :=
   continuous_const.prodMk (Convexity.StdSimplex.continuous_map ℝ a.2)
 
-/-- A prescribed face transition between finite states, retaining its original zero-coordinate test. -/
+/-- A prescribed face transition between finite states, retaining its original zero-coordinate test.
+-/
 inductive FaceStateIdentification (R : Finset (Fin 4)) : FaceState → FaceState → Prop
   | glue (f : Fin 4) (e : Equiv.Perm (Fin 4)) (onFace : e.symm f ∈ R) :
       FaceStateIdentification R (false, e) (true, e.trans (facePerm f))
 
-/-- Every admissible finite state edge is an actual prescribed original native face identification. -/
+/-- Every admissible finite state edge is an actual prescribed original native face identification.
+-/
 theorem faceStateIdentification_original (R : Finset (Fin 4))
     (x : Convexity.StdSimplex ℝ (Fin 4)) (hx : ∀ i ∈ R, x.weights i = 0)
     {a b : FaceState} (h : FaceStateIdentification R a b) :
@@ -57,7 +59,8 @@ theorem faceStateIdentification_original (R : Finset (Fin 4))
       exact hw.trans (hx _ onFace)
     · exact simplexFaceMap_weights f (x.map e)
 
-/-- Every admissible finite state-equivalence path is a path in the same original native quotient. -/
+/-- Every admissible finite state-equivalence path is a path in the same original native quotient.
+-/
 theorem faceStateEqvGen_original (R : Finset (Fin 4)) (x : Convexity.StdSimplex ℝ (Fin 4))
     (hx : ∀ i ∈ R, x.weights i = 0) {a b : FaceState}
     (h : Relation.EqvGen (FaceStateIdentification R) a b) :

@@ -22,10 +22,13 @@ namespace TauCeti.FigureEight
 /-- The inverse native state simplex has the original point's weight at the actual state vertex. -/
 theorem edgeCycleState_inverse_weights (c : Fin 2) (n : Fin 6)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (k : Fin 4) :
-    ((edgeCycleStateSimplexHomeomorph c n).symm x).weights k = x.weights ((edgeCycleState c n).2 k) := by
+    ((edgeCycleStateSimplexHomeomorph c n).symm x).weights k = x.weights ((edgeCycleState c n).2 k)
+      := by
   have he := (edgeCycleStateSimplexHomeomorph c n).apply_symm_apply x
-  have hw := faceStatePoint_weights (edgeCycleState c n) ((edgeCycleStateSimplexHomeomorph c n).symm x) k
-  change ((edgeCycleStateSimplexHomeomorph c n) ((edgeCycleStateSimplexHomeomorph c n).symm x)).weights
+  have hw := faceStatePoint_weights (edgeCycleState c n) ((edgeCycleStateSimplexHomeomorph c n).symm
+    x) k
+  change ((edgeCycleStateSimplexHomeomorph c n) ((edgeCycleStateSimplexHomeomorph c n).symm
+    x)).weights
     ((edgeCycleState c n).2 k) = _ at hw
   rw [he] at hw
   exact hw.symm
@@ -41,8 +44,16 @@ theorem edgeCycleState_inverse_endpoints (c : Fin 2) (n : Fin 6) (i j : Fin 4)
   simp only [Finset.mem_insert, Finset.mem_singleton] at h0 h1
   rw [edgeCycleState_inverse_weights, edgeCycleState_inverse_weights]
   constructor
-  · rcases h0 with h0 | h0 <;> rw [h0]; exact hi; exact hj
-  · rcases h1 with h1 | h1 <;> rw [h1]; exact hi; exact hj
+  · rcases h0 with h0 | h0
+    · rw [h0]
+      exact hi
+    · rw [h0]
+      exact hj
+  · rcases h1 with h1 | h1
+    · rw [h1]
+      exact hi
+    · rw [h1]
+      exact hj
 
 /-- Native physical-edge support gives zero ordered transverse state weights. -/
 theorem edgeCycleState_inverse_transverse (c : Fin 2) (n : Fin 6) (i j : Fin 4)
@@ -60,7 +71,8 @@ theorem edgeCycleState_inverse_transverse (c : Fin 2) (n : Fin 6) (i j : Fin 4)
     exact not_or.mpr ⟨hk0, hk1⟩
   exact ⟨ht 2 (by decide) (by decide), ht 3 (by decide) (by decide)⟩
 
-/-- Every actual physical-edge simplex point has a genuine native cycle-state origin representative. -/
+/-- Every actual physical-edge simplex point has a genuine native cycle-state origin representative.
+-/
 theorem edgePoint_native_state (b : Bool) (i j : Fin 4) (hij : i ≠ j)
     (x : Convexity.StdSimplex ℝ (Fin 4)) (hi : 0 < x.weights i) (hj : 0 < x.weights j)
     (hx : ∀ k, k ∉ ({i, j} : Finset (Fin 4)) → x.weights k = 0) :
