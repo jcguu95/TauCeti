@@ -19,27 +19,15 @@ triangle. Actual corner paths then select the half-open rectangle representative
 
 namespace TauCeti.FigureEight
 
-/-- A unit weight in the ordered native triangle is its corresponding vertex. -/
-theorem triangle_eq_single_of_weight_one (z : Convexity.StdSimplex ℝ (Fin 3))
-    (a : Fin 3) (ha : z.weights a = 1) : z = Convexity.StdSimplex.single a := by
-  have hs : z.weights 0 + z.weights 1 + z.weights 2 = 1 := by
-    simpa only [Fin.sum_univ_three] using z.total_of_fintype
-  have h0 := z.weights_nonneg 0
-  have h1 := z.weights_nonneg 1
-  have h2 := z.weights_nonneg 2
-  apply Convexity.StdSimplex.ext
-  ext j
-  fin_cases a <;> norm_num at ha <;> fin_cases j <;> simp <;> linarith
-
 /-- A lower ordered triangle point is canonical unless it is an original corner. -/
 theorem triangle_false_canonical_or_vertex (z : Convexity.StdSimplex ℝ (Fin 3)) :
     triangleCanonical false z ∨ ∃ a, z = Convexity.StdSimplex.single a := by
   by_cases h1 : z.weights 1 < 1
   · by_cases h2 : z.weights 2 < 1
     · exact Or.inl ⟨h1, h2⟩
-    · exact Or.inr ⟨2, triangle_eq_single_of_weight_one z 2
+    · exact Or.inr ⟨2, simplex_eq_single_of_weight_one z 2
         (le_antisymm (z.weights_apply_le_one 2) (le_of_not_gt h2))⟩
-  · exact Or.inr ⟨1, triangle_eq_single_of_weight_one z 1
+  · exact Or.inr ⟨1, simplex_eq_single_of_weight_one z 1
       (le_antisymm (z.weights_apply_le_one 1) (le_of_not_gt h1))⟩
 
 /-- The original native vertex weight of an ordered transverse triangle coordinate. -/

@@ -56,32 +56,39 @@ def idealVertex : OriginalQuotient :=
       by
   simp [simplexFaceMap]
 
-/-- Every vertex on an inherited face is identified with its prescribed image vertex. -/
-theorem originalQuotient_mk_single_glue (f i : Fin 4) (hif : i ≠ f) :
-    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification)
-      (false, Convexity.StdSimplex.single i) =
-    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification)
+/-- A vertex on a prescribed inherited face has the actual original face-identification relation. -/
+private theorem originalSingleFaceIdentification (f i : Fin 4) (hif : i ≠ f) :
+    OriginalFaceIdentification (false, Convexity.StdSimplex.single i)
       (true, Convexity.StdSimplex.single (facePerm f i)) := by
-  simpa only [simplexFaceMap_single] using originalQuotient_mk_faceMap f
-    (Convexity.StdSimplex.single i) (by simp [hif])
+  simpa only [simplexFaceMap_single] using
+    OriginalFaceIdentification.glue f (Convexity.StdSimplex.single i)
+      (simplexFaceMap f (Convexity.StdSimplex.single i)) (by simp [hif])
+      (simplexFaceMap_weights f (Convexity.StdSimplex.single i))
 
 /-- All eight vertices of the two original tetrahedra represent the same ideal vertex. -/
 theorem originalVertex_eq_idealVertex (b : Bool) (i : Fin 4) :
     originalVertex b i = idealVertex := by
   have h00 : originalVertex false 0 = originalVertex true 0 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 3 0 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 3 0 (by decide)))
   have h03 : originalVertex false 0 = originalVertex true 3 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 1 0 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 1 0 (by decide)))
   have h30 : originalVertex false 3 = originalVertex true 0 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 2 3 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 2 3 (by decide)))
   have h23 : originalVertex false 2 = originalVertex true 3 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 0 2 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 0 2 (by decide)))
   have h32 : originalVertex false 3 = originalVertex true 2 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 1 3 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 1 3 (by decide)))
   have h21 : originalVertex false 2 = originalVertex true 1 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 3 2 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 3 2 (by decide)))
   have h12 : originalVertex false 1 = originalVertex true 2 := by
-    simpa [originalVertex, facePerm] using originalQuotient_mk_single_glue 0 1 (by decide)
+    simpa [originalVertex, facePerm] using Quotient.sound (Relation.EqvGen.rel _ _
+      (originalSingleFaceIdentification 0 1 (by decide)))
   change originalVertex b i = originalVertex false 0
   cases b <;> fin_cases i
   · rfl

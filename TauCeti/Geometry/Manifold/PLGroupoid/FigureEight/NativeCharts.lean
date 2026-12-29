@@ -25,31 +25,29 @@ local instance : Nonempty NativeHalfSpace := ⟨⟨0, by norm_num⟩⟩
 
 /-- Extend a genuine open-subspace homeomorphism to its native open partial chart. -/
 def nativeChartFromHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
+    {s : Set X} {t : Set Y} [Nonempty Y] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
     OpenPartialHomeomorph X Y := by
-  letI : Nonempty Y := ⟨(Classical.arbitrary t).val⟩
   exact (e.transOpenPartialHomeomorph
     (ht.isOpenEmbedding_subtypeVal.toOpenPartialHomeomorph (Subtype.val : t → Y))).liftOpenEmbedding
       hs.isOpenEmbedding_subtypeVal
 
 /-- The extended native chart has exactly the genuine original open source. -/
 theorem nativeChartFromHomeomorph_source {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
+    {s : Set X} {t : Set Y} [Nonempty Y] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
     (nativeChartFromHomeomorph hs ht e).source = s := by
   simp [nativeChartFromHomeomorph]
 
 /-- The extended native chart has exactly the genuine original open coordinate image. -/
 theorem nativeChartFromHomeomorph_target {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
+    {s : Set X} {t : Set Y} [Nonempty Y] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) :
     (nativeChartFromHomeomorph hs ht e).target = t := by
   simp [nativeChartFromHomeomorph]
 
 /-- On its actual original source the extended native chart agrees with the genuine subspace
 homeomorphism. -/
 theorem nativeChartFromHomeomorph_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {s : Set X} {t : Set Y} [Nonempty t] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) (q : s) :
+    {s : Set X} {t : Set Y} [Nonempty Y] (hs : IsOpen s) (ht : IsOpen t) (e : s ≃ₜ t) (q : s) :
     nativeChartFromHomeomorph hs ht e q.val = (e q).val := by
-  letI : Nonempty Y := ⟨(e q).val⟩
   rw [nativeChartFromHomeomorph, OpenPartialHomeomorph.liftOpenEmbedding_apply]
   rfl
 
@@ -68,7 +66,6 @@ theorem boundaryScaledRegion_nonempty (a b : ℝ) : Nonempty (boundaryScaledRegi
 
 /-- The actual native compact-core boundary chart into the existing half-space model. -/
 def coreBoundaryChart (a b : ℝ) : OpenPartialHomeomorph CompactCore NativeHalfSpace := by
-  letI : Nonempty (boundaryScaledRegion a b) := boundaryScaledRegion_nonempty a b
   exact nativeChartFromHomeomorph (isOpen_coreBoundaryTube a b) (isOpen_boundaryScaledRegion a b)
     (coreBoundaryScaledHomeomorph a b)
 

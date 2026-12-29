@@ -81,7 +81,7 @@ theorem nativeBoundaryChart_affine_representative (a d : Bool) (x : Pieces)
       boundarySectorAffine x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights
         :=
     hc.trans (boundarySectorCoordinates_eq_affine x.1 i (torusHorizontalCut a) (torusVerticalCut d)
-      (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights hs.1 he)
+      (nativeBoundaryPeriod n) (nativeBoundaryPeriod m) x.2.val.weights hs.1.ne he)
   refine ⟨i, n, m, hi, hA, ?_⟩
   rw [hA]
   exact boundarySectorWeightsAffine_left_inv x.1 i (nativeBoundaryPeriod n) (nativeBoundaryPeriod m)

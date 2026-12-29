@@ -21,14 +21,18 @@ namespace TauCeti.FigureEight
 
 /-- Every transverse expansion coordinate remains below the original vertex-cone threshold. -/
 theorem radialExpandSimplex_other_le_half (x : openCoreTetrahedron) (i j : Fin 4)
-    (hi : maxWeight x.val = x.val.weights i) (hx : 1 / 2 < maxWeight x.val) (hji : j ≠ i) :
+    (hi : maxWeight x.val = x.val.weights i) (hji : j ≠ i) :
     (radialExpandSimplex x).weights j ≤ 1 / 2 := by
-  have hip : 1 / 2 < x.val.weights i := by linarith
-  have hj := other_weight_lt_half x.val i j (Ne.symm hji) hip
-  rw [radialExpandSimplex_weights, radialExpandCoord_other _ _ hj.le]
-  have hr0 := radialExpandScale_pos _ (maxWeight_openCore_lt x)
-  have hr1 := radialExpandScale_le_one _ (maxWeight_openCore_lt x)
-  nlinarith
+  by_cases hx : maxWeight x.val ≤ 1 / 2
+  · rw [radialExpandSimplex_of_le_half x hx]
+    exact (weight_le_maxWeight x.val j).trans hx
+  · have hx := lt_of_not_ge hx
+    have hip : 1 / 2 < x.val.weights i := by linarith
+    have hj := other_weight_lt_half x.val i j (Ne.symm hji) hip
+    rw [radialExpandSimplex_weights, radialExpandCoord_other _ _ hj.le]
+    have hr0 := radialExpandScale_pos _ (maxWeight_openCore_lt x)
+    have hr1 := radialExpandScale_le_one _ (maxWeight_openCore_lt x)
+    nlinarith
 
 /-- Contraction recovers every actual strict-core point after expansion. -/
 theorem radialContract_radialExpand (x : openCoreTetrahedron) :
@@ -57,7 +61,7 @@ theorem radialContract_radialExpand (x : openCoreTetrahedron) :
       rw [radialExpandSimplex_dominant x i hi hm,
         radialContractCoord_self _ (by linarith) hm1, ← hi]
       ring
-    · rw [radialContractCoord_other _ _ (radialExpandSimplex_other_le_half x i j hi hm hji),
+    · rw [radialContractCoord_other _ _ (radialExpandSimplex_other_le_half x i j hi hji),
         radialExpandSimplex_weights,
         radialExpandCoord_other _ _ (other_weight_lt_half x.val i j (Ne.symm hji) hip).le,
         ← mul_assoc, radialContractScale_expand_mul _ (maxWeight_openCore_lt x), one_mul]
@@ -89,7 +93,7 @@ theorem radialExpand_radialContract (x : deletedTetrahedron) :
       rw [radialContractSimplex_dominant x i hi hm,
         radialExpandCoord_self _ (by linarith) hm1, ← hi]
       ring
-    · rw [radialExpandCoord_other _ _ (radialContractSimplex_other_le_half x i j hi hm hji),
+    · rw [radialExpandCoord_other _ _ (radialContractSimplex_other_le_half x i j hi hji),
         radialContractSimplex_weights,
         radialContractCoord_other _ _ (other_weight_lt_half x.val i j (Ne.symm hji) hip).le,
         ← mul_assoc, radialExpandScale_contract_mul _ (maxWeight_deleted_lt x), one_mul]

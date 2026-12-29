@@ -113,7 +113,7 @@ theorem coreBoundaryChart_recoveredWeights (a d : ℝ) (x : Pieces) (i : Fin 4)
   have hc : (coreBoundaryChart a d (Quotient.mk _ x)).val = boundarySectorAffine x.1 i n m
     x.2.val.weights :=
     (coreBoundaryChart_representative a d x i hi hq).trans
-      (boundarySectorCoordinates_eq_affine x.1 i a d n m x.2.val.weights hs.1 he)
+      (boundarySectorCoordinates_eq_affine x.1 i a d n m x.2.val.weights hs.1.ne he)
   refine ⟨n, m, ?_⟩
   rw [hc]
   exact boundarySectorWeightsAffine_left_inv x.1 i n m x.2.val.weights x.2.val.total_of_fintype

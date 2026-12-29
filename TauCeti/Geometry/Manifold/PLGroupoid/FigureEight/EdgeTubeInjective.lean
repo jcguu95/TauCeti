@@ -51,26 +51,6 @@ theorem edgeCycleState_zero_transverse (c : Fin 2) (n : Fin 6)
   have h3 := z.weights_nonneg 3
   constructor <;> linarith
 
-/-- Equal coordinates at the actual edge origin give an actual original quotient equality. -/
-theorem originalQuotient_edgeCycleState_origin_eq (c : Fin 2) (n m : Fin 6)
-    (z w : Convexity.StdSimplex ℝ (Fin 4))
-    (h : edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2 =
-      edgeSectorCoordinates c m (faceStatePoint (edgeCycleState c m) w).2)
-    (hz : ![edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 2,
-      edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 3] = 0)
-    (hw : ![edgeSectorOrderedWeights c m (faceStatePoint (edgeCycleState c m) w).2 2,
-      edgeSectorOrderedWeights c m (faceStatePoint (edgeCycleState c m) w).2 3] = 0) :
-    Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint (edgeCycleState
-      c n) z) =
-      Quotient.mk (Relation.EqvGen.setoid OriginalFaceIdentification) (faceStatePoint
-        (edgeCycleState c m) w) := by
-  obtain ⟨hz2, hz3⟩ := edgeCycleState_zero_transverse c n z hz
-  obtain ⟨hw2, hw3⟩ := edgeCycleState_zero_transverse c m w hw
-  have he := edgeCycleState_origin_simplex_eq c n m z w h hz2 hz3 hw2 hw3
-  rw [← he]
-  exact (originalQuotient_edgeCycleState_origin_zero c n z hz2 hz3).trans
-    (originalQuotient_edgeCycleState_origin_zero c m z hz2 hz3).symm
-
 /-- The actual native edge coordinate kernel is contained in the unchanged original face quotient
 kernel. -/
 theorem originalQuotient_edgeCycleState_coordinates_eq (c : Fin 2) (n m : Fin 6)
@@ -99,7 +79,11 @@ theorem originalQuotient_edgeCycleState_coordinates_eq (c : Fin 2) (n m : Fin 6)
     exact originalQuotient_edgeSector_adjacent c n x y h0 h
   · obtain ⟨rfl, h0, _, _⟩ := hm
     exact (originalQuotient_edgeSector_adjacent c m y x h0 h.symm).symm
-  · exact originalQuotient_edgeCycleState_origin_eq c n m z w h ho.1 ho.2
+  · obtain ⟨hz2, hz3⟩ := edgeCycleState_zero_transverse c n z ho.1
+    have he := edgeCycleState_origin_simplex_eq c n m z w h hz2 hz3
+    rw [← he]
+    exact (originalQuotient_edgeCycleState_origin_zero c n z hz2 hz3).trans
+      (originalQuotient_edgeCycleState_origin_zero c m z hz2 hz3).symm
 
 /-- Equal actual tube coordinates are precisely equalities in the unchanged original kernel. -/
 theorem edgeTubeCoordinates_kernel (c : Fin 2) (δ l r : ℝ) (x y : EdgeTubePieces δ l r) :

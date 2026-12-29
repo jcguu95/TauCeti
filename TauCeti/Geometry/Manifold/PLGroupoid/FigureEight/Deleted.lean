@@ -30,19 +30,6 @@ theorem isOpen_deletedTetrahedron : IsOpen deletedTetrahedron := by
   exact isOpen_iInter_of_finite fun i =>
     isOpen_lt (Convexity.StdSimplex.continuous_weights_apply ℝ i) continuous_const
 
-/-- A unit barycentric weight in the native tetrahedron is its original vertex. -/
-theorem simplex_eq_single_of_weight_one (x : Convexity.StdSimplex ℝ (Fin 4))
-    (i : Fin 4) (hi : x.weights i = 1) : x = Convexity.StdSimplex.single i := by
-  have hs := x.total_of_fintype
-  simp only [Fin.sum_univ_four] at hs
-  have h0 := x.weights_nonneg 0
-  have h1 := x.weights_nonneg 1
-  have h2 := x.weights_nonneg 2
-  have h3 := x.weights_nonneg 3
-  apply Convexity.StdSimplex.ext
-  ext j
-  fin_cases i <;> norm_num at hi <;> fin_cases j <;> simp <;> linarith
-
 /-- The deleted carrier removes exactly the four original vertices of each native simplex. -/
 theorem mem_deletedTetrahedron_iff (x : Convexity.StdSimplex ℝ (Fin 4)) :
     x ∈ deletedTetrahedron ↔ ∀ i, x ≠ Convexity.StdSimplex.single i := by

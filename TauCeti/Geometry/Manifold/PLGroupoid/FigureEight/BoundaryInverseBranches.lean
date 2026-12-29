@@ -120,7 +120,7 @@ theorem coreBoundaryChart_inverse_branch (a d b : Bool) (i : Fin 4) (n m : Bool)
       = q.val
     rw [boundarySectorCoordinates_eq_affine b i _ _ (nativeBoundaryPeriod n) (nativeBoundaryPeriod
       m)
-      x.2.val.weights (coreConeSimplex x i hi).property.2 he, hx]
+      x.2.val.weights (coreConeSimplex x i hi).property.2.ne he, hx]
     exact boundarySectorWeightsAffine_right_inv b i (nativeBoundaryPeriod n) (nativeBoundaryPeriod
       m) q.val
   exact (congrArg (coreBoundaryChart (torusHorizontalCut a) (torusVerticalCut d)).symm

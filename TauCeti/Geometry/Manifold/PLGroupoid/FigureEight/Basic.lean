@@ -30,6 +30,31 @@ open Set
 
 namespace TauCeti.FigureEight
 
+/-- A unit barycentric weight identifies its actual native simplex vertex in any index type. -/
+theorem simplex_eq_single_of_weight_one {ι : Type*} (x : Convexity.StdSimplex ℝ ι)
+    (i : ι) (hi : x.weights i = 1) : x = Convexity.StdSimplex.single i := by
+  classical
+  apply Convexity.StdSimplex.ext
+  ext j
+  by_cases hji : j = i
+  · subst j
+    simpa using hi
+  · have hjzero : x.weights j = 0 := by
+      by_contra hj
+      have hsubset : ({i, j} : Finset ι) ⊆ x.weights.support := by
+        simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff,
+          Finsupp.mem_support_iff]
+        exact ⟨by simp [hi], hj⟩
+      have hb : x.weights i + x.weights j ≤ 1 := by
+        calc
+          _ = ∑ k ∈ ({i, j} : Finset ι), x.weights k := by simp [Ne.symm hji]
+          _ ≤ ∑ k ∈ x.weights.support, x.weights k :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsubset
+              (fun k _ _ => x.weights_nonneg k)
+          _ = 1 := x.total
+      linarith [x.weights_nonneg j]
+    simpa [hji] using hjzero
+
 /-- The vertex permutation for each face indexed by its missing vertex.
 The source-order maps are 123→230, 023→312, 013→310, 012→021. -/
 def facePerm (f : Fin 4) : Equiv.Perm (Fin 4) :=
@@ -178,7 +203,7 @@ theorem sectorStep_six (b : Bool) (i j f : Fin 4)
 
 /-- No genuine oriented edge sector returns in fewer than six crossings. -/
 theorem sectorStep_no_short_return (b : Bool) (i j f : Fin 4)
-    (hij : i ≠ j) (hif : i ≠ f) (hjf : j ≠ f) (n : Fin 6) (hn : n ≠ 0) :
+    (hij : i ≠ j) (n : Fin 6) (hn : n ≠ 0) :
     sectorStep^[n.val] (b, i, j, f) ≠ (b, i, j, f) := by
   revert b i j f n
   decide
@@ -204,7 +229,7 @@ theorem boundaryVertex_face_difference (f i j k : Fin 4)
 
 /-- Each developed boundary side translation has vertical coordinate divisible by four. -/
 theorem boundaryVertex_face_vertical (f i j : Fin 4)
-    (hif : i ≠ f) (hji : j ≠ i) (hjf : j ≠ f) :
+    (hif : i ≠ f) (hjf : j ≠ f) :
     (boundaryVertex true (facePerm f i) (facePerm f j) 1 -
       boundaryVertex false i j 1) % 4 = 0 := by
   revert f i j
@@ -222,7 +247,7 @@ def boundaryShift (f i : Fin 4) (a : Fin 2) : ℤ :=
 
 /-- The boundary affine maps respect the actual face pairing by lattice translations. -/
 theorem boundaryDevelopment_face (f i : Fin 4) (x : Fin 4 → ℝ)
-    (hif : i ≠ f) (hi : x i = 3 / 4) (hf : x f = 0) (hs : ∑ j, x j = 1)
+    (hi : x i = 3 / 4) (hf : x f = 0) (hs : ∑ j, x j = 1)
     (a : Fin 2) :
     boundaryDevelopment true (facePerm f i) (faceCoordinates f x) a -
       boundaryDevelopment false i x a = (boundaryShift f i a : ℝ) := by

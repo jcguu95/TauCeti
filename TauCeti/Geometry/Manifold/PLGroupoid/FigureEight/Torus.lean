@@ -80,7 +80,7 @@ theorem boundaryFaceIdentification_torus {x y : BoundaryPieces}
       funext j
       obtain ⟨k, rfl⟩ := (facePerm f).surjective j
       rw [hc, faceCoordinates_image]
-    have hd (a : Fin 2) := boundaryDevelopment_face f i x.val.weights hif x.property hf
+    have hd (a : Fin 2) := boundaryDevelopment_face f i x.val.weights x.property hf
       x.val.total_of_fintype a
     have hz := boundaryShift_eq_zero f i hif
     apply Prod.ext

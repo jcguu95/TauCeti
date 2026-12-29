@@ -67,9 +67,10 @@ theorem boundarySectorAffine_apply (b : Bool) (i : Fin 4) (n m : ℤ) (w : Fin 4
   · simp [boundarySectorAffine]; ring
 
 /-- The normalized original link development is continuous at every true cone-source weight. -/
-theorem continuousAt_boundaryNormalizedPlane (b : Bool) (i : Fin 4) (w : Fin 4 → ℝ) (hw : w i < 1) :
+theorem continuousAt_boundaryNormalizedPlane (b : Bool) (i : Fin 4) (w : Fin 4 → ℝ) (hw : w i ≠ 1) :
     ContinuousAt (boundaryNormalizedPlane b i) w := by
-  have hn : 4 * (1 - w i) ≠ 0 := by nlinarith
+  have hn : 4 * (1 - w i) ≠ 0 :=
+    mul_ne_zero (by norm_num) (sub_ne_zero.mpr hw.symm)
   have hd : Continuous (fun q : Fin 4 → ℝ => 4 * (1 - q i)) :=
     (continuous_const.sub (continuous_apply i)).const_mul 4
   exact (((boundaryDevelopmentCLM b i 0).continuous.continuousAt).div hd.continuousAt hn).prodMk
@@ -77,11 +78,12 @@ theorem continuousAt_boundaryNormalizedPlane (b : Bool) (i : Fin 4) (w : Fin 4 �
 
 /-- Actual normalized lift agreement cancels to a native affine branch in the original weights. -/
 theorem boundarySectorCoordinates_eq_affine (b : Bool) (i : Fin 4) (a d : ℝ) (n m : ℤ)
-    (w : Fin 4 → ℝ) (hw : w i < 1)
+    (w : Fin 4 → ℝ) (hw : w i ≠ 1)
     (he : torusLocalChart a d (nativeTorusProjection (boundaryNormalizedPlane b i w)) =
       torusPeriodAffine n m (boundaryNormalizedPlane b i w)) :
     boundarySectorCoordinates b i a d w = boundarySectorAffine b i n m w := by
-  have hn : 4 * (1 - w i) ≠ 0 := by nlinarith
+  have hn : 4 * (1 - w i) ≠ 0 :=
+    mul_ne_zero (by norm_num) (sub_ne_zero.mpr hw.symm)
   rw [boundarySectorCoordinates, he, torusPeriodAffine_apply, boundarySectorAffine_apply]
   apply Prod.ext
   · apply Prod.ext
@@ -103,10 +105,10 @@ theorem boundarySectorCoordinates_local_affine (b : Bool) (i : Fin 4) (a d : ℝ
   let V := {q : Fin 4 → ℝ | q i < 1} ∩ boundaryNormalizedPlane b i ⁻¹' U
   have hV : V ∈ 𝓝 w := inter_mem
     ((isOpen_lt (continuous_apply i) continuous_const).mem_nhds hw.1)
-    ((continuousAt_boundaryNormalizedPlane b i w hw.1).preimage_mem_nhds (hU.mem_nhds hwU))
+    ((continuousAt_boundaryNormalizedPlane b i w hw.1.ne).preimage_mem_nhds (hU.mem_nhds hwU))
   refine ⟨n, m, V, hV, ?_⟩
   intro q hq
-  exact boundarySectorCoordinates_eq_affine b i a d n m q hq.1 (he hq.2)
+  exact boundarySectorCoordinates_eq_affine b i a d n m q hq.1.ne (he hq.2)
 
 /-- The genuine scaled native boundary-sector formula is PL on its original-weight source. -/
 theorem isPLOn_boundarySectorCoordinates (b : Bool) (i : Fin 4) (a d : ℝ) :

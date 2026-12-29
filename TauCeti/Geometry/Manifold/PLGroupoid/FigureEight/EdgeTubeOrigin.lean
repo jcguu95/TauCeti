@@ -67,8 +67,32 @@ theorem edgeCycleState_origin_simplex_eq (c : Fin 2) (n m : Fin 6)
     (z w : Convexity.StdSimplex ℝ (Fin 4))
     (h : edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2 =
       edgeSectorCoordinates c m (faceStatePoint (edgeCycleState c m) w).2)
-    (hz2 : z.weights 2 = 0) (hz3 : z.weights 3 = 0)
-    (hw2 : w.weights 2 = 0) (hw3 : w.weights 3 = 0) : z = w := by
+    (hz2 : z.weights 2 = 0) (hz3 : z.weights 3 = 0) : z = w := by
+  have hzplane : (edgeSectorCoordinates c n (faceStatePoint (edgeCycleState c n) z).2).2 = 0 := by
+    have hzv : ![edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 2,
+        edgeSectorOrderedWeights c n (faceStatePoint (edgeCycleState c n) z).2 3] = 0 := by
+      ext k
+      fin_cases k <;> rw [edgeCycleState_orderedWeights]
+      all_goals by_cases hn : n.val % 2 = 0 <;>
+        norm_num [edgeStateParity, hn, Equiv.swap_apply_def, hz2, hz3]
+    change edgeFanLinearMap n _ = 0
+    rw [hzv]
+    ext k
+    simp [edgeFanLinearMap]
+  have hwv : ![edgeSectorOrderedWeights c m (faceStatePoint (edgeCycleState c m) w).2 2,
+      edgeSectorOrderedWeights c m (faceStatePoint (edgeCycleState c m) w).2 3] = 0 := by
+    have hh := congrArg (fun q => edgeFanLinearInverse m q.2) h
+    change edgeFanLinearInverse m _ = edgeFanLinearInverse m (edgeFanLinearMap m _) at hh
+    rw [hzplane, edgeFanLinear_left_inv] at hh
+    simpa [edgeFanLinearInverse] using hh.symm
+  have hw2 := congrFun hwv 0
+  have hw3 := congrFun hwv 1
+  rw [edgeCycleState_orderedWeights] at hw2 hw3
+  have hwzero : w.weights 2 = 0 ∧ w.weights 3 = 0 := by
+    by_cases hm : m.val % 2 = 0 <;>
+      norm_num [edgeStateParity, hm, Equiv.swap_apply_def] at hw2 hw3 ⊢ <;>
+      constructor <;> linarith
+
   have hz := edgeCycleStateCoordinates_endpoints c n z
   have hw := edgeCycleStateCoordinates_endpoints c m w
   rw [h] at hz
@@ -77,7 +101,7 @@ theorem edgeCycleState_origin_simplex_eq (c : Fin 2) (n m : Fin 6)
   fin_cases k
   · exact hz.1.symm.trans hw.1
   · exact hz.2.symm.trans hw.2
-  · exact hz2.trans hw2.symm
-  · exact hz3.trans hw3.symm
+  · exact hz2.trans hwzero.1.symm
+  · exact hz3.trans hwzero.2.symm
 
 end TauCeti.FigureEight

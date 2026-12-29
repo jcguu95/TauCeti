@@ -88,18 +88,22 @@ theorem radialContractSimplex_dominant (x : deletedTetrahedron) (i : Fin 4)
 
 /-- Every transverse contraction weight stays below the original vertex-cone threshold. -/
 theorem radialContractSimplex_other_le_half (x : deletedTetrahedron) (i j : Fin 4)
-    (hi : maxWeight x.val = x.val.weights i) (hx : 1 / 2 < maxWeight x.val) (hji : j ≠ i) :
+    (hi : maxWeight x.val = x.val.weights i) (hji : j ≠ i) :
     (radialContractSimplex x).weights j ≤ 1 / 2 := by
-  have hip : 1 / 2 < x.val.weights i := by linarith
-  have hj := other_weight_lt_half x.val i j (Ne.symm hji) hip
-  have hc := weight_le_complement x.val i j (Ne.symm hji)
-  rw [← hi] at hc
-  have hr0 : 0 ≤ radialContractScale (maxWeight x.val) := by
-    linarith [one_le_radialContractScale _ (maxWeight_deleted_lt x)]
-  rw [radialContractSimplex_weights, radialContractCoord_other _ _ hj.le]
-  have hb := mul_le_mul_of_nonneg_left hc hr0
-  rw [radialContractScale_mul_complement _ hx (maxWeight_deleted_lt x)] at hb
-  linarith
+  by_cases hx : maxWeight x.val ≤ 1 / 2
+  · rw [radialContractSimplex_of_le_half x hx]
+    exact (weight_le_maxWeight x.val j).trans hx
+  · have hx := lt_of_not_ge hx
+    have hip : 1 / 2 < x.val.weights i := by linarith
+    have hj := other_weight_lt_half x.val i j (Ne.symm hji) hip
+    have hc := weight_le_complement x.val i j (Ne.symm hji)
+    rw [← hi] at hc
+    have hr0 : 0 ≤ radialContractScale (maxWeight x.val) := by
+      linarith [one_le_radialContractScale _ (maxWeight_deleted_lt x)]
+    rw [radialContractSimplex_weights, radialContractCoord_other _ _ hj.le]
+    have hb := mul_le_mul_of_nonneg_left hc hr0
+    rw [radialContractScale_mul_complement _ hx (maxWeight_deleted_lt x)] at hb
+    linarith
 
 /-- The radial maximum of the contracted vertex cone is its actual contracted dominant weight. -/
 theorem maxWeight_radialContractSimplex_of_half_lt (x : deletedTetrahedron)
@@ -113,7 +117,7 @@ theorem maxWeight_radialContractSimplex_of_half_lt (x : deletedTetrahedron)
     by_cases hji : j = i
     · subst j
       exact he.le
-    · linarith [radialContractSimplex_other_le_half x i j hi hx hji]
+    · linarith [radialContractSimplex_other_le_half x i j hi hji]
   · rw [← he]
     exact weight_le_maxWeight (radialContractSimplex x) i
 

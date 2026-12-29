@@ -104,7 +104,11 @@ theorem canonical_development_bool_eq (b c : Bool) (i j : Fin 4)
     (hx : triangleCanonical b x) (hy : triangleCanonical c y)
     (h : tileDevelopment b i (tileTriangleMap b i x).val.weights =
       tileDevelopment c j (tileTriangleMap c j y).val.weights)
-    (hr : tileRow b i = tileRow c j) : b = c := by
+    : b = c := by
+  have hxi := (canonical_tileDevelopment_row b i x hx).2
+  have hyj := (canonical_tileDevelopment_row c j y hy).2
+  rw [← h] at hyj
+  have hr := tileRow_eq_of_mem_Ico (tileRow b i) (tileRow c j) _ hxi hyj
   have hxsum : x.weights 0 + x.weights 1 + x.weights 2 = 1 := by
     simpa only [Fin.sum_univ_three] using x.total_of_fintype
   have hysum : y.weights 0 + y.weights 1 + y.weights 2 = 1 := by
@@ -140,7 +144,7 @@ theorem canonical_torus_injective (b c : Bool) (i j : Fin 4)
   have hyj := (canonical_tileDevelopment_row c j y hy).2
   rw [← he] at hyj
   have hr := tileRow_eq_of_mem_Ico (tileRow b i) (tileRow c j) _ hxi hyj
-  have hbc := canonical_development_bool_eq b c i j x y hx hy he hr
+  have hbc := canonical_development_bool_eq b c i j x y hx hy he
   subst c
   have hij : i = j := by
     calc
