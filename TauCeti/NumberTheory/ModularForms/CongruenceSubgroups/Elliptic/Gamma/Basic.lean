@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.NumberTheory.ModularForms.CongruenceSubgroups.Elliptic.Gamma.Zero
+
+/-!
+# The elliptic points of `Γ(N)`
+
+The principal congruence subgroup `Γ(N)` is normal in `SL(2, ℤ)`, so a conjugate of `S` or of
+`T⁻¹ S` lies in `Γ(N)` only if `S`, resp. `T⁻¹ S`, does. Both have lower-left entry `1`, which
+is divisible by `N` only at level `1`
+(`CongruenceSubgroup.dvd_apply_one_zero_of_conj_mem_Gamma`). Hence `Γ(N)` has no elliptic points
+for `N ≠ 1`, while `Γ(1)` is all of `SL(2, ℤ)`, with one elliptic point of each order. These are
+the counts `ε₂` and `ε₃` of the dimension formulas for `Γ(N)`.
+
+## Main results
+
+* `card_orderTwoElliptic_Gamma`, `card_orderThreeElliptic_Gamma`: the counts `ε₂(Γ(N))` and
+  `ε₃(Γ(N))` are `1` at level `1` and `0` at every other level.
+
+* `stabilizer_Gamma_map_eq_bot`, `isCancelSMul_Gamma_map`: away from level one, the
+  effective principal level action is free. This supplies the freeness hypothesis of
+  `isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul`.
+
+## References
+
+* F. Diamond and J. Shurman, *A First Course in Modular Forms*, §3.9.
+-/
+
+public section
+
+open MulAction UpperHalfPlane CongruenceSubgroup
+open scoped MatrixGroups
+
+namespace TauCeti
+
+variable {N : ℕ}
+
+/-- **The count `ε₂(Γ(N))`**: `Γ(N)` has one elliptic point of order two at level `1`, and none
+at any other level. -/
+theorem card_orderTwoElliptic_Gamma :
+    Nat.card {q : orbitRel.Quotient ((Gamma N).map sl2zToPSL2R) ℍ //
+      cardStabilizerOnOrbit q = 2} = if N = 1 then 1 else 0 := by
+  split_ifs with hN
+  · subst hN
+    rw [Gamma_one_top, ← Gamma0_one_top, card_orderTwoElliptic_Gamma0, Nat.card_eq_fintype_card]
+    decide
+  · exact (Gamma N).card_orderTwoElliptic_map_eq_zero (conj_S_notMem_Gamma hN)
+
+/-- **The count `ε₃(Γ(N))`**: `Γ(N)` has one elliptic point of order three at level `1`, and none
+at any other level. -/
+theorem card_orderThreeElliptic_Gamma :
+    Nat.card {q : orbitRel.Quotient ((Gamma N).map sl2zToPSL2R) ℍ //
+      cardStabilizerOnOrbit q = 3} = if N = 1 then 1 else 0 := by
+  split_ifs with hN
+  · subst hN
+    rw [Gamma_one_top, ← Gamma0_one_top, card_orderThreeElliptic_Gamma0, Nat.card_eq_fintype_card]
+    decide
+  · exact (Gamma N).card_orderThreeElliptic_map_eq_zero (conj_T_inv_mul_S_notMem_Gamma hN)
+
+end TauCeti
+
+namespace CongruenceSubgroup
+
+variable {N : ℕ}
+
+/-- The effective image of `Γ(N)` acts freely on the upper half-plane away from level one. -/
+theorem stabilizer_Gamma_map_eq_bot (hN : N ≠ 1) (z : ℍ) :
+    stabilizer ((Gamma N).map sl2zToPSL2R) z = ⊥ :=
+  (Gamma N).stabilizer_map_eq_bot (conj_S_notMem_Gamma hN) (conj_T_inv_mul_S_notMem_Gamma hN) z
+
+/-- The effective principal level action is free away from level one. -/
+theorem isCancelSMul_Gamma_map (hN : N ≠ 1) : IsCancelSMul ((Gamma N).map sl2zToPSL2R) ℍ :=
+  (Gamma N).isCancelSMul_map (conj_S_notMem_Gamma hN) (conj_T_inv_mul_S_notMem_Gamma hN)
+
+end CongruenceSubgroup

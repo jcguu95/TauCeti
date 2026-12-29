@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Separation.Hausdorff
+
+/-!
+# Continuous derivations
+
+For a topological `A`-algebra `B` and a topological `B`-module `M` with continuous addition and
+continuous scalar multiplication by constants of `B`, the continuous `A`-derivations `B → M`
+form a `B`-submodule `TauCeti.continuousDerivationSubmodule A B M` of `Derivation A B M`.
+
+## Main definitions
+
+* `TauCeti.continuousDerivationSubmodule`: the `B`-submodule of continuous `A`-derivations
+  `B → M`.
+
+## Main results
+
+* `Derivation.ext_of_dense_adjoin`: continuous derivations into a Hausdorff module which agree on
+  topological generators are equal.
+-/
+
+public section
+
+/-- Continuous derivations with values in a Hausdorff module which agree on a set of topological
+generators are equal. -/
+theorem Derivation.ext_of_dense_adjoin {R A M : Type*} [CommSemiring R] [CommSemiring A]
+    [Algebra R A] [TopologicalSpace A] [AddCommMonoid M] [Module R M] [Module A M]
+    [TopologicalSpace M] [T2Space M] {s : Set A} (hs : Dense (Algebra.adjoin R s : Set A))
+    {D₁ D₂ : Derivation R A M} (h₁ : Continuous D₁) (h₂ : Continuous D₂) (h : Set.EqOn D₁ D₂ s) :
+    D₁ = D₂ :=
+  DFunLike.coe_injective (h₁.ext_on hs h₂ (Derivation.eqOn_adjoin h))
+
+namespace TauCeti
+
+variable (A B M : Type*) [CommSemiring A] [CommSemiring B] [Algebra A B]
+  [TopologicalSpace B] [AddCommMonoid M] [TopologicalSpace M] [ContinuousAdd M]
+  [Module A M] [Module B M] [IsScalarTower A B M] [ContinuousConstSMul B M]
+
+/-- The `B`-submodule of continuous `A`-derivations `B → M`. -/
+def continuousDerivationSubmodule : Submodule B (Derivation A B M) where
+  carrier := {δ | Continuous δ}
+  add_mem' h₁ h₂ := h₁.add h₂
+  zero_mem' := continuous_zero
+  smul_mem' _ _ h := h.const_smul _
+
+variable {A B M}
+
+/-- An `A`-derivation belongs to `TauCeti.continuousDerivationSubmodule A B M` iff it is
+continuous. -/
+@[simp] theorem mem_continuousDerivationSubmodule {δ : Derivation A B M} :
+    δ ∈ continuousDerivationSubmodule A B M ↔ Continuous δ :=
+  Iff.rfl
+
+end TauCeti
