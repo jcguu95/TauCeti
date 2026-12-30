@@ -1,0 +1,121 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Axel Delaval, Zhiyuan Zhang, Leheng Chen
+-/
+module
+
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.RoughLaplacian.Heat
+import TauCeti.Analysis.Semigroups.Generator.OrbitDerivative
+import TauCeti.Analysis.Semigroups.Generator.Smoothing
+import Mathlib.Analysis.InnerProductSpace.Calculus
+
+/-!
+# Positive-time regularity of bundle heat
+
+The rough Laplacian is self-adjoint, so at positive times the heat semigroup maps every square
+integrable section into its domain. The heat orbit thus solves the differential equation in `L²`
+at every positive time. If the manifold has no boundary and the connection is metric-compatible, the
+squared `L²` norm of the orbit has derivative equal to minus twice the energy of its Sobolev
+representative.
+
+## References
+
+* https://github.com/frenzymath/lean-eval-submissions
+* https://github.com/frenzymath/PoincareConjecture
+-/
+
+public section
+
+noncomputable section
+
+open Bundle MeasureTheory TauCeti TauCeti.Semigroups
+open scoped ContDiff ENNReal InnerProductSpace Manifold NNReal Topology
+
+namespace CovariantDerivative.SobolevH1
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, NormedAddCommGroup (V x)] [∀ x, InnerProductSpace ℝ (V x)]
+  [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle ∞ F V I]
+  [IsContMDiffRiemannianBundle I ∞ F V] [IsContinuousRiemannianBundle F V]
+  [CompactSpace M] [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M]
+  {cov : CovariantDerivative I F V} [ContMDiffCovariantDerivative cov ∞]
+
+local notation "L²" => LpSection ℝ F V 2 (riemannianVolume I M)
+
+/-- The smooth metric on the tangent bundle is continuous. -/
+local instance instIsContinuousRiemannianBundleTangentSpaceRoughHeatRegularity :
+    IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+    (IB := I) (n := ∞) (F := E) (V := fun x : M ↦ TangentSpace I x)
+
+/-- Heat evolution at every positive time lies in the domain of the rough Laplacian. -/
+theorem roughHeatSemigroup_apply_mem_domain_roughLaplacian (f : L²) {t : ℝ≥0} (ht : 0 < t) :
+    roughHeatSemigroup cov t f ∈ (roughLaplacian cov).domain := by
+  have hsymm : (-roughLaplacian cov).IsFormalAdjoint (-roughLaplacian cov) := fun u v ↦ by
+    simpa only [LinearPMap.neg_apply, inner_neg_left, inner_neg_right, neg_inj] using
+      (isSelfAdjoint_roughLaplacian (cov := cov)).isFormalAdjoint u v
+  rw [← roughHeatSemigroup_generator cov] at hsymm
+  rw [← roughHeatSemigroup_domain cov, ← StronglyContinuousSemigroup.generator_domain]
+  exact StronglyContinuousSemigroup.apply_mem_generator_domain_of_isFormalAdjoint hsymm ht f
+
+/-- Every positive-time section is the value of a Sobolev section. -/
+theorem roughHeatSemigroup_apply_mem_range_toLp (f : L²) {t : ℝ≥0} (ht : 0 < t) :
+    roughHeatSemigroup cov t f ∈ Set.range (toLp cov) := by
+  obtain ⟨w, hw, _⟩ := exists_energyForm_eq_inner_roughLaplacian
+    ⟨_, roughHeatSemigroup_apply_mem_domain_roughLaplacian (cov := cov) f ht⟩
+  exact ⟨w, hw⟩
+
+/-- Heat evolution solves the rough-Laplacian equation in `L²` at positive times. -/
+theorem hasDerivAt_roughHeatSemigroup (f : L²) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s : ℝ ↦ roughHeatSemigroup cov s.toNNReal f)
+      (-roughLaplacian cov ⟨roughHeatSemigroup cov t.toNNReal f,
+        roughHeatSemigroup_apply_mem_domain_roughLaplacian (cov := cov) f
+          (Real.toNNReal_pos.mpr ht)⟩) t := by
+  have hu : (roughHeatSemigroup cov).toStronglyContinuousSemigroup.realOperator (t / 2) f ∈
+      (roughHeatSemigroup cov).toStronglyContinuousSemigroup.domain := by
+    rw [ContractionSemigroup.toStronglyContinuousSemigroup_realOperator_apply,
+      roughHeatSemigroup_domain]
+    exact roughHeatSemigroup_apply_mem_domain_roughLaplacian (cov := cov) f
+      (Real.toNNReal_pos.mpr (half_pos ht))
+  have hv :=
+    (roughHeatSemigroup cov).toStronglyContinuousSemigroup.hasDerivAt_realOperator_of_mem_domain
+      (half_pos ht).le (half_lt_self ht) hu
+  simp only [ContractionSemigroup.toStronglyContinuousSemigroup_realOperator_apply] at hv
+  exact hv.congr_deriv (roughHeatSemigroup_generator_apply ⟨_, _⟩)
+
+variable [I.Boundaryless]
+
+/-- The squared `L²` norm dissipates twice the energy of the positive-time Sobolev section. -/
+theorem hasDerivAt_norm_sq_roughHeatSemigroup (hcov : cov.IsMetricCompatible) (f : L²)
+    {t : ℝ} (ht : 0 < t) (w : cov.SobolevH1)
+    (hw : toLp cov w = roughHeatSemigroup cov t.toNNReal f) :
+    HasDerivAt (fun s : ℝ ↦ ‖roughHeatSemigroup cov s.toNNReal f‖ ^ 2)
+      (-2 * energyForm w w) t := by
+  have hyMem := roughHeatSemigroup_apply_mem_domain_roughLaplacian (cov := cov) f
+    (Real.toNNReal_pos.mpr ht)
+  let y : (roughLaplacian cov).domain := ⟨roughHeatSemigroup cov t.toNNReal f, hyMem⟩
+  have hy : (y : L²) = roughHeatSemigroup cov t.toNNReal f := rfl
+  obtain ⟨v, hv, hQ⟩ := exists_energyForm_eq_inner_roughLaplacian y
+  have hsame : v = w := toLp_injective hcov ((hv.trans hy).trans hw.symm)
+  subst v
+  have hnorm := (hasDerivAt_roughHeatSemigroup (cov := cov) f ht).norm_sq
+  apply hnorm.congr_deriv
+  calc
+    _ = 2 * ⟪(y : L²), -roughLaplacian cov y⟫_ℝ := by
+      have hyArg : (⟨roughHeatSemigroup cov t.toNNReal f, hyMem⟩ : (roughLaplacian cov).domain) =
+          y :=
+        Subtype.ext hy.symm
+      rw [hyArg, hy]
+    _ =
+        -(2 * ⟪roughLaplacian cov y, (y : L²)⟫_ℝ) := by
+      rw [inner_neg_right, real_inner_comm, mul_neg]
+    _ = -2 * energyForm w w := by rw [← hv, ← hQ w, neg_mul]
+
+end CovariantDerivative.SobolevH1

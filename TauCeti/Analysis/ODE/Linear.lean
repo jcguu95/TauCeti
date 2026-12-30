@@ -1,0 +1,626 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import TauCeti.Analysis.InnerProductSpace.Spectrum
+public import TauCeti.Analysis.Semigroups.Group.Flow
+public import TauCeti.Analysis.Semigroups.Group.Generator
+public import TauCeti.Analysis.Normed.Lp.ProdLp
+public import TauCeti.Dynamics.Flow.Stable
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import TauCeti.Analysis.Normed.Operator.Exponential
+
+/-!
+# Flows of bounded linear operators
+
+The operator exponential of a bounded endomorphism `A` gives a linear flow
+`(t, x) ↦ exp (t A) x`. For a symmetric operator on a finite-dimensional real inner-product
+space, its ordered orthonormal eigenbasis makes the asymptotic directions of this flow explicit.
+
+This file proves the linear spectral model used by the stable-manifold theorem. For the flow of a
+symmetric operator `T`, a vector converges to zero in forward time exactly when it belongs to the
+negative spectral subspace of `T`, and it converges in backward time exactly when it belongs to
+the positive spectral subspace. No invertibility hypothesis is needed: a component in the zero
+eigenspace is constant and therefore belongs to neither asymptotic set unless it vanishes. The
+negative-gradient convention used by Morse theory is recovered by applying these to `-T`.
+
+## Main declarations
+
+* `ContinuousLinearMap.flow`: the flow `exp (t A)` of a bounded linear operator.
+* `ContinuousLinearMap.stableSubspace`, `ContinuousLinearMap.unstableSubspace`: the stable and
+  unstable sets of `0` for this flow, as linear subspaces; negating `A` exchanges them
+  (`ContinuousLinearMap.stableSubspace_neg`), and both are invariant under the flow and under `A`,
+  and more generally preserved by operators intertwining two generators
+  (`ContinuousLinearMap.apply_mem_stableSubspace_of_comp_eq`).
+* `ContinuousLinearMap.map_stableSubspace_of_comp_eq`,
+  `ContinuousLinearMap.map_unstableSubspace_of_comp_eq`: a linear equivalence conjugating two
+  operators carries their stable and unstable subspaces onto each other.
+* `ContinuousLinearMap.stableSubspace_le_stableSubspace_sub_smul_id`,
+  `ContinuousLinearMap.unstableSubspace_sub_smul_id_le`: passing from `A` to `A - δ` with `0 ≤ δ`
+  enlarges the stable subspace and shrinks the unstable one.
+* `ContinuousLinearMap.mem_stableSubspace_iff_of_apply_eq_smul`,
+  `ContinuousLinearMap.mem_unstableSubspace_iff_of_apply_eq_smul`: a nonzero eigenvector is stable
+  exactly when its eigenvalue is negative, and unstable exactly when it is positive.
+* `ContinuousLinearMap.mem_stableSubspace_withLpProdMap`,
+  `ContinuousLinearMap.mem_unstableSubspace_withLpProdMap`: the stable and the unstable subspace of
+  a block sum are computed componentwise.
+* `ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos`: a symmetric bilinear form `B`
+  with `B (A v) v > 0` for `v ≠ 0` strictly increases along the nonzero orbits of the flow. Hence it
+  is negative definite on the stable subspace
+  (`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`) and positive definite on the unstable
+  one (`ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace`).
+* `ContinuousLinearMap.hasDerivAt_inner_exp_smul_apply`: the derivative of a quadratic form
+  `⟪S w, w⟫` along an orbit `w(t) = exp (t • A) v` of the flow;
+  `ContinuousLinearMap.hasDerivAt_inner_exp_smul_apply_of_isSymmetric` is the form
+  `2 ⟪S (A w), w⟫` it takes for symmetric `S`.
+* `LinearMap.IsSymmetric.eigenvectorBasis_repr_flow_neg_apply`: the coordinate formula for the
+  flow of a negative symmetric operator in its ordered eigenbasis.
+* `LinearMap.IsSymmetric.stableSet_flow_eq_negativeSpectralSubspace`: the stable set of zero
+  for `exp (t T)` is the negative spectral subspace of `T`.
+* `LinearMap.IsSymmetric.unstableSet_flow_eq_positiveSpectralSubspace`: the corresponding
+  backward-time statement.
+* `TauCeti.exists_contDiff_deriv_eq_neg_apply`: a purely imaginary eigenvalue `± i ω` of `B`,
+  given by vectors `v, w` with `B v = -ω • w` and `B w = ω • v`, yields a solution of `e' = -B e`
+  which is bounded, has bounded derivative and is bounded away from `0`.
+* `TauCeti.tendsto_deriv_add_apply`: along a bounded solution of `e' = -B e`, the defect
+  `e' + A e` tends to `0` wherever `A` tends to `B`.
+
+## References
+
+M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
+Chapter 2.
+-/
+
+public section
+
+open Filter NormedSpace Set Topology
+open scoped ENNReal InnerProductSpace
+
+noncomputable section
+
+namespace ContinuousLinearMap
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+
+/-- The linear flow generated by a bounded endomorphism `A`, whose time-`t` map is
+`exp (t • A)`. -/
+def flow (A : X →L[ℝ] X) : _root_.Flow ℝ X :=
+  (TauCeti.Semigroups.StronglyContinuousGroup.ofBounded A).toFlow
+
+/-- The flow generated by `A` is the operator exponential `exp (t • A)`. -/
+@[simp]
+theorem flow_apply (A : X →L[ℝ] X) (t : ℝ) (x : X) :
+    A.flow t x = exp (t • A) x := by
+  rw [flow, TauCeti.Semigroups.StronglyContinuousGroup.toFlow_apply,
+    TauCeti.Semigroups.StronglyContinuousGroup.ofBounded_apply]
+
+/-- Negating the generator reverses its linear flow. -/
+@[simp]
+theorem flow_neg (A : X →L[ℝ] X) : (-A).flow = A.flow.reverse := by
+  apply _root_.Flow.ext
+  intro t x
+  rw [_root_.Flow.reverse_apply, flow_apply, flow_apply, smul_neg, neg_smul]
+
+/-- The **stable subspace** of a bounded operator `A`: the vectors `v` with `exp (t • A) v → 0`
+as `t → ∞`. It is the stable set of `0` for the linear flow generated by `A`, which is a linear
+subspace because every time map of the flow is linear. -/
+def stableSubspace (A : X →L[ℝ] X) : Submodule ℝ X where
+  carrier := _root_.Flow.stableSet A.flow 0
+  add_mem' {v w} hv hw := by
+    simp only [_root_.Flow.mem_stableSet, flow_apply, map_add] at hv hw ⊢
+    simpa using hv.add hw
+  zero_mem' := by simp
+  smul_mem' a v hv := by
+    simp only [_root_.Flow.mem_stableSet, flow_apply, map_smul] at hv ⊢
+    simpa using hv.const_smul a
+
+/-- The **unstable subspace** of a bounded operator `A`: the vectors `v` with `exp (t • A) v → 0`
+as `t → -∞`, the unstable set of `0` for the linear flow generated by `A`. -/
+def unstableSubspace (A : X →L[ℝ] X) : Submodule ℝ X where
+  carrier := _root_.Flow.unstableSet A.flow 0
+  add_mem' {v w} hv hw := by
+    simp only [_root_.Flow.mem_unstableSet, flow_apply, map_add] at hv hw ⊢
+    simpa using hv.add hw
+  zero_mem' := by simp
+  smul_mem' a v hv := by
+    simp only [_root_.Flow.mem_unstableSet, flow_apply, map_smul] at hv ⊢
+    simpa using hv.const_smul a
+
+/-- The stable subspace is the stable set of `0` under the linear flow. -/
+theorem coe_stableSubspace (A : X →L[ℝ] X) :
+    (A.stableSubspace : Set X) = _root_.Flow.stableSet A.flow 0 :=
+  (rfl)
+
+/-- The unstable subspace is the unstable set of `0` under the linear flow. -/
+theorem coe_unstableSubspace (A : X →L[ℝ] X) :
+    (A.unstableSubspace : Set X) = _root_.Flow.unstableSet A.flow 0 :=
+  (rfl)
+
+/-- A vector lies in the stable subspace of `A` exactly when `exp (t • A) v → 0` as `t → ∞`. -/
+@[simp]
+theorem mem_stableSubspace {A : X →L[ℝ] X} {v : X} :
+    v ∈ A.stableSubspace ↔ Tendsto (fun t : ℝ ↦ exp (t • A) v) atTop (𝓝 0) := by
+  rw [← SetLike.mem_coe, coe_stableSubspace, _root_.Flow.mem_stableSet]
+  simp only [flow_apply]
+
+/-- A vector lies in the unstable subspace of `A` exactly when `exp (t • A) v → 0` as
+`t → -∞`. -/
+@[simp]
+theorem mem_unstableSubspace {A : X →L[ℝ] X} {v : X} :
+    v ∈ A.unstableSubspace ↔ Tendsto (fun t : ℝ ↦ exp (t • A) v) atBot (𝓝 0) := by
+  rw [← SetLike.mem_coe, coe_unstableSubspace, _root_.Flow.mem_unstableSet]
+  simp only [flow_apply]
+
+/-- The stable subspace of `-A` is the unstable subspace of `A`: negating the generator reverses
+time. -/
+@[simp]
+theorem stableSubspace_neg (A : X →L[ℝ] X) : (-A).stableSubspace = A.unstableSubspace := by
+  ext v
+  rw [← SetLike.mem_coe, coe_stableSubspace, flow_neg, _root_.Flow.stableSet_reverse,
+    ← coe_unstableSubspace, SetLike.mem_coe]
+
+/-- The unstable subspace of `-A` is the stable subspace of `A`. -/
+@[simp]
+theorem unstableSubspace_neg (A : X →L[ℝ] X) : (-A).unstableSubspace = A.stableSubspace := by
+  rw [← stableSubspace_neg, neg_neg]
+
+/-- The stable subspace is invariant under the flow: `exp (t • A) v` is stable exactly when `v`
+is. The priority makes `simp` use this before unfolding membership by `mem_stableSubspace`. -/
+@[simp high]
+theorem exp_smul_apply_mem_stableSubspace_iff {A : X →L[ℝ] X} {t : ℝ} {v : X} :
+    exp (t • A) v ∈ A.stableSubspace ↔ v ∈ A.stableSubspace := by
+  rw [← SetLike.mem_coe, ← SetLike.mem_coe, coe_stableSubspace, ← flow_apply,
+    _root_.Flow.apply_mem_stableSet_iff]
+
+/-- The unstable subspace is invariant under the flow: `exp (t • A) v` is unstable exactly when
+`v` is. The priority makes `simp` use this before unfolding membership by
+`mem_unstableSubspace`. -/
+@[simp high]
+theorem exp_smul_apply_mem_unstableSubspace_iff {A : X →L[ℝ] X} {t : ℝ} {v : X} :
+    exp (t • A) v ∈ A.unstableSubspace ↔ v ∈ A.unstableSubspace := by
+  rw [← SetLike.mem_coe, ← SetLike.mem_coe, coe_unstableSubspace, ← flow_apply,
+    _root_.Flow.apply_mem_unstableSet_iff]
+
+section Intertwining
+
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y] {T : X →L[ℝ] Y}
+  {A : X →L[ℝ] X} {B : Y →L[ℝ] Y} {v : X}
+
+/-- A bounded operator `T` intertwining `A` with `B`, for instance an operator commuting with
+`A = B`, maps the stable subspace of `A` into that of `B`. -/
+theorem apply_mem_stableSubspace_of_comp_eq (h : T ∘L A = B ∘L T) (hv : v ∈ A.stableSubspace) :
+    T v ∈ B.stableSubspace := by
+  rw [mem_stableSubspace] at hv ⊢
+  simpa only [apply_exp_smul_apply_of_comp_eq h, map_zero, Function.comp_def] using
+    (T.continuous.tendsto 0).comp hv
+
+/-- A bounded operator `T` intertwining `A` with `B`, for instance an operator commuting with
+`A = B`, maps the unstable subspace of `A` into that of `B`. -/
+theorem apply_mem_unstableSubspace_of_comp_eq (h : T ∘L A = B ∘L T)
+    (hv : v ∈ A.unstableSubspace) : T v ∈ B.unstableSubspace := by
+  rw [← stableSubspace_neg] at hv ⊢
+  exact apply_mem_stableSubspace_of_comp_eq (by rw [comp_neg, h, neg_comp]) hv
+
+/-- **Stable subspaces of conjugate operators.** If a continuous linear equivalence `e` intertwines
+`A` with `B`, it carries the stable subspace of `A` onto that of `B`. -/
+theorem map_stableSubspace_of_comp_eq (e : X ≃L[ℝ] Y)
+    (h : (e : X →L[ℝ] Y) ∘L A = B ∘L (e : X →L[ℝ] Y)) :
+    A.stableSubspace.map (e.toLinearEquiv : X →ₗ[ℝ] Y) = B.stableSubspace := by
+  have h' : (e.symm : Y →L[ℝ] X) ∘L B = A ∘L (e.symm : Y →L[ℝ] X) := by
+    ext y
+    have := DFunLike.congr_fun h (e.symm y)
+    simp only [comp_apply, ContinuousLinearEquiv.coe_coe, e.apply_symm_apply] at this
+    simp only [comp_apply, ContinuousLinearEquiv.coe_coe, ← this, e.symm_apply_apply]
+  ext y
+  refine ⟨?_, fun hy ↦ ⟨e.symm y, apply_mem_stableSubspace_of_comp_eq h' hy, e.apply_symm_apply y⟩⟩
+  rintro ⟨v, hv, rfl⟩
+  exact apply_mem_stableSubspace_of_comp_eq h hv
+
+/-- **Unstable subspaces of conjugate operators.** If a continuous linear equivalence `e`
+intertwines `A` with `B`, it carries the unstable subspace of `A` onto that of `B`. -/
+theorem map_unstableSubspace_of_comp_eq (e : X ≃L[ℝ] Y)
+    (h : (e : X →L[ℝ] Y) ∘L A = B ∘L (e : X →L[ℝ] Y)) :
+    A.unstableSubspace.map (e.toLinearEquiv : X →ₗ[ℝ] Y) = B.unstableSubspace := by
+  rw [← stableSubspace_neg, ← stableSubspace_neg]
+  exact map_stableSubspace_of_comp_eq e (by rw [comp_neg, h, neg_comp])
+
+/-- A bounded operator maps its stable subspace into itself. -/
+theorem apply_mem_stableSubspace (hv : v ∈ A.stableSubspace) : A v ∈ A.stableSubspace :=
+  apply_mem_stableSubspace_of_comp_eq rfl hv
+
+/-- A bounded operator maps its unstable subspace into itself. -/
+theorem apply_mem_unstableSubspace (hv : v ∈ A.unstableSubspace) : A v ∈ A.unstableSubspace :=
+  apply_mem_unstableSubspace_of_comp_eq rfl hv
+
+end Intertwining
+
+/-- Shifting an operator by `-δ`, with `0 ≤ δ`, enlarges its stable subspace. -/
+theorem stableSubspace_le_stableSubspace_sub_smul_id (A : X →L[ℝ] X) {δ : ℝ} (hδ : 0 ≤ δ) :
+    A.stableSubspace ≤ (A - δ • ContinuousLinearMap.id ℝ X).stableSubspace := fun v hv ↦ by
+  rw [mem_stableSubspace] at hv ⊢
+  refine squeeze_zero_norm' ?_ (tendsto_zero_iff_norm_tendsto_zero.1 hv)
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [exp_smul_sub_smul_id, smul_apply, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+  exact mul_le_of_le_one_left (norm_nonneg _)
+    (Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hδ ht)))
+
+/-- Shifting an operator by `-δ`, with `0 ≤ δ`, shrinks its unstable subspace. -/
+theorem unstableSubspace_sub_smul_id_le (A : X →L[ℝ] X) {δ : ℝ} (hδ : 0 ≤ δ) :
+    (A - δ • ContinuousLinearMap.id ℝ X).unstableSubspace ≤ A.unstableSubspace := by
+  have h := (-(A - δ • ContinuousLinearMap.id ℝ X)).stableSubspace_le_stableSubspace_sub_smul_id hδ
+  rwa [neg_sub, sub_sub_cancel_left, stableSubspace_neg, ← neg_sub A, stableSubspace_neg] at h
+
+/-- An eigenvector lies in the stable subspace exactly when it is `0` or its eigenvalue is
+negative. -/
+theorem mem_stableSubspace_iff_of_apply_eq_smul {A : X →L[ℝ] X} {v : X} {μ : ℝ}
+    (hv : A v = μ • v) : v ∈ A.stableSubspace ↔ v = 0 ∨ μ < 0 := by
+  simp only [mem_stableSubspace, exp_smul_apply_of_apply_eq_smul hv]
+  refine ⟨fun h ↦ or_iff_not_imp_right.2 fun hμ ↦ norm_le_zero_iff.1 ?_, ?_⟩
+  · refine ge_of_tendsto (by simpa using h.norm) ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+    exact le_mul_of_one_le_left (norm_nonneg v)
+      (Real.one_le_exp (mul_nonneg (not_lt.1 hμ) ht))
+  · rintro (rfl | hμ)
+    · simp
+    · simpa using (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hμ)).smul_const v
+
+/-- An eigenvector lies in the unstable subspace exactly when it is `0` or its eigenvalue is
+positive. -/
+theorem mem_unstableSubspace_iff_of_apply_eq_smul {A : X →L[ℝ] X} {v : X} {μ : ℝ}
+    (hv : A v = μ • v) : v ∈ A.unstableSubspace ↔ v = 0 ∨ 0 < μ := by
+  rw [← stableSubspace_neg, mem_stableSubspace_iff_of_apply_eq_smul (μ := -μ)
+    (by rw [neg_apply, hv, neg_smul]), neg_lt_zero]
+
+section BlockSum
+
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y] {p : ℝ≥0∞}
+  [Fact (1 ≤ p)] {A : X →L[ℝ] X} {B : Y →L[ℝ] Y} {v : WithLp p (X × Y)}
+
+/-- A pair is stable for a block sum `A ⊕ B` exactly when its components are stable for `A` and
+for `B`. The priority makes `simp` use this before unfolding membership by
+`mem_stableSubspace`. -/
+@[simp high]
+theorem mem_stableSubspace_withLpProdMap :
+    v ∈ (A.withLpProdMap p B).stableSubspace ↔
+      v.fst ∈ A.stableSubspace ∧ v.snd ∈ B.stableSubspace := by
+  simp only [mem_stableSubspace, ← withLpProdMap_smul, exp_withLpProdMap, withLpProdMap_apply,
+    (WithLp.prodContinuousLinearEquiv p ℝ X Y).toHomeomorph.isInducing.tendsto_nhds_iff]
+  simp [Prod.tendsto_iff, Function.comp_def]
+
+/-- A pair is unstable for a block sum `A ⊕ B` exactly when its components are unstable for `A` and
+for `B`. The priority makes `simp` use this before unfolding membership by
+`mem_unstableSubspace`. -/
+@[simp high]
+theorem mem_unstableSubspace_withLpProdMap :
+    v ∈ (A.withLpProdMap p B).unstableSubspace ↔
+      v.fst ∈ A.unstableSubspace ∧ v.snd ∈ B.unstableSubspace := by
+  simp only [← stableSubspace_neg, ← withLpProdMap_neg, mem_stableSubspace_withLpProdMap]
+
+end BlockSum
+
+/-- **A bilinear Lyapunov form increases along the flow.** If `B` is symmetric and `B (A v) v > 0`
+for `v ≠ 0`, then `t ↦ B (w t) (w t)` is strictly increasing along every nonzero orbit
+`w t = exp (t • A) v`. -/
+theorem strictMono_apply_exp_smul_apply_of_forall_pos {A : X →L[ℝ] X} {B : X →L[ℝ] X →L[ℝ] ℝ}
+    (hB : ∀ v w, B v w = B w v) (hAB : ∀ v, v ≠ 0 → 0 < B (A v) v) {v : X} (hv : v ≠ 0) :
+    StrictMono fun t : ℝ ↦ B (exp (t • A) v) (exp (t • A) v) := by
+  refine strictMono_of_hasDerivAt_pos (f' := fun t ↦
+    B (A (exp (t • A) v)) (exp (t • A) v) + B (exp (t • A) v) (A (exp (t • A) v)))
+    (fun t ↦ ?_) fun t ↦ ?_
+  · have h := A.hasDerivAt_exp_smul_apply t v
+    rw [← A.apply_exp_smul_apply] at h
+    exact (B.hasFDerivAt.comp_hasDerivAt t h).clm_apply h
+  · have h0 : exp (t • A) v ≠ 0 := by
+      rw [← flow_apply]
+      intro h
+      exact hv ((A.flow.toHomeomorph t).injective (h.trans (by simp)))
+    rw [hB (exp (t • A) v)]
+    linarith [hAB _ h0]
+
+/-- **A bilinear Lyapunov form is negative definite on the stable subspace.** If `B` is symmetric
+and `B (A v) v > 0` for `v ≠ 0`, then `B v v < 0` for every nonzero `v` in the stable subspace. -/
+theorem apply_self_neg_of_mem_stableSubspace {A : X →L[ℝ] X} {B : X →L[ℝ] X →L[ℝ] ℝ}
+    (hB : ∀ v w, B v w = B w v) (hAB : ∀ v, v ≠ 0 → 0 < B (A v) v) {v : X}
+    (hv : v ∈ A.stableSubspace) (hv0 : v ≠ 0) : B v v < 0 := by
+  have hmono := strictMono_apply_exp_smul_apply_of_forall_pos hB hAB hv0
+  have hlim : Tendsto (fun t : ℝ ↦ B (exp (t • A) v) (exp (t • A) v)) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using
+      ((B.continuous.clm_apply continuous_id).tendsto 0).comp (mem_stableSubspace.1 hv)
+  simpa using (hmono zero_lt_one).trans_le (hmono.monotone.ge_of_tendsto hlim 1)
+
+/-- **A bilinear Lyapunov form is positive definite on the unstable subspace.** If `B` is symmetric
+and `B (A v) v > 0` for `v ≠ 0`, then `B v v > 0` for every nonzero `v` in the unstable
+subspace. -/
+theorem apply_self_pos_of_mem_unstableSubspace {A : X →L[ℝ] X} {B : X →L[ℝ] X →L[ℝ] ℝ}
+    (hB : ∀ v w, B v w = B w v) (hAB : ∀ v, v ≠ 0 → 0 < B (A v) v) {v : X}
+    (hv : v ∈ A.unstableSubspace) (hv0 : v ≠ 0) : 0 < B v v := by
+  rw [← stableSubspace_neg] at hv
+  simpa using apply_self_neg_of_mem_stableSubspace (B := -B) (by simpa using hB)
+    (by simpa using hAB) hv hv0
+
+end ContinuousLinearMap
+
+namespace ContinuousLinearMap
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- The derivative of the quadratic form `t ↦ ⟪S w(t), w(t)⟫` along an orbit
+`w(t) = exp (t • A) v` of the linear flow is `⟪S w, A w⟫ + ⟪S (A w), w⟫`. -/
+theorem hasDerivAt_inner_exp_smul_apply (A S : E →L[ℝ] E) (v : E) (t : ℝ) :
+    HasDerivAt (fun t : ℝ ↦ ⟪S (exp (t • A) v), exp (t • A) v⟫_ℝ)
+      (⟪S (exp (t • A) v), A (exp (t • A) v)⟫_ℝ + ⟪S (A (exp (t • A) v)), exp (t • A) v⟫_ℝ)
+      t := by
+  have hw : HasDerivAt (fun t : ℝ ↦ exp (t • A) v) (A (exp (t • A) v)) t := by
+    simpa using (hasDerivAt_exp_smul_const' A t).clm_apply (hasDerivAt_const t v)
+  exact (S.hasFDerivAt.comp_hasDerivAt t hw).inner ℝ hw
+
+/-- For symmetric `S`, the derivative of the quadratic form `t ↦ ⟪S w(t), w(t)⟫` along an orbit
+`w(t) = exp (t • A) v` of the linear flow is `2 ⟪S (A w), w⟫`. -/
+theorem hasDerivAt_inner_exp_smul_apply_of_isSymmetric (A : E →L[ℝ] E) {S : E →L[ℝ] E}
+    (hS : (S : E →ₗ[ℝ] E).IsSymmetric) (v : E) (t : ℝ) :
+    HasDerivAt (fun t : ℝ ↦ ⟪S (exp (t • A) v), exp (t • A) v⟫_ℝ)
+      (2 * ⟪S (A (exp (t • A) v)), exp (t • A) v⟫_ℝ) t := by
+  convert hasDerivAt_inner_exp_smul_apply A S v t using 1
+  rw [hS.apply_clm, real_inner_comm (A (exp (t • A) v)) (S (exp (t • A) v))]
+  ring
+
+end ContinuousLinearMap
+
+namespace ContinuousLinearMap
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+/-- Combine an exponential-flow estimate with a comparison of the initial-vector norms,
+enlarging the latter estimate's constant from `M` to `K`. -/
+theorem norm_exp_smul_apply_le_mul_norm_of_le {A : X →L[ℝ] X} {t c M K : ℝ} {w v : X}
+    (hflow : ‖exp (t • A) w‖ ≤ c * ‖w‖) (hop : ‖w‖ ≤ M * ‖v‖)
+    (hc : 0 ≤ c) (hMK : M ≤ K) :
+    ‖exp (t • A) w‖ ≤ K * c * ‖v‖ := by
+  calc
+    ‖exp (t • A) w‖ ≤ c * ‖w‖ := hflow
+    _ ≤ c * (M * ‖v‖) := mul_le_mul_of_nonneg_left hop hc
+    _ = c * M * ‖v‖ := by ring
+    _ ≤ c * K * ‖v‖ := by gcongr
+    _ = K * c * ‖v‖ := by ring
+
+end ContinuousLinearMap
+
+namespace LinearMap.IsSymmetric
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] {n : ℕ} {T : E →L[ℝ] E}
+
+private theorem flow_neg_apply_eq_sum (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    (hn : Module.finrank ℝ E = n) (t : ℝ) (v : E) :
+    (-T).flow t v = ∑ i, (Real.exp (-(t * hT.eigenvalues hn i)) *
+      (hT.eigenvectorBasis hn).toBasis.repr v i) • hT.eigenvectorBasis hn i := by
+  conv_lhs => rw [← (hT.eigenvectorBasis hn).toBasis.sum_repr v]
+  rw [ContinuousLinearMap.flow_apply, map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hi : (-T) (hT.eigenvectorBasis hn i) =
+      (-hT.eigenvalues hn i) • hT.eigenvectorBasis hn i := by
+    have hi' : T (hT.eigenvectorBasis hn i) =
+        hT.eigenvalues hn i • hT.eigenvectorBasis hn i :=
+      hT.apply_eigenvectorBasis hn i
+    simpa using congrArg (fun w : E ↦ -w) hi'
+  rw [OrthonormalBasis.coe_toBasis, map_smul,
+    ContinuousLinearMap.exp_smul_apply_of_apply_eq_smul hi]
+  simp only [neg_mul, smul_smul, mul_comm t]
+  rw [mul_comm ((hT.eigenvectorBasis hn).toBasis.repr v i)]
+
+/-- In an ordered orthonormal eigenbasis, the flow generated by `-T` multiplies the
+`i`th coordinate by `exp (-t * λᵢ)`. -/
+theorem eigenvectorBasis_repr_flow_neg_apply (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    (hn : Module.finrank ℝ E = n) (t : ℝ) (v : E) (i : Fin n) :
+    (hT.eigenvectorBasis hn).toBasis.repr ((-T).flow t v) i =
+      Real.exp (-(t * hT.eigenvalues hn i)) *
+        (hT.eigenvectorBasis hn).toBasis.repr v i := by
+  rw [flow_neg_apply_eq_sum hT hn t v, map_sum]
+  simp
+
+/-- The orbit of `v` under the flow of `-T`, reparametrised by the linear time change
+`t ↦ s * t`, converges to zero in forward time exactly when every eigencoordinate of `v` that
+is present has `0 < s * λ`. Taking `s = 1` and `s = -1` gives the forward- and backward-time
+characterizations. -/
+private theorem tendsto_flow_neg_mul_atTop_iff (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    (hn : Module.finrank ℝ E = n) (s : ℝ) (v : E) :
+    Tendsto (fun t : ℝ ↦ (-T).flow (s * t) v) atTop (𝓝 0) ↔
+      ∀ i ∈ ((hT.eigenvectorBasis hn).toBasis.repr v).support,
+        0 < s * hT.eigenvalues hn i := by
+  let b := (hT.eigenvectorBasis hn).toBasis
+  constructor
+  · intro hlim i hi
+    have hcoord : Tendsto (fun t : ℝ ↦ b.repr ((-T).flow (s * t) v) i) atTop (𝓝 0) := by
+      have hc : Continuous fun w : E ↦ b.repr w i :=
+        (b.coord i).toContinuousLinearMap.continuous
+      simpa [Function.comp_def] using
+        (hc.tendsto 0).comp hlim
+    have hcoord' : Tendsto (fun t : ℝ ↦
+        Real.exp (-(s * t * hT.eigenvalues hn i)) * b.repr v i) atTop (𝓝 0) := by
+      simpa only [b, eigenvectorBasis_repr_flow_neg_apply hT hn] using hcoord
+    have hcoeff : b.repr v i ≠ 0 := Finsupp.mem_support_iff.mp hi
+    by_contra hnot
+    have hnonpos : s * hT.eigenvalues hn i ≤ 0 := le_of_not_gt hnot
+    have hbound : ∀ᶠ t in atTop, |b.repr v i| ≤
+        |Real.exp (-(s * t * hT.eigenvalues hn i)) * b.repr v i| := by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      rw [abs_mul, Real.abs_exp]
+      refine le_mul_of_one_le_left (abs_nonneg _) (Real.one_le_exp (neg_nonneg.mpr ?_))
+      calc s * t * hT.eigenvalues hn i
+          = t * (s * hT.eigenvalues hn i) := by ring
+        _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht hnonpos
+    have hzero : Tendsto (fun _ : ℝ ↦ |b.repr v i|) atTop (𝓝 0) :=
+      squeeze_zero' (Eventually.of_forall fun _ ↦ abs_nonneg _) hbound (by
+        simpa only [abs_zero] using hcoord'.abs)
+    exact hcoeff (abs_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hzero))
+  · intro hsupp
+    have hterm (i : Fin n) : Tendsto (fun t : ℝ ↦
+        (Real.exp (-(s * t * hT.eigenvalues hn i)) * b.repr v i) •
+          hT.eigenvectorBasis hn i) atTop (𝓝 0) := by
+      by_cases hi : b.repr v i = 0
+      · simp [hi]
+      · have hpos : 0 < s * hT.eigenvalues hn i :=
+          hsupp i (Finsupp.mem_support_iff.mpr hi)
+        have harg : Tendsto (fun t : ℝ ↦ -(s * t * hT.eigenvalues hn i)) atTop atBot := by
+          convert tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hpos) using 1
+          funext t
+          simp only [id_eq]
+          ring
+        have hexp : Tendsto (fun t : ℝ ↦ Real.exp (-(s * t * hT.eigenvalues hn i)))
+            atTop (𝓝 0) := Real.tendsto_exp_atBot.comp harg
+        simpa [b, mul_comm] using (hexp.const_mul (b.repr v i)).smul_const
+          (hT.eigenvectorBasis hn i)
+    have hsum : Tendsto (fun t : ℝ ↦ ∑ i, (Real.exp (-(s * t * hT.eigenvalues hn i)) *
+        b.repr v i) • hT.eigenvectorBasis hn i) atTop (𝓝 0) := by
+      simpa only [Finset.sum_const_zero] using
+        tendsto_finsetSum Finset.univ fun i _ ↦ hterm i
+    simpa only [flow_neg_apply_eq_sum hT hn] using hsum
+
+private theorem tendsto_flow_neg_atTop_iff (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    (hn : Module.finrank ℝ E = n) (v : E) :
+    Tendsto (fun t : ℝ ↦ (-T).flow t v) atTop (𝓝 0) ↔
+      ∀ i ∈ ((hT.eigenvectorBasis hn).toBasis.repr v).support,
+        0 < hT.eigenvalues hn i := by
+  simpa only [one_mul] using tendsto_flow_neg_mul_atTop_iff hT hn 1 v
+
+private theorem tendsto_flow_neg_atBot_iff (hT : (T : E →ₗ[ℝ] E).IsSymmetric)
+    (hn : Module.finrank ℝ E = n) (v : E) :
+    Tendsto (fun t : ℝ ↦ (-T).flow t v) atBot (𝓝 0) ↔
+      ∀ i ∈ ((hT.eigenvectorBasis hn).toBasis.repr v).support,
+        hT.eigenvalues hn i < 0 := by
+  have h := tendsto_flow_neg_mul_atTop_iff hT hn (-1) v
+  simp only [neg_mul, one_mul, neg_pos] at h
+  rw [← h]
+  constructor
+  · intro hlim
+    simpa only [Function.comp_def] using hlim.comp tendsto_neg_atTop_atBot
+  · intro hlim
+    simpa only [Function.comp_def, neg_neg] using hlim.comp tendsto_neg_atBot_atTop
+
+/-- For a finite-dimensional symmetric operator `T`, the stable set of zero under the linear
+flow generated by `T` is exactly the negative spectral subspace of `T`. -/
+@[simp]
+theorem stableSet_flow_eq_negativeSpectralSubspace
+    (hT : (T : E →ₗ[ℝ] E).IsSymmetric) (hn : Module.finrank ℝ E = n) :
+    _root_.Flow.stableSet T.flow 0 =
+      LinearMap.IsSymmetric.negativeSpectralSubspace hT hn := by
+  rw [← _root_.Flow.unstableSet_reverse, ← ContinuousLinearMap.flow_neg]
+  ext v
+  rw [_root_.Flow.mem_unstableSet]
+  exact (tendsto_flow_neg_atBot_iff hT hn v).trans
+    (LinearMap.IsSymmetric.mem_negativeSpectralSubspace_iff hT hn).symm
+
+/-- For a finite-dimensional symmetric operator `T`, the unstable set of zero under the linear
+flow generated by `T` is exactly the positive spectral subspace of `T`. -/
+@[simp]
+theorem unstableSet_flow_eq_positiveSpectralSubspace
+    (hT : (T : E →ₗ[ℝ] E).IsSymmetric) (hn : Module.finrank ℝ E = n) :
+    _root_.Flow.unstableSet T.flow 0 =
+      LinearMap.IsSymmetric.positiveSpectralSubspace hT hn := by
+  rw [← _root_.Flow.stableSet_reverse, ← ContinuousLinearMap.flow_neg]
+  ext v
+  rw [_root_.Flow.mem_stableSet]
+  exact (tendsto_flow_neg_atTop_iff hT hn v).trans
+    (LinearMap.IsSymmetric.mem_positiveSpectralSubspace_iff hT hn).symm
+
+end LinearMap.IsSymmetric
+
+namespace TauCeti
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A pair `v, w`, not both zero, with `B v = -ω • w` and `B w = ω • v` gives a `C¹` solution `e` of
+`e' = -B e`, bounded with bounded derivative and bounded away from `0`. For `ω = 0` it is constant;
+otherwise it is `e(s) = cos (ω s) • v + sin (ω s) • w`, a periodic path which never vanishes. -/
+theorem exists_contDiff_deriv_eq_neg_apply {B : E →L[ℝ] E} {ω : ℝ} {v w : E}
+    (hv : B v = -ω • w) (hw : B w = ω • v) (hvw : ¬ (v = 0 ∧ w = 0)) :
+    ∃ (e : ℝ → E) (m M : ℝ), ContDiff ℝ 1 e ∧ 0 < m ∧ (∀ s, m ≤ ‖e s‖) ∧
+      (∀ s, ‖e s‖ ≤ M) ∧ (∀ s, ‖deriv e s‖ ≤ M) ∧ ∀ s, deriv e s = -B (e s) := by
+  rcases eq_or_ne ω 0 with rfl | hω
+  · -- A nonzero kernel vector is a constant solution.
+    obtain ⟨u, hu, hBu⟩ : ∃ u : E, u ≠ 0 ∧ B u = 0 := by
+      by_cases h : v = 0
+      · exact ⟨w, fun hw0 ↦ hvw ⟨h, hw0⟩, by simpa using hw⟩
+      · exact ⟨v, h, by simpa using hv⟩
+    exact ⟨fun _ ↦ u, ‖u‖, ‖u‖, contDiff_const, norm_pos_iff.2 hu, fun _ ↦ le_rfl,
+      fun _ ↦ le_rfl, fun _ ↦ by simp, fun _ ↦ by simp [hBu]⟩
+  set e : ℝ → E := fun s ↦ Real.cos (ω * s) • v + Real.sin (ω * s) • w with he_def
+  have hderiv (s : ℝ) : HasDerivAt e (-B (e s)) s := by
+    have h := (((hasDerivAt_id s).const_mul ω).cos.smul_const v).add
+      (((hasDerivAt_id s).const_mul ω).sin.smul_const w)
+    simp only [id, mul_one] at h
+    convert h using 1
+    simp only [he_def, map_add, map_smul, hv, hw]
+    module
+  -- The path never vanishes: at a zero, applying `B` would force `v = w = 0`.
+  have hne (s : ℝ) : e s ≠ 0 := by
+    intro h0
+    set c := Real.cos (ω * s)
+    set d := Real.sin (ω * s)
+    have h1 : ω • (d • v - c • w) = 0 := by
+      have := congrArg B h0
+      simp only [he_def, map_add, map_smul, hv, hw, map_zero] at this
+      rw [← this]
+      module
+    have h2 : d • v - c • w = 0 := (smul_eq_zero.1 h1).resolve_left hω
+    have hcd : c ^ 2 + d ^ 2 = 1 := by rw [add_comm]; exact Real.sin_sq_add_cos_sq _
+    refine hvw ⟨?_, ?_⟩
+    · calc v = c • e s + d • (d • v - c • w) := by
+            simp only [he_def]
+            linear_combination (norm := module) -(hcd • v)
+        _ = 0 := by rw [h0, h2, smul_zero, smul_zero, add_zero]
+    · calc w = d • e s - c • (d • v - c • w) := by
+            simp only [he_def]
+            linear_combination (norm := module) -(hcd • w)
+        _ = 0 := by rw [h0, h2, smul_zero, smul_zero, sub_zero]
+  have hcont : Continuous e := by fun_prop
+  -- A periodic nonvanishing path is bounded away from `0`.
+  have hper : Function.Periodic e (ω⁻¹ * (2 * Real.pi)) := fun s ↦ by
+    simp only [he_def, Real.cos_periodic.const_mul ω s, Real.sin_periodic.const_mul ω s]
+  have hperT : Function.Periodic e |ω⁻¹ * (2 * Real.pi)| := by
+    rcases abs_choice (ω⁻¹ * (2 * Real.pi)) with h | h <;> rw [h]
+    exacts [hper, hper.neg]
+  have hT : 0 < |ω⁻¹ * (2 * Real.pi)| := abs_pos.2 (by positivity)
+  obtain ⟨s₀, -, hs₀⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 hT.le)
+    (hcont.norm.continuousOn (s := Icc 0 |ω⁻¹ * (2 * Real.pi)|))
+  refine ⟨e, ‖e s₀‖, (1 + ‖B‖) * (‖v‖ + ‖w‖), by fun_prop, norm_pos_iff.2 (hne s₀),
+    fun s ↦ ?_, fun s ↦ ?_, fun s ↦ ?_, fun s ↦ (hderiv s).deriv⟩
+  · obtain ⟨y, hy, hey⟩ := hperT.exists_mem_Ico₀ hT s
+    rw [hey]
+    exact hs₀ (Ico_subset_Icc_self hy)
+  · have h : ‖e s‖ ≤ ‖v‖ + ‖w‖ := by
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_smul] <;>
+        exact mul_le_of_le_one_left (norm_nonneg _) (by simp [Real.abs_cos_le_one,
+          Real.abs_sin_le_one])
+    nlinarith [norm_nonneg B, norm_nonneg v, norm_nonneg w]
+  · rw [(hderiv s).deriv, norm_neg]
+    have h : ‖e s‖ ≤ ‖v‖ + ‖w‖ := by
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_smul] <;>
+        exact mul_le_of_le_one_left (norm_nonneg _) (by simp [Real.abs_cos_le_one,
+          Real.abs_sin_le_one])
+    calc ‖B (e s)‖ ≤ ‖B‖ * ‖e s‖ := B.le_opNorm _
+      _ ≤ ‖B‖ * (‖v‖ + ‖w‖) := by gcongr
+      _ ≤ _ := by nlinarith [norm_nonneg v, norm_nonneg w]
+
+/-- Along a bounded solution `e` of `e' = -B e`, the defect `e' + A e = (A - B) e` tends to `0`
+wherever `A` tends to `B`. -/
+theorem tendsto_deriv_add_apply {A : ℝ → E →L[ℝ] E} {l : Filter ℝ} {B : E →L[ℝ] E}
+    (hAB : Tendsto A l (𝓝 B))
+    {e : ℝ → E} {M : ℝ} (hup : ∀ s, ‖e s‖ ≤ M) (hd : ∀ s, deriv e s = -B (e s)) :
+    Tendsto (fun s ↦ deriv e s + A s (e s)) l (𝓝 0) := by
+  refine squeeze_zero_norm (a := fun s ↦ ‖A s - B‖ * M) (fun s ↦ ?_) ?_
+  · rw [hd, neg_add_eq_sub, ← sub_apply]
+    exact ((A s - B).le_opNorm _).trans (by gcongr; exact hup s)
+  · simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hAB).mul_const M
+
+end TauCeti
+
+end

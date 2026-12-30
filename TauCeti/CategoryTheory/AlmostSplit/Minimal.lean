@@ -1,0 +1,155 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.CategoryTheory.AlmostSplit.Uniqueness
+public import TauCeti.CategoryTheory.Minimal
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
+import TauCeti.CategoryTheory.Exact.YonedaExt.Minimal
+import TauCeti.CategoryTheory.Exact.Abelian
+import TauCeti.CategoryTheory.AlmostSplit.Kernel.Basic
+
+/-!
+# Minimal morphisms and almost-split sequences
+
+In an abelian category, a short exact sequence whose final map is right almost split and
+right minimal is almost split. Dually, left almost splitness and left minimality of the
+initial map suffice. These criteria let a construction of an almost-split sequence supply
+only one of its two lifting properties.
+
+The predicates `TauCeti.IsRightMinimal` and `TauCeti.IsLeftMinimal` assert that every
+endomorphism fixing the specified map is invertible.
+No finite-length or locality hypothesis is needed when minimality is supplied. If the opposite
+end has a local endomorphism ring, non-splitness already implies minimality, so a single
+almost-split lifting property suffices. Conversely, in a balanced preadditive category the two maps
+of an almost-split sequence are minimal by the radical criteria for kernels and cokernels.
+
+The completion criterion specializes the exact-category pushout argument to the abelian
+exact structure. Minimal left almost split maps with a common source and minimal right
+almost split maps with a common target are unique up to isomorphism.
+
+Minimality is invariant under composition with an isomorphism by
+`TauCeti.IsRightMinimal.iso_comp` and `TauCeti.IsLeftMinimal.comp_iso`.
+
+## References
+
+* M. Auslander, I. Reiten, S. Smalø, *Representation Theory of Artin Algebras*, V.1.
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits
+
+universe v u
+
+namespace TauCeti
+
+variable {C : Type u} [Category.{v} C] [Abelian C] {S : ShortComplex C}
+
+/-- In a short exact sequence, right almost splitness and right minimality of the final
+map imply left almost splitness of the initial map. -/
+theorem IsRightAlmostSplit.isLeftAlmostSplit_of_minimal (hg : IsRightAlmostSplit S.g)
+    (hS : S.ShortExact) (hmin : IsRightMinimal S.g) : IsLeftAlmostSplit S.f :=
+  ((ExactStructure.abelian C).isAlmostSplit_of_isRightAlmostSplit
+    ((ExactStructure.abelian_conflation S).mpr hS) hg hmin).isLeftAlmostSplit_f
+
+/-- In a short exact sequence, left almost splitness and left minimality of the initial
+map imply right almost splitness of the final map. -/
+theorem IsLeftAlmostSplit.isRightAlmostSplit_of_minimal (hf : IsLeftAlmostSplit S.f)
+    (hS : S.ShortExact) (hmin : IsLeftMinimal S.f) :
+    IsRightAlmostSplit S.g := by
+  exact isLeftAlmostSplit_op_iff.mp
+    ((isRightAlmostSplit_op_iff.mpr hf).isLeftAlmostSplit_of_minimal hS.op
+      ((isRightMinimal_op_iff S.f).mpr hmin))
+
+end TauCeti
+
+namespace CategoryTheory.ShortComplex
+
+section Balanced
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [Balanced C] {S : ShortComplex C}
+
+namespace IsAlmostSplit
+
+/-- The final map of an almost-split sequence is right minimal. Its kernel map is left
+almost split and hence belongs to the radical. -/
+theorem isRightMinimal_g (hS : S.IsAlmostSplit) : TauCeti.IsRightMinimal S.g :=
+  hS.shortExact.fIsKernel.isRightMinimal_of_isLeftAlmostSplit hS.isLeftAlmostSplit_f
+
+/-- The initial map of an almost-split sequence is left minimal. Its cokernel map is right
+almost split and hence belongs to the radical. -/
+theorem isLeftMinimal_f (hS : S.IsAlmostSplit) : TauCeti.IsLeftMinimal S.f :=
+  hS.shortExact.gIsCokernel.isLeftMinimal_of_isRightAlmostSplit hS.isRightAlmostSplit_g
+
+end IsAlmostSplit
+
+end Balanced
+
+variable {C : Type u} [Category.{v} C] [Abelian C] {S : ShortComplex C}
+
+/-- A short exact sequence with a right minimal right almost split final map is almost
+split. -/
+theorem ShortExact.isAlmostSplit_of_isRightAlmostSplit (hS : S.ShortExact)
+    (hg : TauCeti.IsRightAlmostSplit S.g) (hmin : TauCeti.IsRightMinimal S.g) : S.IsAlmostSplit :=
+  ⟨hS, hg.isLeftAlmostSplit_of_minimal hS hmin, hg⟩
+
+/-- A short exact sequence with a left minimal left almost split initial map is almost
+split. -/
+theorem ShortExact.isAlmostSplit_of_isLeftAlmostSplit (hS : S.ShortExact)
+    (hf : TauCeti.IsLeftAlmostSplit S.f) (hmin : TauCeti.IsLeftMinimal S.f) : S.IsAlmostSplit :=
+  ⟨hS, hf, hf.isRightAlmostSplit_of_minimal hS hmin⟩
+
+/-- A short exact sequence with local left-hand endomorphism ring is almost split exactly
+when its final map is right almost split. No separate minimality assumption is needed. -/
+theorem ShortExact.isAlmostSplit_iff_isRightAlmostSplit (hS : S.ShortExact)
+    [IsLocalRing (End S.X₁)] : S.IsAlmostSplit ↔ TauCeti.IsRightAlmostSplit S.g := by
+  refine ⟨fun h ↦ h.isRightAlmostSplit_g, fun hg ↦ ?_⟩
+  have hf : ¬ IsSplitMono S.f := fun hf ↦
+    hg.not_isSplitEpi (hS.isSplitMono_f_iff_isSplitEpi_g.mp hf)
+  exact hS.isAlmostSplit_of_isRightAlmostSplit hg
+    (TauCeti.IsRightMinimal.mk (hS.isIso_of_comp_g_eq hf))
+
+/-- A short exact sequence with local right-hand endomorphism ring is almost split exactly
+when its initial map is left almost split. No separate minimality assumption is needed. -/
+theorem ShortExact.isAlmostSplit_iff_isLeftAlmostSplit (hS : S.ShortExact)
+    [IsLocalRing (End S.X₃)] : S.IsAlmostSplit ↔ TauCeti.IsLeftAlmostSplit S.f := by
+  refine ⟨fun h ↦ h.isLeftAlmostSplit_f, fun hf ↦ ?_⟩
+  have hg : ¬ IsSplitEpi S.g := fun hg ↦
+    hf.not_isSplitMono (hS.isSplitMono_f_iff_isSplitEpi_g.mpr hg)
+  exact hS.isAlmostSplit_of_isLeftAlmostSplit hf
+    (TauCeti.IsLeftMinimal.mk (hS.isIso_of_f_comp_eq hg))
+
+end CategoryTheory.ShortComplex
+
+namespace TauCeti
+
+open CategoryTheory
+
+variable {C : Type u} [Category.{v} C]
+
+/-- Two right minimal right almost-split morphisms `f : X ⟶ Y` and `g : X' ⟶ Y`
+have an isomorphism `e : X ≅ X'` satisfying `e.hom ≫ g = f`. -/
+theorem IsRightAlmostSplit.exists_iso_of_minimal {X X' Y : C}
+    {f : X ⟶ Y} {g : X' ⟶ Y} (hf : IsRightAlmostSplit f) (hg : IsRightAlmostSplit g)
+    (hminf : IsRightMinimal f) (hming : IsRightMinimal g) :
+    ∃ e : X ≅ X', e.hom ≫ g = f := by
+  obtain ⟨a, hag⟩ := hg.factors X f hf.not_isSplitEpi
+  obtain ⟨b, hbf⟩ := hf.factors X' g hg.not_isSplitEpi
+  have := hminf.isIso_of_factors hming hag hbf
+  exact ⟨asIso a, hag⟩
+
+/-- Two left minimal left almost split maps with the same source are isomorphic under it. -/
+theorem IsLeftAlmostSplit.exists_iso_of_minimal {X Y Y' : C} {f : X ⟶ Y} {g : X ⟶ Y'}
+    (hf : IsLeftAlmostSplit f) (hg : IsLeftAlmostSplit g)
+    (hminf : IsLeftMinimal f) (hming : IsLeftMinimal g) :
+    ∃ e : Y ≅ Y', f ≫ e.hom = g := by
+  obtain ⟨e, he⟩ := (isRightAlmostSplit_op_iff.mpr hg).exists_iso_of_minimal
+    (isRightAlmostSplit_op_iff.mpr hf) ((isRightMinimal_op_iff _).mpr hming)
+    ((isRightMinimal_op_iff _).mpr hminf)
+  exact ⟨e.unop, congrArg Quiver.Hom.unop he⟩
+
+end TauCeti

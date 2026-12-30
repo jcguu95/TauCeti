@@ -1,0 +1,244 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.Analysis.Sobolev.W1p.Morrey
+public import TauCeti.MeasureTheory.Function.PreciseRepresentative
+import TauCeti.Analysis.Sobolev.Local.FirstOrder.Morrey
+import TauCeti.Analysis.Sobolev.Local.W1p
+import TauCeti.Analysis.Sobolev.W1p.PreciseRepresentative
+import TauCeti.MeasureTheory.Function.L2Space.InnerSL
+import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Measure.OpenPos
+import TauCeti.Topology.MetricSpace.Holder
+
+/-!
+# Morrey's embedding for `W^{1,p}(Ω)` in the interior of a domain
+
+Let `Ω` be an open subset of a finite-dimensional real inner product space of dimension `n`, with
+an additive Haar measure `μ`, and let `n < p ≤ ∞`. This file proves that every `u ∈ W^{1,p}(Ω)` is
+locally Hölder continuous in `Ω` with exponent `α = 1 - n / p`, in the form of the local Morrey
+inequality
+
+`|u*(x) - u*(y)| ≤ C ‖∇u‖_{Lᵖ(B(x, 2|x - y|))} |x - y|^α` whenever `closedBall x (2|x - y|) ⊆ Ω`,
+
+where `u*` is the precise representative of `u` (the limit of its averages over shrinking balls,
+which agrees with `u` almost everywhere on `Ω` by `TauCeti.W1p.ae_eq_preciseRepresentative`) and
+`C` depends only on `n`, `p` and `μ`. No regularity of `∂Ω` is needed, and the endpoint `p = ∞`
+is included: there `α = 1`, so a function of `W^{1,∞}(Ω)` is locally Lipschitz in `Ω`.
+
+Morrey's embedding on the whole space, `TauCeti.W1p.exists_holderWith_ae_eq_value`, is proved by
+approximation with test functions, which are dense in `W^{1,p}(ℝⁿ)` but not in `W^{1,p}(Ω)`. Here
+the local Morrey inequality is the scalar case of the estimate for weakly differentiable maps with
+Banach values, `TauCeti.HasWeakFDerivOn.exists_dist_preciseRepresentative_le`, applied to the weak
+derivative `innerSL ℝ ∘ ∇u`, which has the same norm as `∇u`.
+
+## Main declarations
+
+* `TauCeti.W1p.exists_dist_preciseRepresentative_le`: the local Morrey inequality.
+* `TauCeti.W1p.exists_holderOnWith_preciseRepresentative`: the precise representative is
+  `α`-Hölder continuous, with constant `C ‖∇u‖_{Lᵖ(Ω)}`, on every set of diameter at most `R` whose
+  closed `2R`-thickening lies in `Ω`.
+* `TauCeti.W1p.continuousOn_preciseRepresentative`: the precise representative is continuous
+  on `Ω`.
+* `TauCeti.W1p.exists_forall_norm_preciseRepresentative_le_of_isCompact` and
+  `TauCeti.W1p.exists_forall_holderOnWith_preciseRepresentative_of_isCompact`: on a compact subset
+  `K` of `Ω` the precise representative is bounded by `C ‖u‖_{W^{1,p}(Ω)}` and `α`-Hölder with
+  constant `C ‖u‖_{W^{1,p}(Ω)}`, for a constant `C` depending on `K` but not on `u`.
+* `TauCeti.W1p.exists_holderOnWith_preciseRepresentative_of_isCompact`: it is `α`-Hölder
+  continuous on every compact subset of `Ω`.
+* `TauCeti.W1p.preciseRepresentative_eq_morreyRepresentative`: on the whole space, for finite
+  `p > n`, the precise representative is the canonical representative
+  `TauCeti.W1p.morreyRepresentative` of the whole-space embedding.
+
+## References
+
+* C. B. Morrey, *Multiple Integrals in the Calculus of Variations*, Theorem 3.5.2.
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*,
+  Theorems 7.17 and 7.19.
+* L. C. Evans, *Partial Differential Equations*, §5.6.2, Theorem 4, and §5.8.2, Theorem 4.
+-/
+
+public section
+
+noncomputable section
+
+open Metric Set MeasureTheory Module TopologicalSpace TauCeti.MeasureTheory
+open scoped ENNReal NNReal Topology
+
+namespace TauCeti
+
+variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [BorelSpace E] {mu : Measure E} [mu.IsAddHaarMeasure]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- **The local Morrey inequality.** Let `n < p ≤ ∞`, where `n` is the dimension, and let
+`α = 1 - n / p`. There is a constant `C > 0`, depending only on `n`, `p` and the Haar measure `μ`,
+such that the following holds. Let `u ∈ W^{1,p}(Ω)` and let `x, y` be points with
+`closedBall x (2 |x - y|) ⊆ Ω`. Then the precise representative `u*` of `u` satisfies
+
+`|u*(x) - u*(y)| ≤ C ‖∇u‖_{Lᵖ(B(x, 2 |x - y|))} |x - y|^α`. -/
+theorem W1p.exists_dist_preciseRepresentative_le (hp : (finrank ℝ E : ℝ≥0∞) < p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {Omega : Opens E} (u : W1p mu Omega p) {x y : E},
+      closedBall x (2 * dist x y) ⊆ (Omega : Set E) →
+        dist (preciseRepresentative mu (W1p.value u) x)
+            (preciseRepresentative mu (W1p.value u) y) ≤
+          C * (eLpNorm (W1p.gradient u) p (mu.restrict (ball x (2 * dist x y)))).toReal *
+            dist x y ^ (((1 : ℝ≥0∞) - finrank ℝ E / p).toNNReal : ℝ) := by
+  obtain ⟨C, hC, hdist⟩ := HasWeakFDerivOn.exists_dist_preciseRepresentative_le (μ := mu) hp
+  refine ⟨C, hC, fun {Omega} u x y hxy => ?_⟩
+  refine (hdist (W1p.hasWeakFDerivOn u)
+    ((innerSL ℝ).comp_memLp' (Lp.memLp (W1p.gradient u))).memLpLoc hxy).trans_eq ?_
+  rw [eLpNorm_innerSL_comp]
+
+/-- **Morrey's embedding in the interior of a domain.** Let `n < p ≤ ∞`, where `n` is the
+dimension, and let `α = 1 - n / p`. There is a constant `C > 0`, depending only on `n`, `p` and the
+Haar measure `μ`, such that the following holds. Let `u ∈ W^{1,p}(Ω)`, and let `K` be a set of
+diameter at most `R` whose closed `2R`-thickening lies in `Ω`. Then the precise representative of
+`u` is `α`-Hölder continuous on `K` with constant `C ‖∇u‖_{Lᵖ(Ω)}`. -/
+theorem W1p.exists_holderOnWith_preciseRepresentative (hp : (finrank ℝ E : ℝ≥0∞) < p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {Omega : Opens E} (u : W1p mu Omega p) {K : Set E} {R : ℝ},
+      (∀ x ∈ K, ∀ y ∈ K, dist x y ≤ R) → cthickening (2 * R) K ⊆ (Omega : Set E) →
+        HolderOnWith (C * ‖W1p.gradient u‖).toNNReal ((1 : ℝ≥0∞) - finrank ℝ E / p).toNNReal
+          (preciseRepresentative mu (W1p.value u)) K := by
+  obtain ⟨C, hC, hdist⟩ := W1p.exists_dist_preciseRepresentative_le (mu := mu) hp
+  refine ⟨C, hC, fun {Omega} u K R hKR hK => HolderOnWith.of_dist_le fun x hx y hy => ?_⟩
+  have hxy : closedBall x (2 * dist x y) ⊆ (Omega : Set E) :=
+    ((closedBall_subset_closedBall (by linarith [hKR x hx y hy])).trans
+      (closedBall_subset_cthickening hx _)).trans hK
+  refine (hdist u hxy).trans ?_
+  rw [Real.coe_toNNReal _ (by positivity)]
+  gcongr
+  exact W1p.toReal_eLpNorm_gradient_le_norm u (ball_subset_closedBall.trans hxy)
+
+/-- **Continuity of `W^{1,p}` functions for `p` above the dimension.** If `n < p ≤ ∞`, where `n`
+is the dimension, the precise representative of any `u ∈ W^{1,p}(Ω)`, which agrees with `u` almost
+everywhere on `Ω`, is continuous on `Ω`. This is the scalar case of
+`TauCeti.MemW1pLoc.continuousOn_preciseRepresentative`. -/
+theorem W1p.continuousOn_preciseRepresentative (hp : (finrank ℝ E : ℝ≥0∞) < p)
+    {Omega : Opens E} (u : W1p mu Omega p) :
+    ContinuousOn (preciseRepresentative mu (W1p.value u)) Omega :=
+  (W1p.memW1pLoc_value u).continuousOn_preciseRepresentative hp
+
+/-- The continuous precise representative of a `W^{1,∞}(Ω)` function is bounded
+pointwise on `Ω` by the essential supremum of its value. -/
+theorem W1p.norm_preciseRepresentative_le {Omega : Opens E} (u : W1p mu Omega ∞)
+    {x : E} (hx : x ∈ Omega) :
+    ‖preciseRepresentative mu (W1p.value u) x‖ ≤ ‖W1p.value u‖ := by
+  let ν := mu.comap (Subtype.val : Omega → E)
+  let : ν.IsOpenPosMeasure :=
+    Measure.IsOpenPosMeasure.comap mu Omega.isOpen.isOpenEmbedding_subtypeVal
+  have hc :=
+    (W1p.continuousOn_preciseRepresentative (ENNReal.natCast_lt_top _) u).domRestrict
+  have hae : ∀ᵐ y ∂mu.restrict Omega,
+      ‖preciseRepresentative mu (W1p.value u) y‖ ≤ ‖W1p.value u‖ := by
+    filter_upwards [W1p.ae_eq_preciseRepresentative u,
+      Lp.ae_norm_le_norm_top (W1p.value u)] with y hy hb
+    rwa [hy] at hb
+  exact ((Continuous.ae_le_iff_le ν hc.norm continuous_const).1
+    ((ae_restrict_iff_subtype Omega.isOpen.measurableSet).1 hae)) ⟨x, hx⟩
+
+/-- **The endpoint local Morrey estimate.** A `W^{1,∞}(Ω)` precise representative satisfies
+an interior Lipschitz estimate with constant `C ‖∇u‖`, where `C > 0` depends only on the
+space and Haar measure. The estimate applies whenever the closed ball of radius twice the
+distance of the two points lies in `Ω`. -/
+theorem W1p.exists_dist_preciseRepresentative_le_top :
+    ∃ C : ℝ, 0 < C ∧ ∀ {Omega : Opens E} (u : W1p mu Omega ∞) {x y : E},
+      closedBall x (2 * dist x y) ⊆ (Omega : Set E) →
+        dist (preciseRepresentative mu (W1p.value u) x)
+            (preciseRepresentative mu (W1p.value u) y) ≤
+          C * ‖W1p.gradient u‖ * dist x y := by
+  obtain ⟨C, hC, hdist⟩ := W1p.exists_dist_preciseRepresentative_le
+    (mu := mu) (ENNReal.natCast_lt_top (finrank ℝ E))
+  refine ⟨C, hC, fun {Omega} u x y hxy => ?_⟩
+  have h := hdist u hxy
+  simp only [ENNReal.div_top, tsub_zero, ENNReal.toNNReal_one, NNReal.coe_one,
+    Real.rpow_one] at h
+  refine h.trans ?_
+  gcongr
+  exact W1p.toReal_eLpNorm_gradient_le_norm u (ball_subset_closedBall.trans hxy)
+
+omit [FiniteDimensional ℝ E] in
+/-- On a subset of `Ω`, the `Lᵖ` norms of the value of `u ∈ W^{1,p}(Ω)` and of its weak derivative
+`innerSL ℝ ∘ ∇u`, which has the same norm as `∇u`, add up to at most `2 ‖u‖_{W^{1,p}(Ω)}`. -/
+private theorem W1p.eLpNorm_value_add_eLpNorm_innerSL_gradient_le {Omega : Opens E}
+    (u : W1p mu Omega p) {s : Set E} (hs : s ⊆ (Omega : Set E)) :
+    eLpNorm (W1p.value u) p (mu.restrict s) +
+        eLpNorm (fun x => innerSL ℝ (W1p.gradient u x)) p (mu.restrict s) ≤
+      ((2 * ‖u‖₊ : ℝ≥0) : ℝ≥0∞) := by
+  rw [eLpNorm_innerSL_comp, ENNReal.coe_mul, ENNReal.coe_ofNat, two_mul,
+    ← eNorm_eq_nnNorm]
+  gcongr
+  · exact (eLpNorm_mono_measure _ (Measure.restrict_mono hs le_rfl)).trans
+      ((Lp.eNorm_def _).symm.trans_le (W1p.enorm_value_le u))
+  · exact (eLpNorm_mono_measure _ (Measure.restrict_mono hs le_rfl)).trans
+      ((Lp.eNorm_def _).symm.trans_le (W1p.enorm_gradient_le u))
+
+/-- **Morrey's sup bound on compact subsets.** If `n < p ≤ ∞`, where `n` is the dimension, there
+is a constant `C`, depending on the compact set `K ⊆ Ω` but not on `u`, such that the precise
+representative of every `u ∈ W^{1,p}(Ω)` is bounded by `C ‖u‖_{W^{1,p}(Ω)}` on `K`. This is the
+scalar case of `TauCeti.HasWeakFDerivOn.exists_enorm_preciseRepresentative_le_of_isCompact`. -/
+theorem W1p.exists_forall_norm_preciseRepresentative_le_of_isCompact
+    (hp : (finrank ℝ E : ℝ≥0∞) < p) {Omega : Opens E} {K : Set E} (hK : IsCompact K)
+    (hKΩ : K ⊆ (Omega : Set E)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (u : W1p mu Omega p), ∀ x ∈ K,
+      ‖preciseRepresentative mu (W1p.value u) x‖ ≤ C * ‖u‖ := by
+  obtain ⟨C, K', -, -, hK'Ω, hC⟩ :=
+    HasWeakFDerivOn.exists_enorm_preciseRepresentative_le_of_isCompact (μ := mu) hp hK hKΩ
+  refine ⟨2 * C + 1, by positivity, fun u x hx => ?_⟩
+  have h := (hC (W1p.hasWeakFDerivOn u) x hx).trans
+    (mul_le_mul_right (W1p.eLpNorm_value_add_eLpNorm_innerSL_gradient_le u hK'Ω) _)
+  rw [← ENNReal.coe_mul, eNorm_le_coe] at h
+  calc ‖preciseRepresentative mu (W1p.value u) x‖ ≤ C * (2 * ‖u‖) := by exact_mod_cast h
+    _ = 2 * C * ‖u‖ := by ring
+    _ ≤ (2 * C + 1) * ‖u‖ := by
+      gcongr
+      exact le_add_of_nonneg_right zero_le_one
+
+/-- **Morrey's embedding on compact subsets, with a uniform constant.** If `n < p ≤ ∞`, where `n`
+is the dimension, there is a constant `C`, depending on the compact set `K ⊆ Ω` but not on `u`,
+such that the precise representative of every `u ∈ W^{1,p}(Ω)` is Hölder continuous on `K` with
+exponent `1 - n / p` and constant `C ‖u‖_{W^{1,p}(Ω)}`. This is the scalar case of
+`TauCeti.HasWeakFDerivOn.exists_holderOnWith_preciseRepresentative_of_isCompact`. -/
+theorem W1p.exists_forall_holderOnWith_preciseRepresentative_of_isCompact
+    (hp : (finrank ℝ E : ℝ≥0∞) < p) {Omega : Opens E} {K : Set E} (hK : IsCompact K)
+    (hKΩ : K ⊆ (Omega : Set E)) :
+    ∃ C : ℝ≥0, ∀ u : W1p mu Omega p, HolderOnWith (C * ‖u‖₊)
+      ((1 : ℝ≥0∞) - finrank ℝ E / p).toNNReal (preciseRepresentative mu (W1p.value u)) K := by
+  obtain ⟨C, K', -, -, hK'Ω, hC⟩ :=
+    HasWeakFDerivOn.exists_holderOnWith_preciseRepresentative_of_isCompact (μ := mu) hp hK hKΩ
+  refine ⟨C * 2, fun u => ?_⟩
+  rw [mul_assoc]
+  exact hC (W1p.hasWeakFDerivOn u) (W1p.eLpNorm_value_add_eLpNorm_innerSL_gradient_le u hK'Ω)
+
+/-- **Morrey's embedding on compact subsets.** If `n < p ≤ ∞`, where `n` is the dimension, the
+precise representative of any `u ∈ W^{1,p}(Ω)` is Hölder continuous with exponent `1 - n / p` on
+every compact subset of `Ω`. -/
+theorem W1p.exists_holderOnWith_preciseRepresentative_of_isCompact
+    (hp : (finrank ℝ E : ℝ≥0∞) < p) {Omega : Opens E} (u : W1p mu Omega p) {K : Set E}
+    (hK : IsCompact K) (hKΩ : K ⊆ (Omega : Set E)) :
+    ∃ C : ℝ≥0, HolderOnWith C ((1 : ℝ≥0∞) - finrank ℝ E / p).toNNReal
+      (preciseRepresentative mu (W1p.value u)) K :=
+  let ⟨C, hC⟩ := W1p.exists_forall_holderOnWith_preciseRepresentative_of_isCompact
+    (mu := mu) hp hK hKΩ
+  ⟨C * ‖u‖₊, hC u⟩
+
+/-- On the whole space, for finite `p` above the dimension, the precise representative of
+`u ∈ W^{1,p}(ℝⁿ)` is the canonical Morrey representative `TauCeti.W1p.morreyRepresentative`: both
+are continuous and agree with `u` almost everywhere. -/
+theorem W1p.preciseRepresentative_eq_morreyRepresentative {p : ℝ≥0} [Fact (1 ≤ (p : ℝ≥0∞))]
+    (u : W1p mu ⊤ (p : ℝ≥0∞)) (hp : (finrank ℝ E : ℝ≥0) < p) :
+    preciseRepresentative mu (W1p.value u) = W1p.morreyRepresentative u hp := by
+  have hcont : Continuous (preciseRepresentative mu (W1p.value u)) := by
+    rw [← continuousOn_univ]
+    simpa using W1p.continuousOn_preciseRepresentative (by exact_mod_cast hp) u
+  refine (hcont.ae_eq_iff_eq mu (W1p.continuous_morreyRepresentative u hp)).1 ?_
+  have hae : W1p.value u =ᵐ[mu.restrict univ] preciseRepresentative mu (W1p.value u) :=
+    W1p.ae_eq_preciseRepresentative u
+  rw [Measure.restrict_univ] at hae
+  exact hae.symm.trans (W1p.value_ae_eq_morreyRepresentative u hp)
+
+end TauCeti
