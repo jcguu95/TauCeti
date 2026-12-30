@@ -1,0 +1,220 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Conjugation
+public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Tangent
+public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Radical.Isomorphism
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Normal.Tangent
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Normalizer
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Order
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Comap
+import TauCeti.Algebra.AlgebraicGroup.Unipotent.Radical.Candidate
+
+/-!
+# Unipotent radicals of closed subgroups
+
+For a closed subgroup `B` of a finite-type affine group `G` over a field,
+`HopfIdeal.unipotentRadical` cuts out the unipotent radical `R_u(B)` as a closed subgroup of `G`:
+it is the inverse image in `O(G)` of the defining ideal of the unipotent radical of `O(B)`. Its
+quotient coordinate algebra is canonically isomorphic to the coordinate algebra of the unipotent
+radical computed inside `B`, so it is connected, smooth and unipotent, and it is contained in `B`.
+
+Conjugating `B` by a rational point `g` conjugates its unipotent radical:
+`R_u(gBg⁻¹) = g R_u(B) g⁻¹`, an equality of closed subgroup schemes. This is the form in which the
+unipotent radical of a Borel subgroup enters the definition of horospherical subgroups.
+
+## Main declarations
+
+* `TauCeti.HopfIdeal.unipotentRadical`: the unipotent radical of a closed subgroup, as a closed
+  subgroup of the ambient group.
+* `TauCeti.HopfIdeal.unipotentRadicalQuotientIso`: its coordinate algebra is that of the unipotent
+  radical of the subgroup.
+* `TauCeti.HopfIdeal.unipotentRadical_le_unipotentRadical_iff`: for closed subgroups `P ⊆ Q`, one
+  has `R_u(Q) ⊆ R_u(P)` if and only if `R_u(Q) ⊆ P`.
+* `TauCeti.HopfIdeal.lie_mem_lieSubalgebra_unipotentRadical`: `[Lie B, Lie R_u(B)] ⊆ Lie R_u(B)`.
+* `TauCeti.HopfIdeal.unipotentRadical_conjugate`: `R_u(gBg⁻¹) = g R_u(B) g⁻¹`.
+* `TauCeti.HopfIdeal.normal_unipotentRadicalPoints_subgroupOf` and
+  `TauCeti.HopfIdeal.unipotentRadicalPoints_conjugate`: the rational points of `R_u(B)` are normal
+  in those of `B`, and compatible with conjugation.
+
+## References
+
+* J. S. Milne, *Algebraic Groups* (2017), Proposition 6.42 and §§6.45--6.46.
+* The construction and the conjugation law follow `TauCeti.HopfIdeal.identityComponent` and
+  `TauCeti.HopfIdeal.identityComponent_conjugate`; conjugation uses
+  `TauCeti.FiniteTypeCommHopfAlgCat.comapOfSurjective_unipotentRadicalDefiningIdeal`.
+-/
+
+public section
+
+open CategoryTheory
+
+namespace TauCeti.HopfIdeal
+
+universe u
+
+noncomputable section
+
+variable {k : Type u} [Field k] {G : FiniteTypeCommHopfAlgCat.{u, u} k}
+
+/-- The defining Hopf ideal of the unipotent radical `R_u(B)` of a closed subgroup `B`, viewed as
+a closed subgroup of the ambient group: the inverse image in `O(G)` of the defining ideal of the
+unipotent radical of the coordinate algebra `O(B)`. -/
+def unipotentRadical (B : HopfIdeal k G) : HopfIdeal k G :=
+  (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal
+    (FiniteTypeCommHopfAlgCat.quotient G B)).comapOfSurjective
+      (CommHopfAlgCat.mkQuotient G.obj B).hom (CommHopfAlgCat.mkQuotient_surjective _ _)
+
+/-- The unipotent radical of a closed subgroup `B` is cut out by the inverse image of the defining
+ideal of the unipotent radical of `O(B)`. -/
+theorem unipotentRadical_def (B : HopfIdeal k G) :
+    B.unipotentRadical = (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal
+      (FiniteTypeCommHopfAlgCat.quotient G B)).comapOfSurjective
+        (CommHopfAlgCat.mkQuotient G.obj B).hom (CommHopfAlgCat.mkQuotient_surjective _ _) :=
+  (rfl)
+
+/-- A function vanishes on `R_u(B)` exactly when its restriction to `B` vanishes on the unipotent
+radical of `B`. -/
+@[simp]
+theorem mem_unipotentRadical (B : HopfIdeal k G) (x : G) :
+    x ∈ B.unipotentRadical ↔
+      (CommHopfAlgCat.mkQuotient G.obj B).hom x ∈
+        FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal
+          (FiniteTypeCommHopfAlgCat.quotient G B) := by
+  rw [unipotentRadical, mem_comapOfSurjective]
+
+/-- The unipotent radical of `B` is contained in `B`. The inequality is reversed on defining
+ideals. -/
+theorem le_unipotentRadical (B : HopfIdeal k G) : B ≤ B.unipotentRadical := by
+  rw [unipotentRadical]
+  exact CommHopfAlgCat.le_comapOfSurjective_mkQuotient _
+
+/-- The coordinate algebra of `R_u(B)` computed inside `G` is that of the unipotent radical of the
+coordinate algebra of `B`. -/
+def unipotentRadicalQuotientIso (B : HopfIdeal k G) :
+    FiniteTypeCommHopfAlgCat.quotient G B.unipotentRadical ≅
+      FiniteTypeCommHopfAlgCat.unipotentRadical (FiniteTypeCommHopfAlgCat.quotient G B) :=
+  ObjectProperty.isoMk _ <|
+    (CommHopfAlgCat.mkQuotient G.obj B).quotientIsoOfSurjective
+      (CommHopfAlgCat.mkQuotient_surjective _ _)
+      (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal
+        (FiniteTypeCommHopfAlgCat.quotient G B))
+
+/-- The comparison of the two coordinate algebras of `R_u(B)` respects restriction of functions
+from the ambient group. -/
+@[reassoc (attr := simp)]
+theorem mkQuotient_comp_unipotentRadicalQuotientIso_hom (B : HopfIdeal k G) :
+    FiniteTypeCommHopfAlgCat.mkQuotient G B.unipotentRadical ≫
+        B.unipotentRadicalQuotientIso.hom =
+      FiniteTypeCommHopfAlgCat.mkQuotient G B ≫
+        FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap
+          (FiniteTypeCommHopfAlgCat.quotient G B) := by
+  rw [FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
+  apply ObjectProperty.hom_ext
+  exact (CommHopfAlgCat.mkQuotient G.obj B).mkQuotient_comp_quotientIsoOfSurjective_hom _ _
+
+/-- The unipotent radical of a closed subgroup is geometrically connected. -/
+theorem geometricallyConnected_unipotentRadical (B : HopfIdeal k G) :
+    geometricallyConnectedCommHopfAlgProperty k
+      (FiniteTypeCommHopfAlgCat.quotient G B.unipotentRadical).obj :=
+  (geometricallyConnectedCommHopfAlgProperty k).prop_of_iso
+    ((forget₂ (FiniteTypeCommHopfAlgCat.{u, u} k) (_root_.CommHopfAlgCat.{u} k)).mapIso
+      B.unipotentRadicalQuotientIso.symm)
+    (FiniteTypeCommHopfAlgCat.geometricallyConnected_unipotentRadical _)
+
+/-- The unipotent radical of a closed subgroup is smooth and geometrically unipotent. -/
+theorem smoothUnipotent_unipotentRadical (B : HopfIdeal k G) :
+    smoothUnipotentCommHopfAlgProperty k
+      (FiniteTypeCommHopfAlgCat.quotient G B.unipotentRadical) :=
+  (smoothUnipotentCommHopfAlgProperty k).prop_of_iso B.unipotentRadicalQuotientIso.symm
+    (FiniteTypeCommHopfAlgCat.smoothUnipotent_unipotentRadical _)
+
+/-- **Unipotent radicals of nested closed subgroups.** For closed subgroups `P ⊆ Q`, the unipotent
+radical of `Q` is contained in that of `P` if and only if it is contained in `P`. Here `I` cuts out
+`P` and `J` cuts out `Q`. -/
+theorem unipotentRadical_le_unipotentRadical_iff {I J : HopfIdeal k G} (hJI : J ≤ I) :
+    I.unipotentRadical ≤ J.unipotentRadical ↔ I ≤ J.unipotentRadical := by
+  refine ⟨I.le_unipotentRadical.trans, fun hIR ↦ ?_⟩
+  -- `R_u(Q)` is normal in `P` because it is normal in `Q`.
+  have hR : J.unipotentRadical.map (CommHopfAlgCat.mkQuotient G.obj J).hom =
+      FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal
+        (FiniteTypeCommHopfAlgCat.quotient G J) := by
+    rw [unipotentRadical_def]
+    exact map_comapOfSurjective _ _ (CommHopfAlgCat.mkQuotient_surjective _ _)
+  have hnormalQ := FiniteTypeCommHopfAlgCat.isNormal_unipotentRadicalDefiningIdeal
+    (FiniteTypeCommHopfAlgCat.quotient G J)
+  rw [← hR] at hnormalQ
+  have hcandidate := IsUnipotentRadicalCandidate.of_isNormal_map_mkQuotient hIR
+    (isNormal_map_of_normalizer_le
+      ((normalizer_le_of_isNormal_map J.le_unipotentRadical hnormalQ).trans hJI))
+    J.geometricallyConnected_unipotentRadical J.smoothUnipotent_unipotentRadical
+  -- So the unipotent radical of `P` contains it.
+  rw [unipotentRadical_def I, ← comapOfSurjective_map_mkBialgHom hIR]
+  exact comapOfSurjective_mono _ (CommHopfAlgCat.mkQuotient_surjective _ _)
+    (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal_le _ _ hcandidate)
+
+/-- The Lie algebra of the unipotent radical of a closed subgroup `B` is stable under brackets
+with the Lie algebra of `B`. -/
+theorem lie_mem_lieSubalgebra_unipotentRadical {B : HopfIdeal k G}
+    {x y : Derivation k G (Bialgebra.CounitAlgebra k G k)} (hx : x ∈ B.lieSubalgebra (B := k))
+    (hy : y ∈ B.unipotentRadical.lieSubalgebra (B := k)) :
+    ⁅x, y⁆ ∈ B.unipotentRadical.lieSubalgebra (B := k) := by
+  rw [unipotentRadical_def] at hy ⊢
+  rw [← kerOfSurjective_mkBialgHom B] at hx
+  have hN := FiniteTypeCommHopfAlgCat.isNormal_unipotentRadicalDefiningIdeal
+    (FiniteTypeCommHopfAlgCat.quotient G B)
+  exact hN.lie_mem_lieSubalgebra_comapOfSurjective _ _ hx hy
+
+/-- **Unipotent radicals of conjugate subgroups.** Conjugating a closed subgroup `B` by a
+rational point `g` conjugates its unipotent radical: `R_u(gBg⁻¹) = g R_u(B) g⁻¹`. -/
+@[simp]
+theorem unipotentRadical_conjugate (B : HopfIdeal k G) (g : WithConv (G →ₐ[k] k)) :
+    (B.conjugate g).unipotentRadical = B.unipotentRadical.conjugate g := by
+  ext x
+  -- Transport membership along the coordinate isomorphism `O(gBg⁻¹) ≅ O(B)`, which carries
+  -- one unipotent radical onto the other.
+  rw [mem_unipotentRadical, mem_conjugate, mem_unipotentRadical,
+    ← FiniteTypeCommHopfAlgCat.comapOfSurjective_unipotentRadicalDefiningIdeal
+      (B.quotientConjugationIso (B.conjugate g) g rfl),
+    mem_comapOfSurjective, quotientConjugationIso_hom_apply]
+  simp only [ConcreteCategory.hom_ofHom, Bialgebra.Quotient.mkBialgHom_apply,
+    quotientConjugationEquiv_mk]
+
+/-! ### Rational points -/
+
+/-- The group of rational points of the unipotent radical `R_u(B)` of the closed subgroup `B` cut
+out by a Hopf ideal, as a subgroup of the rational points of the ambient group. -/
+abbrev unipotentRadicalPoints (B : HopfIdeal k G) :
+    Subgroup (WithConv (G →ₐ[k] k)) :=
+  CommHopfAlgCat.quotientPointsSubgroup G.obj B.unipotentRadical (CommAlgCat.of k k)
+
+/-- The rational points of `R_u(B)` are rational points of `B`. -/
+theorem unipotentRadicalPoints_le (B : HopfIdeal k G) :
+    B.unipotentRadicalPoints ≤
+      CommHopfAlgCat.quotientPointsSubgroup G.obj B (CommAlgCat.of k k) :=
+  CommHopfAlgCat.quotientPointsSubgroup_le_of_le G.obj B.le_unipotentRadical _
+
+/-- The rational points of `R_u(B)` form a normal subgroup of the rational points of `B`. -/
+instance normal_unipotentRadicalPoints_subgroupOf (B : HopfIdeal k G) :
+    (B.unipotentRadicalPoints.subgroupOf
+      (CommHopfAlgCat.quotientPointsSubgroup G.obj B (CommAlgCat.of k k))).Normal := by
+  refine (Subgroup.normal_subgroupOf_iff_le_normalizer B.unipotentRadicalPoints_le).mpr
+    fun g hg ↦ mem_normalizer_quotientPointsSubgroup_of_conjugate_eq_self _ g ?_
+  rw [← unipotentRadical_conjugate, conjugate_eq_self_of_mem_quotientPointsSubgroup B hg]
+
+open scoped Pointwise in
+/-- The rational points of `R_u(gBg⁻¹)` are the conjugates by `g` of those of `R_u(B)`. -/
+@[simp]
+theorem unipotentRadicalPoints_conjugate (B : HopfIdeal k G) (g : WithConv (G →ₐ[k] k)) :
+    (B.conjugate g).unipotentRadicalPoints = MulAut.conj g • B.unipotentRadicalPoints := by
+  rw [unipotentRadicalPoints, unipotentRadical_conjugate]
+  exact (CommHopfAlgCat.quotientPointsSubgroup_conjugate B.unipotentRadical g _).trans
+    (by rw [Algebra.ofId_self, AlgHom.mapValue_id, MonoidHom.id_apply])
+
+end
+
+end TauCeti.HopfIdeal
