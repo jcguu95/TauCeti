@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors, Wentao Li
+-/
+module
+
+public import TauCeti.Algebra.Category.GradedModuleCat.BimoduleTensor.Module.Exactness
+public import TauCeti.RepresentationTheory.Quiver.Zigzag.Braid.RightProjective
+
+/-!
+# Exactness of the fixed-term zigzag bimodule tensor actions
+
+The actual vertex bimodule, the regular bimodule and the internal shifts of the vertex
+bimodule are projective as right modules over the zigzag algebra. The general projective
+graded tensor theorem therefore gives homology preservation for each of them; exactness
+needs no finiteness of the bimodule.
+
+This is a fixed-term tensor result. Preservation of quasi-isomorphisms by the totalized
+braid complexes, localization and derived action transfer require further steps.
+-/
+
+public section
+noncomputable section
+
+namespace TauCeti
+
+open CategoryTheory MulOpposite
+open scoped TensorProduct
+
+universe u v w
+
+variable (k : Type w) [CommRing k] {V : Type u} (G : SimpleGraph V) [Finite V]
+
+local notation "Z" => AlgCat.carrier (zigzagAlgebra k G)
+local notation "Γ" => zigzagAlgebraInternalGrading k G
+local notation "U" => zigzagGradedBraidBimodule k G
+
+attribute [local instance] zigzagAlgebraIntegerGradedAlgebra
+
+private local instance rightModule
+    (M : GradedModuleCat.{max u w} (zigzagEnvelopingGrading k G).piece) :
+    Module Zᵐᵒᵖ M :=
+  TauCeti.Algebra.TensorProduct.moduleRight (k := k) (A := Z) (B := Zᵐᵒᵖ) M
+
+/-- Tensoring with the actual vertex bimodule preserves homology of graded modules. -/
+theorem preservesHomology_zigzagGradedBraidBimoduleTensor (i : V) :
+    ((GradedModuleCat.bimoduleModuleTensor.{max u w, v} Γ Γ).obj
+      (U i)).PreservesHomology := by
+  let : Module.Projective Zᵐᵒᵖ (U i) := projective_zigzagGradedBraidBimodule_right k G i
+  exact GradedModuleCat.bimoduleModuleTensor_preservesHomology Γ Γ (U i)
+
+/-- Tensoring with the regular graded zigzag bimodule preserves homology. -/
+theorem preservesHomology_zigzagGradedBimoduleTensor :
+    ((GradedModuleCat.bimoduleModuleTensor.{max u w, v} Γ Γ).obj
+      (zigzagGradedBimodule k G)).PreservesHomology := by
+  let : Module.Projective Zᵐᵒᵖ (zigzagGradedBimodule k G) :=
+    inferInstanceAs (Module.Projective Zᵐᵒᵖ (Bimodule (AlgHom.id k Z)))
+  exact GradedModuleCat.bimoduleModuleTensor_preservesHomology.{max u w, v} Γ Γ
+    (zigzagGradedBimodule k G)
+
+/-- An internal shift of the vertex bimodule retains homology preservation of tensoring. -/
+theorem preservesHomology_zigzagGradedBraidBimoduleTensor_shift (i : V) (n : ℤ) :
+    ((GradedModuleCat.bimoduleModuleTensor.{max u w, v} Γ Γ).obj
+      ((GradedModuleCat.shiftFunctor n).obj (U i))).PreservesHomology := by
+  let : Module.Projective Zᵐᵒᵖ ((GradedModuleCat.shiftFunctor n).obj (U i)) := by
+    simpa only [GradedModuleCat.shiftFunctor_obj] using
+      projective_zigzagGradedBraidBimodule_right k G i
+  exact GradedModuleCat.bimoduleModuleTensor_preservesHomology.{max u w, v} Γ Γ
+    ((GradedModuleCat.shiftFunctor n).obj (U i))
+
+end TauCeti

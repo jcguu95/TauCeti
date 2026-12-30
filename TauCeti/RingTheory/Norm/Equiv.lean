@@ -1,0 +1,119 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.RingTheory.Norm.Units
+public import Mathlib.FieldTheory.Normal.Basic
+import Mathlib.RingTheory.Norm.Basic
+
+/-!
+# Norm groups under algebra isomorphisms
+
+An algebra isomorphism preserves the norm group of units (`AlgEquiv.normGroup_eq`).
+More generally, compatible ring isomorphisms of the base rings and the algebras identify
+their norm groups (`RingEquiv.normGroup_eq_comap_of_equiv_equiv`). If an `R`-algebra `S` is
+isomorphic to `R` itself, that isomorphism is the norm, on elements (`AlgEquiv.norm_eq_apply`)
+and on units (`AlgEquiv.normUnits_eq_map`).
+
+For a tower `L/F/K` with `F/K` normal, the norm `N_{L/F}` is equivariant for `Aut(L/K)`: the
+norm of `σ x` is the restriction of `σ` to `F` applied to the norm of `x`, on elements and on
+units. Dually, for a tower `M/L/K` with `M/K` normal, the norm `N_{M/L}` carries the lift to `M`
+of an automorphism of `L/K` to that automorphism, again on elements and on units. The proofs use
+Mathlib's `Algebra.norm_eq_of_equiv_equiv`.
+-/
+
+public section
+
+namespace TauCeti
+
+/-- **Norm groups under compatible ring isomorphisms.** If ring isomorphisms `e₁ : K₁ ≃+* K₂` and
+`e₂ : L₁ ≃+* L₂` intertwine the algebra maps, then `a ∈ K₁ˣ` is a norm from `L₁` exactly when
+`e₁ a` is a norm from `L₂`. This transports a norm-group computation in a model extension, such
+as `ℂ/ℝ`, to an extension of a field that is only isomorphic to the model's ground field. -/
+theorem _root_.RingEquiv.normGroup_eq_comap_of_equiv_equiv {K₁ L₁ K₂ L₂ : Type*}
+    [CommRing K₁] [Ring L₁]
+    [CommRing K₂] [Ring L₂] [Algebra K₁ L₁] [Algebra K₂ L₂]
+    (e₁ : K₁ ≃+* K₂) (e₂ : L₁ ≃+* L₂)
+    (he : (algebraMap K₂ L₂).comp (e₁ : K₁ →+* K₂) = (e₂ : L₁ →+* L₂).comp (algebraMap K₁ L₁)) :
+    normGroup K₁ L₁ = (normGroup K₂ L₂).comap (Units.map (e₁ : K₁ →* K₂)) := by
+  ext a
+  rw [Subgroup.mem_comap, mem_normGroup_iff, mem_normGroup_iff]
+  constructor
+  · rintro ⟨x, hx⟩
+    refine ⟨Units.map (e₂ : L₁ →* L₂) x, ?_⟩
+    simpa [Algebra.norm_eq_of_equiv_equiv e₁ e₂ he] using congr(e₁ $hx)
+  · rintro ⟨y, hy⟩
+    refine ⟨Units.map (e₂.symm : L₂ →* L₁) y, ?_⟩
+    simp [Algebra.norm_eq_of_equiv_equiv e₁ e₂ he, hy]
+
+/-- Isomorphic algebras have the same norm group. -/
+theorem _root_.AlgEquiv.normGroup_eq {K L M : Type*} [CommRing K] [Ring L] [Ring M]
+    [Algebra K L] [Algebra K M]
+    (e : L ≃ₐ[K] M) : normGroup K L = normGroup K M := by
+  rw [RingEquiv.normGroup_eq_comap_of_equiv_equiv (.refl K) e.toRingEquiv
+    (RingHom.ext fun x ↦ (e.commutes x).symm)]
+  ext a
+  simp
+
+/-- The norm of an `R`-algebra isomorphic to `R` is that isomorphism. -/
+theorem _root_.AlgEquiv.norm_eq_apply {R S : Type*} [CommRing R] [Ring S] [Algebra R S]
+    (e : S ≃ₐ[R] R) (x : S) : Algebra.norm R x = e x := by
+  rw [← Algebra.norm_eq_of_algEquiv e, Algebra.norm_self, MonoidHom.id_apply]
+
+/-- The norm on units of an `R`-algebra isomorphic to `R` is the map on units induced by that
+isomorphism. -/
+theorem _root_.AlgEquiv.normUnits_eq_map {R S : Type*} [CommRing R] [Ring S] [Algebra R S]
+    (e : S ≃ₐ[R] R) (u : Sˣ) : Algebra.normUnits R u = Units.map (e : S →* R) u :=
+  Units.ext (by rw [Algebra.coe_normUnits, e.norm_eq_apply, Units.coe_map, MonoidHom.coe_ofClass])
+
+/-- **The norm is Galois-equivariant.** For a tower `L/F/K` with `F/K` normal and an automorphism
+`σ` of `L/K`, the restriction of `σ` to `F` carries the norm `N_{L/F}(x)` to `N_{L/F}(σ x)`. -/
+@[simp]
+theorem _root_.AlgEquiv.restrictNormal_norm {K F L : Type*} [Field K] [Field F] [Field L]
+    [Algebra K F] [Algebra K L] [Algebra F L] [IsScalarTower K F L] [Normal K F]
+    (σ : L ≃ₐ[K] L) (x : L) :
+    σ.restrictNormal F (Algebra.norm F x) = Algebra.norm F (σ x) := by
+  rw [Algebra.norm_eq_of_equiv_equiv (σ.restrictNormal F).toRingEquiv σ.toRingEquiv
+    (RingHom.ext (σ.restrictNormal_commutes F)) x]
+  exact (σ.restrictNormal F).toRingEquiv.apply_symm_apply _
+
+/-- **The norm on units is Galois-equivariant.** For a tower `L/F/K` with `F/K` normal and an
+automorphism `σ` of `L/K`, the restriction of `σ` to `F` carries `N_{L/F}(z)` to `N_{L/F}(σ z)`
+for every unit `z` of `L`. -/
+theorem _root_.AlgEquiv.restrictNormal_smul_normUnits {K F L : Type*} [Field K] [Field F]
+    [Field L] [Algebra K F] [Algebra K L] [Algebra F L] [IsScalarTower K F L] [Normal K F]
+    (σ : L ≃ₐ[K] L) (z : Lˣ) :
+    σ.restrictNormal F • Algebra.normUnits F z = Algebra.normUnits F (σ • z) :=
+  Units.ext (by
+    simpa only [AlgEquiv.smul_units_def, Units.coe_map, MonoidHom.coe_ofClass,
+      Algebra.coe_normUnits] using σ.restrictNormal_norm (F := F) (z : L))
+
+/-- **The norm intertwines an automorphism with its lift.** For a tower `M/L/K` with `M/K` normal
+and an automorphism `σ` of `L/K` with lift `τ = σ.liftNormal M` to `M`, the norm `N_{M/L}` carries
+`τ` to `σ`: `N_{M/L}(τ x) = σ(N_{M/L} x)`. Unlike `AlgEquiv.restrictNormal_norm`, this needs `M`,
+not `L`, to be normal over `K`. -/
+@[simp]
+theorem _root_.AlgEquiv.norm_liftNormal_apply {K L M : Type*} [Field K] [Field L] [Field M]
+    [Algebra K L] [Algebra K M] [Algebra L M] [IsScalarTower K L M] [Normal K M]
+    (σ : L ≃ₐ[K] L) (x : M) :
+    Algebra.norm L (σ.liftNormal M x) = σ (Algebra.norm L x) := by
+  rw [Algebra.norm_eq_of_equiv_equiv σ.toRingEquiv (σ.liftNormal M).toRingEquiv
+    (RingHom.ext fun y ↦ (σ.liftNormal_commutes M y).symm) x]
+  exact (σ.toRingEquiv.apply_symm_apply _).symm
+
+/-- **The norm on units intertwines an automorphism with its lift.** For a tower `M/L/K` with
+`M/K` normal and an automorphism `σ` of `L/K` with lift `τ = σ.liftNormal M` to `M`, the norm
+`N_{M/L}` carries `τ z` to `σ(N_{M/L} z)` for every unit `z` of `M`. This is the counterpart on
+units of `AlgEquiv.norm_liftNormal_apply`. -/
+theorem _root_.AlgEquiv.normUnits_liftNormal_smul {K L M : Type*} [Field K] [Field L] [Field M]
+    [Algebra K L] [Algebra K M] [Algebra L M] [IsScalarTower K L M] [Normal K M]
+    (σ : L ≃ₐ[K] L) (z : Mˣ) :
+    Algebra.normUnits L (σ.liftNormal M • z) = σ • Algebra.normUnits L z :=
+  Units.ext (by
+    simp only [AlgEquiv.smul_units_def, Units.coe_map, MonoidHom.coe_ofClass,
+      Algebra.coe_normUnits, AlgEquiv.norm_liftNormal_apply])
+
+end TauCeti
