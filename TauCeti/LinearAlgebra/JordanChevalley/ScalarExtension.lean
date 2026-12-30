@@ -1,0 +1,117 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.LinearAlgebra.End.ScalarExtension
+public import TauCeti.LinearAlgebra.JordanChevalley.Multiplicative
+
+/-!
+# Scalar extension of multiplicative Jordan decomposition
+
+Let `R` be a commutative semiring, let `K` and `L` be `R`-algebras that are fields, and let
+`f : K →ₐ[R] L`. An automorphism of `K ⊗[R] V` extends canonically to an automorphism of
+`L ⊗[R] V`. Scalar extension is a ring homomorphism between endomorphism rings carrying scalars to
+scalars along `f`, so it preserves unipotence and, if `K` is perfect, semisimplicity
+(`LinearMap.GeneralLinearGroup.IsUnipotent.unitsMap`,
+`LinearMap.GeneralLinearGroup.IsSemisimple.unitsMap`). Uniqueness of the multiplicative
+Jordan–Chevalley decomposition then identifies the extended factors.
+
+## Main declarations
+
+* `LinearMap.GeneralLinearGroup.IsSemisimple.mapValue`: scalar extension preserves semisimple
+  automorphisms when the source field is perfect.
+* `LinearMap.GeneralLinearGroup.IsUnipotent.mapValue`: scalar extension preserves unipotent
+  automorphisms, for an arbitrary source value ring and a commutative target value ring.
+* `LinearMap.GeneralLinearGroup.jordanDecomposition_mapValue`: multiplicative Jordan
+  decomposition commutes with scalar extension between perfect fields.
+
+This is the linear-algebra input for value-field naturality of the Jordan decomposition of
+algebraic-group points.
+
+## References
+
+* T. A. Springer, *Linear Algebraic Groups*, §2.4.
+* `Mathlib.LinearAlgebra.Semisimple` for the squarefree-minimal-polynomial criterion.
+-/
+
+public section
+
+open scoped TensorProduct
+open Polynomial
+
+namespace LinearMap.GeneralLinearGroup
+
+universe u v w x
+
+variable {R : Type u} {K : Type v} {L : Type w} {V : Type x}
+variable [CommSemiring R] [AddCommMonoid V] [Module R V]
+
+section Ring
+
+variable [Ring K] [Algebra R K] [CommRing L] [Algebra R L]
+
+/-- Scalar extension preserves unipotence of a linear automorphism. -/
+theorem IsUnipotent.mapValue
+    {g : GeneralLinearGroup K (K ⊗[R] V)} (hg : IsUnipotent g)
+    (f : K →ₐ[R] L) :
+    IsUnipotent (Module.End.mapValueGL f g) := by
+  convert hg.unitsMap (Module.End.mapValueRingHom f) using 1
+  exact Units.ext (by simp)
+
+end Ring
+
+section Field
+
+variable [Field K] [Algebra R K] [Field L] [Algebra R L]
+
+/-- Extending scalars from a perfect field preserves semisimplicity of an automorphism of a
+scalar extension. -/
+theorem IsSemisimple.mapValue [PerfectField K]
+    [FiniteDimensional K (K ⊗[R] V)]
+    {g : GeneralLinearGroup K (K ⊗[R] V)} (hg : IsSemisimple g)
+    (f : K →ₐ[R] L) :
+    IsSemisimple (Module.End.mapValueGL f g) := by
+  convert hg.unitsMap f.toRingHom (Module.End.mapValueRingHom f) (by ext; simp) using 1
+  exact Units.ext (by simp)
+
+section PerfectFields
+
+variable [PerfectField K] [PerfectField L]
+variable [FiniteDimensional K (K ⊗[R] V)]
+variable [FiniteDimensional L (L ⊗[R] V)]
+
+/-- Multiplicative Jordan–Chevalley decomposition commutes with extension between perfect value
+fields. -/
+theorem jordanDecomposition_mapValue (f : K →ₐ[R] L)
+    (g : GeneralLinearGroup K (K ⊗[R] V)) :
+    jordanDecomposition (Module.End.mapValueGL f g) =
+      (Module.End.mapValueGL f (semisimplePart g),
+        Module.End.mapValueGL f (unipotentPart g)) :=
+  jordanDecomposition_map _ (fun h ↦ h.mapValue f) (fun h ↦ h.mapValue f) g
+
+/-- The semisimple factor of an automorphism commutes with extension between perfect value
+fields. -/
+@[simp]
+theorem semisimplePart_mapValue (f : K →ₐ[R] L)
+    (g : GeneralLinearGroup K (K ⊗[R] V)) :
+    semisimplePart (Module.End.mapValueGL f g) =
+      Module.End.mapValueGL f (semisimplePart g) :=
+  semisimplePart_map _ (fun h ↦ h.mapValue f) (fun h ↦ h.mapValue f) g
+
+/-- The unipotent factor of an automorphism commutes with extension between perfect value
+fields. -/
+@[simp]
+theorem unipotentPart_mapValue (f : K →ₐ[R] L)
+    (g : GeneralLinearGroup K (K ⊗[R] V)) :
+    unipotentPart (Module.End.mapValueGL f g) =
+      Module.End.mapValueGL f (unipotentPart g) :=
+  unipotentPart_map _ (fun h ↦ h.mapValue f) (fun h ↦ h.mapValue f) g
+
+end PerfectFields
+
+end Field
+
+end LinearMap.GeneralLinearGroup
