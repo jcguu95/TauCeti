@@ -26,7 +26,7 @@ generalized shift eigenspaces instead of eventual positivity, and proves no VOA 
 See `TauCeti.Algebra.LinearRecurrence.ExponentialPolynomial` for the surrounding uniqueness
 theory. The transform and its shift identity work over commutative semirings; its inverse
 and eigenvalue transport work over arbitrary commutative rings. The polynomial obstruction
-only needs a characteristic-zero domain.
+only needs a characteristic-zero domain. Injectivity only requires cancellative addition.
 
 Adapted and generalized from `VOA/Classification/COne/OrbC2Binomial.lean` in
 Fedor-Popov/Lean_VOA, original commit faedf8eb9e3fe275d3ac09e645aac694e496e965,
@@ -81,6 +81,28 @@ theorem binomialTransform_shift (c : R) (f : ℕ → R) :
     rw [pow_succ]
     ring
 
+/-- The binomial transform is triangular with diagonal entries one, hence injective whenever
+addition is cancellative. -/
+theorem binomialTransform_injective [IsLeftCancelAdd R] (c : R) :
+    Function.Injective (binomialTransform c) := by
+  intro f g h
+  funext n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    have hn := congrFun h n
+    change (∑ j ∈ Finset.range (n + 1), (n.choose j : R) * c ^ j * f (n - j)) =
+      ∑ j ∈ Finset.range (n + 1), (n.choose j : R) * c ^ j * g (n - j) at hn
+    rw [Finset.sum_range_succ', Finset.sum_range_succ'] at hn
+    simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero] at hn
+    have hr : (∑ j ∈ Finset.range n, (n.choose (j + 1) : R) * c ^ (j + 1) *
+        f (n - (j + 1))) =
+        ∑ j ∈ Finset.range n, (n.choose (j + 1) : R) * c ^ (j + 1) * g (n - (j + 1)) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [ih (n - (j + 1)) (by have := Finset.mem_range.mp hj; omega)]
+    rw [hr] at hn
+    exact add_left_cancel hn
+
 end CommSemiring
 
 section CommRing
@@ -109,25 +131,6 @@ theorem binomialTransform_difference_pow (c a : R) (k : ℕ) (f : ℕ → R) :
   | succ k ih =>
     rw [pow_succ', mul_apply_eq_comp, ih, binomialTransform_difference,
       pow_succ', mul_apply_eq_comp]
-
-/-- The binomial transform is triangular with diagonal entries one, hence injective. -/
-theorem binomialTransform_injective (c : R) : Function.Injective (binomialTransform c) := by
-  apply (LinearMap.ker_eq_bot).mp
-  apply bot_unique
-  intro f hf
-  change f = 0
-  have hz : binomialTransform c f = 0 := hf
-  ext n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    have hn := congrFun hz n
-    change (∑ j ∈ Finset.range (n + 1), (n.choose j : R) * c ^ j * f (n - j)) = 0 at hn
-    rw [Finset.sum_eq_single 0] at hn
-    · simpa using hn
-    · intro j hj hj0
-      rw [ih (n - j) (by have := Finset.mem_range.mp hj; omega)]
-      simp
-    · simp
 
 /-- Applying the transform with parameter `-c` undoes the transform with parameter `c`. -/
 @[simp] theorem binomialTransform_neg_apply (c : R) (f : ℕ → R) :
